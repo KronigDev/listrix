@@ -14,6 +14,7 @@ import { Setup } from '../features/public/Setup.tsx';
 import { Library } from '../features/sets/Library.tsx';
 import { SetDetails } from '../features/sets/SetDetails.tsx';
 import { SetEditor } from '../features/sets/SetEditor.tsx';
+import { PlayerPage } from '../features/player/PlayerPage.tsx';
 import { RequireAuth } from './RequireAuth.tsx';
 import { PublicShell, Shell } from './Shell.tsx';
 
@@ -32,7 +33,7 @@ export const routes: RouteObject[] = [
           { path: '*', element: <NotFound /> },
         ],
       },
-      { path: '/play/:roomId', element: <Pending name="Play" /> },
+      { path: '/play/:roomId', element: <PlayerPage /> },
       { path: '/watch/:token', element: <Pending name="Watch" /> },
       { path: '/display/:token', element: <Pending name="Display" /> },
       {

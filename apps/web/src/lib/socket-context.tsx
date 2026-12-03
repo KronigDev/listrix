@@ -1,19 +1,23 @@
-import { createContext, use, type ReactNode } from 'react';
+import { createContext, useContext, type ReactNode } from 'react';
 import type { SocketFactory } from './socket.ts';
 
-const Ctx = createContext<SocketFactory | undefined>(undefined);
+/**
+ * Austauschbare Socket-Fabrik für Spielansichten (Spieler, Regie, Präsentation).
+ * Ohne Provider gilt die echte Socket.IO-Verbindung; Tests reichen einen FakeSocket herein.
+ */
+const SocketFactoryContext = createContext<SocketFactory | undefined>(undefined);
 
-/** Tests injizieren hier einen Fake-Socket; ohne Provider verbindet useGameSocket echt. */
 export function SocketFactoryProvider({
   factory,
   children,
 }: {
-  factory: SocketFactory;
+  factory: SocketFactory | undefined;
   children: ReactNode;
 }) {
-  return <Ctx value={factory}>{children}</Ctx>;
+  return <SocketFactoryContext value={factory}>{children}</SocketFactoryContext>;
 }
 
+/** `undefined` = Standardfabrik aus `socket.ts`. Als `opts.connect` an `useGameSocket` weitergeben. */
 export function useSocketFactory(): SocketFactory | undefined {
-  return use(Ctx);
+  return useContext(SocketFactoryContext);
 }
