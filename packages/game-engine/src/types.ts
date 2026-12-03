@@ -124,7 +124,7 @@ export interface GameState {
   usedQuestions: number[];
   roundsPlayed: number;
   timer: TimerState | null;
-  paused: { resumePhase: Phase } | null;
+  paused: { resumePhase: Phase; timerWasRunning: boolean } | null;
   roundScores: RoundScore[];
   undoStack: UndoEntry[];
   tiebreakPlayerIds: string[] | null;
@@ -133,6 +133,8 @@ export interface GameState {
 
 export interface UndoEntry {
   command: Command['type'];
+  /** Serverzeit, zu der der Snapshot entstand. */
+  at: number;
   state: Omit<GameState, 'undoStack'>;
 }
 

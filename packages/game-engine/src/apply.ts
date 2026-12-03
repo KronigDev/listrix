@@ -36,9 +36,10 @@ export function apply(state: GameState, cmd: Command, ctx: Ctx): ApplyResult {
   draft.version = state.version + 1;
   if (rule.reversible) {
     const { undoStack, ...snapshot } = state;
-    draft.undoStack = [...undoStack, { command: cmd.type, state: structuredClone(snapshot) }].slice(
-      -UNDO_LIMIT,
-    );
+    draft.undoStack = [
+      ...undoStack,
+      { command: cmd.type, at: ctx.now, state: structuredClone(snapshot) },
+    ].slice(-UNDO_LIMIT);
   }
   return {
     ok: true,

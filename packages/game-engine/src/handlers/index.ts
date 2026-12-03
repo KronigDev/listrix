@@ -1,3 +1,4 @@
+import { controlHandlers } from './control.ts';
 import { judgeHandlers } from './judge.ts';
 import { lobbyHandlers } from './lobby.ts';
 import type { Handlers } from './registry.ts';
@@ -13,4 +14,5 @@ export const HANDLERS: Handlers = {
   ...turnHandlers,
   ...judgeHandlers,
   ...resolutionHandlers,
+  ...controlHandlers,
 };
