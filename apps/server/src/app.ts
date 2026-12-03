@@ -17,6 +17,7 @@ import { registerQuestionSets } from './question-sets/routes.ts';
 import { NotesService } from './game/notes.ts';
 import { GameService } from './game/service.ts';
 import { TimerScheduler } from './game/timers.ts';
+import { RealtimeHub } from './realtime/hub.ts';
 import { registerRooms } from './rooms/routes.ts';
 import { RoomService } from './rooms/service.ts';
 
@@ -32,6 +33,7 @@ export interface AppDeps {
   clock?: () => number;
   stats?: () => { connectedSockets: number };
   random?: () => number;
+  realtime?: { disconnectGraceMs?: number };
   /** Wird nach dem Schließen eines Raums aufgerufen (z. B. Sockets trennen). */
   onRoomClosed?: (roomId: string) => void | Promise<void>;
 }
@@ -41,6 +43,7 @@ export interface Services {
   rooms: RoomService;
   notes: NotesService;
   timers: TimerScheduler;
+  realtime: RealtimeHub;
 }
 
 declare module 'fastify' {
@@ -154,17 +157,32 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     games.onCommit((c) => {
       timers.apply(c.roomId, c.timer);
     });
+    const realtime = new RealtimeHub({
+      app,
+      db,
+      config,
+      games,
+      rooms,
+      notes,
+      now,
+      ...(deps.realtime?.disconnectGraceMs === undefined
+        ? {}
+        : { disconnectGraceMs: deps.realtime.disconnectGraceMs }),
+    });
+    app.addHook('preClose', async () => {
+      await realtime.close();
+    });
     app.addHook('onClose', async () => {
       timers.clearAll();
       await timers.idle();
     });
-    app.listrix = { games, rooms, notes, timers };
+    app.listrix = { games, rooms, notes, timers, realtime };
     registerAuth(app, { db, config, now });
     registerAdmin(app, {
       db: deps.database.db,
       config,
       now: deps.clock ?? Date.now,
-      stats: deps.stats ?? (() => ({ connectedSockets: 0 })),
+      stats: deps.stats ?? (() => ({ connectedSockets: app.listrix?.realtime.connectedSockets ?? 0 })),
       onRoomClosed: (roomId) => rooms.afterClose(roomId),
     });
     registerQuestionSets(app, deps.database.db);

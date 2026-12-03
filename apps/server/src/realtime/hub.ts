@@ -1,0 +1,354 @@
+import type { IncomingMessage } from 'node:http';
+import {
+  CommandSchema,
+  projectHost,
+  projectPlayer,
+  projectPublic,
+  type Actor,
+  type Command,
+  type DomainEvent,
+  type GameState,
+} from '@listrix/game-engine';
+import {
+  CLIENT_EVENTS,
+  GameCommandPayloadSchema,
+  HandshakeAuthSchema,
+  NotesUpdatePayloadSchema,
+  PLAYER_COMMANDS,
+  SERVER_EVENTS,
+  SOCKET_LIMITS,
+  SOCKET_PATH,
+  type CommandAck,
+  type PresencePayload,
+} from '@listrix/shared';
+import type { FastifyInstance } from 'fastify';
+import { Server, type Socket } from 'socket.io';
+import { SESSION_COOKIE } from '../auth/guards.ts';
+import { sessionPolicy } from '../auth/routes.ts';
+import { resolveSession } from '../auth/sessions.ts';
+import type { Config } from '../config.ts';
+import type { Db } from '../db/pool.ts';
+import type { NoteItem, NotesService } from '../game/notes.ts';
+import type { Committed, GameService } from '../game/service.ts';
+import { participantCookie, type RoomService } from '../rooms/service.ts';
+import { SlidingWindow } from './rate.ts';
+
+type Conn =
+  | { kind: 'host'; roomId: string; userId: string }
+  | { kind: 'player'; roomId: string; participantId: string }
+  | { kind: 'spectator' | 'display'; roomId: string };
+
+interface SocketData {
+  conn: Conn;
+  commands: SlidingWindow;
+  notes: SlidingWindow;
+}
+
+interface ServerToClient {
+  'game:state': (m: { view: unknown; serverNow: number }) => void;
+  'game:events': (events: DomainEvent[]) => void;
+  'notes:state': (m: { items: NoteItem[] }) => void;
+  'room:presence': (p: PresencePayload) => void;
+  'room:closed': () => void;
+  'session:replaced': () => void;
+}
+
+interface ClientToServer {
+  'game:command': (payload: unknown, cb: unknown) => void;
+  'notes:update': (payload: unknown, cb: unknown) => void;
+  'time:sync': (cb: unknown) => void;
+}
+
+type LxServer = Server<ClientToServer, ServerToClient, Record<string, never>, SocketData>;
+type LxSocket = Socket<ClientToServer, ServerToClient, Record<string, never>, SocketData>;
+
+export interface RealtimeDeps {
+  app: FastifyInstance;
+  db: Db;
+  config: Config;
+  games: GameService;
+  rooms: RoomService;
+  notes: NotesService;
+  now: () => number;
+  disconnectGraceMs?: number;
+}
+
+const PLAYER_ALLOWED = new Set<string>(PLAYER_COMMANDS);
+const ROOM = {
+  host: (id: string) => `host:${id}`,
+  players: (id: string) => `players:${id}`,
+  participant: (id: string) => `participant:${id}`,
+  public: (id: string) => `public:${id}`,
+};
+
+function ack(cb: unknown): (payload: unknown) => void {
+  return typeof cb === 'function' ? (cb as (p: unknown) => void) : () => undefined;
+}
+
+/**
+ * Socket.IO-Schicht. Jede Verbindung gehört genau einem Raum und einer Rolle; Broadcasts gehen nur an
+ * die rollenspezifischen Socket-Räume und enthalten nur die passende Projektion.
+ */
+export class RealtimeHub {
+  readonly io: LxServer;
+  readonly #d: RealtimeDeps;
+  readonly #grace = new Map<string, NodeJS.Timeout>();
+
+  constructor(deps: RealtimeDeps) {
+    this.#d = deps;
+    this.io = new Server<ClientToServer, ServerToClient, Record<string, never>, SocketData>(deps.app.server, {
+      path: SOCKET_PATH,
+      serveClient: false,
+      maxHttpBufferSize: SOCKET_LIMITS.maxPayloadBytes,
+      allowRequest: (req: IncomingMessage, cb) => {
+        cb(null, req.headers.origin === deps.config.publicOrigin);
+      },
+    });
+    this.io.use((socket, next) => {
+      this.#authenticate(socket).then(
+        () => {
+          next();
+        },
+        () => {
+          next(new Error('UNAUTHORIZED'));
+        },
+      );
+    });
+    this.io.on('connection', (socket) => {
+      void this.#onConnection(socket);
+    });
+    deps.games.onCommit((c) => this.#broadcast(c));
+    deps.rooms.onClosed((roomId) => this.#closeRoom(roomId));
+  }
+
+  get connectedSockets(): number {
+    return this.io.engine.clientsCount;
+  }
+
+  async close(): Promise<void> {
+    for (const t of this.#grace.values()) clearTimeout(t);
+    this.#grace.clear();
+    await this.io.close();
+  }
+
+  // ---- Verbindungsaufbau ----
+
+  async #authenticate(socket: LxSocket): Promise<void> {
+    const auth = HandshakeAuthSchema.parse(socket.handshake.auth);
+    const cookies = this.#d.app.parseCookie(socket.handshake.headers.cookie ?? '');
+    const { rooms } = this.#d;
+    let conn: Conn;
+    if (auth.kind === 'host') {
+      if (!auth.roomId) throw new Error('roomId');
+      const session = await resolveSession(
+        this.#d.db,
+        sessionPolicy(this.#d.config, this.#d.now),
+        cookies[SESSION_COOKIE],
+      );
+      if (!session) throw new Error('session');
+      await rooms.hostRoom({ id: session.user.id, role: session.user.role }, auth.roomId);
+      conn = { kind: 'host', roomId: auth.roomId, userId: session.user.id };
+    } else if (auth.kind === 'player') {
+      if (!auth.roomId) throw new Error('roomId');
+      const p = await rooms.participant(auth.roomId, cookies[participantCookie(auth.roomId)]);
+      if (!p) throw new Error('participant');
+      conn = { kind: 'player', roomId: auth.roomId, participantId: p.id };
+    } else {
+      const link = await rooms.byLinkToken(
+        auth.kind === 'spectator' ? 'spectate' : 'display',
+        auth.token ?? '',
+      );
+      conn = { kind: auth.kind, roomId: link.roomId };
+    }
+    socket.data = {
+      conn,
+      commands: new SlidingWindow(SOCKET_LIMITS.commandsPer5s, 5000),
+      notes: new SlidingWindow(SOCKET_LIMITS.notesPerSecond, 1000),
+    };
+  }
+
+  async #onConnection(socket: LxSocket): Promise<void> {
+    const { conn } = socket.data;
+    if (conn.kind === 'player') {
+      const previous = await this.io.in(ROOM.participant(conn.participantId)).fetchSockets();
+      for (const old of previous) {
+        old.emit(SERVER_EVENTS.replaced);
+        old.disconnect(true);
+      }
+      const grace = this.#grace.get(conn.participantId);
+      if (grace) clearTimeout(grace);
+      this.#grace.delete(conn.participantId);
+      await socket.join([ROOM.participant(conn.participantId), ROOM.players(conn.roomId)]);
+    } else if (conn.kind === 'host') {
+      await socket.join(ROOM.host(conn.roomId));
+    } else {
+      await socket.join(ROOM.public(conn.roomId));
+    }
+
+    socket.on(CLIENT_EVENTS.command, (payload: unknown, cb: unknown) => {
+      void this.#onCommand(socket, payload).then(ack(cb));
+    });
+    socket.on(CLIENT_EVENTS.notes, (payload: unknown, cb: unknown) => {
+      void this.#onNotes(socket, payload).then(ack(cb));
+    });
+    socket.on(CLIENT_EVENTS.timeSync, (cb: unknown) => {
+      ack(cb)({ serverNow: this.#d.now() });
+    });
+    socket.on('disconnect', () => {
+      void this.#onDisconnect(conn);
+    });
+
+    const game = await this.#d.games.active(conn.roomId);
+    if (game)
+      socket.emit(SERVER_EVENTS.state, { view: this.#view(conn, game.state), serverNow: this.#d.now() });
+    if (conn.kind === 'player') {
+      socket.emit(SERVER_EVENTS.notes, { items: await this.#d.notes.get(conn.roomId, conn.participantId) });
+    }
+    await this.#presence(conn.roomId);
+  }
+
+  #view(conn: Conn, state: GameState) {
+    if (conn.kind === 'host') return projectHost(state);
+    if (conn.kind === 'player') return projectPlayer(state, conn.participantId);
+    return projectPublic(state);
+  }
+
+  // ---- Eingänge ----
+
+  async #onCommand(socket: LxSocket, payload: unknown): Promise<CommandAck> {
+    const { conn } = socket.data;
+    if (!socket.data.commands.hit(this.#d.now())) return { ok: false, error: 'RATE_LIMITED' };
+    const parsed = GameCommandPayloadSchema.safeParse(payload);
+    if (!parsed.success) return { ok: false, error: 'INVALID_PAYLOAD' };
+    let actor: Actor;
+    let actorRef: string;
+    if (conn.kind === 'host') {
+      actor = { role: 'host' };
+      actorRef = conn.userId;
+    } else if (conn.kind === 'player') {
+      if (!PLAYER_ALLOWED.has(parsed.data.command.type)) return { ok: false, error: 'FORBIDDEN' };
+      actor = { role: 'player', playerId: conn.participantId };
+      actorRef = conn.participantId;
+    } else {
+      return { ok: false, error: 'FORBIDDEN' };
+    }
+    const command = CommandSchema.safeParse(parsed.data.command);
+    if (!command.success)
+      return { ok: false, error: 'INVALID_PAYLOAD', message: command.error.issues[0]?.message ?? '' };
+    return this.#d.games.execute({
+      roomId: conn.roomId,
+      actor,
+      actorRef,
+      actionId: parsed.data.actionId,
+      command: command.data,
+    });
+  }
+
+  async #onNotes(socket: LxSocket, payload: unknown) {
+    const { conn } = socket.data;
+    if (conn.kind !== 'player') return { ok: false, error: 'FORBIDDEN' };
+    if (!socket.data.notes.hit(this.#d.now())) return { ok: false, error: 'RATE_LIMITED' };
+    const parsed = NotesUpdatePayloadSchema.safeParse(payload);
+    if (!parsed.success) return { ok: false, error: 'INVALID_PAYLOAD' };
+    const r = await this.#d.notes.update(conn.roomId, conn.participantId, parsed.data.items);
+    if (!r.ok) return r;
+    this.io
+      .to(ROOM.participant(conn.participantId))
+      .except(socket.id)
+      .emit(SERVER_EVENTS.notes, { items: r.items });
+    return { ok: true };
+  }
+
+  // ---- Ausgänge ----
+
+  async #broadcast(c: Committed): Promise<void> {
+    const serverNow = this.#d.now();
+    const { roomId, state } = c;
+    this.io.to(ROOM.host(roomId)).emit(SERVER_EVENTS.state, { view: projectHost(state), serverNow });
+    this.io.to(ROOM.public(roomId)).emit(SERVER_EVENTS.state, { view: projectPublic(state), serverNow });
+    for (const p of state.players) {
+      this.io
+        .to(ROOM.participant(p.id))
+        .emit(SERVER_EVENTS.state, { view: projectPlayer(state, p.id), serverNow });
+    }
+    const publicEvents: DomainEvent[] = c.events.filter((e) => e.audience === 'public');
+    if (c.events.length > 0) this.io.to(ROOM.host(roomId)).emit(SERVER_EVENTS.events, c.events);
+    if (publicEvents.length > 0) {
+      this.io.to([ROOM.public(roomId), ROOM.players(roomId)]).emit(SERVER_EVENTS.events, publicEvents);
+    }
+    if (c.command?.type === 'answer.judge') await this.#pushNotesAfterJudge(state);
+    this.#checkActiveDisconnected(roomId, state);
+  }
+
+  async #pushNotesAfterJudge(state: GameState): Promise<void> {
+    const last = state.round?.attempts.at(-1);
+    if (!last?.noteItemId) return;
+    const sockets = await this.io.in(ROOM.participant(last.playerId)).fetchSockets();
+    const conn = sockets[0]?.data.conn;
+    if (conn?.kind !== 'player') return;
+    const items = await this.#d.notes.get(conn.roomId, conn.participantId);
+    this.io.to(ROOM.participant(last.playerId)).emit(SERVER_EVENTS.notes, { items });
+  }
+
+  async #presence(roomId: string): Promise<void> {
+    const players = await this.io.in(ROOM.players(roomId)).fetchSockets();
+    const hosts = await this.io.in(ROOM.host(roomId)).fetchSockets();
+    const connected = [
+      ...new Set(players.flatMap((s) => (s.data.conn.kind === 'player' ? [s.data.conn.participantId] : []))),
+    ];
+    const payload: PresencePayload = { connected, hostConnected: hosts.length > 0 };
+    this.io
+      .to([ROOM.host(roomId), ROOM.players(roomId), ROOM.public(roomId)])
+      .emit(SERVER_EVENTS.presence, payload);
+  }
+
+  async #onDisconnect(conn: Conn): Promise<void> {
+    await this.#presence(conn.roomId);
+    if (conn.kind !== 'player') return;
+    const still = await this.io.in(ROOM.participant(conn.participantId)).fetchSockets();
+    if (still.length > 0) return;
+    const game = await this.#d.games.active(conn.roomId);
+    if (game) this.#checkActiveDisconnected(conn.roomId, game.state);
+  }
+
+  /** Ist der aktive Spieler offline und `disconnectBehavior: 'skip'`, wird er nach der Gnadenfrist übersprungen. */
+  #checkActiveDisconnected(roomId: string, state: GameState): void {
+    const active = state.round?.activePlayerId;
+    if (!active || state.config.disconnectBehavior !== 'skip' || this.#grace.has(active)) return;
+    if (state.phase !== 'answering') return;
+    void this.io
+      .in(ROOM.participant(active))
+      .fetchSockets()
+      .then((sockets) => {
+        if (sockets.length > 0 || this.#grace.has(active)) return;
+        const timer = setTimeout(() => {
+          this.#grace.delete(active);
+          void this.#skipIfStillGone(roomId, active);
+        }, this.#d.disconnectGraceMs ?? SOCKET_LIMITS.disconnectGraceMs);
+        timer.unref();
+        this.#grace.set(active, timer);
+      });
+  }
+
+  async #skipIfStillGone(roomId: string, playerId: string): Promise<void> {
+    const sockets = await this.io.in(ROOM.participant(playerId)).fetchSockets();
+    if (sockets.length > 0) return;
+    const game = await this.#d.games.active(roomId);
+    if (game?.state.round?.activePlayerId !== playerId || game.state.phase !== 'answering') return;
+    const command: Command = { type: 'turn.skip', expectedVersion: game.state.version };
+    await this.#d.games.execute({
+      roomId,
+      actor: { role: 'system' },
+      actorRef: null,
+      actionId: crypto.randomUUID(),
+      command,
+    });
+  }
+
+  async #closeRoom(roomId: string): Promise<void> {
+    const targets = [ROOM.host(roomId), ROOM.players(roomId), ROOM.public(roomId)];
+    this.io.to(targets).emit(SERVER_EVENTS.closed);
+    await new Promise((r) => setTimeout(r, 50));
+    this.io.in(targets).disconnectSockets(true);
+  }
+}

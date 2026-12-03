@@ -90,10 +90,15 @@ export interface RoomServiceDeps {
 export class RoomService {
   readonly #d: RoomServiceDeps;
   readonly pinLimiter: FailureLimiter;
+  readonly #closedListeners: ((roomId: string) => void | Promise<void>)[] = [];
 
   constructor(deps: RoomServiceDeps) {
     this.#d = deps;
     this.pinLimiter = new FailureLimiter(10, 15 * 60_000, deps.now);
+  }
+
+  onClosed(fn: (roomId: string) => void | Promise<void>): void {
+    this.#closedListeners.push(fn);
   }
 
   joinUrl(code: string): string {
@@ -303,6 +308,7 @@ export class RoomService {
         .where(and(eq(gameSessions.roomId, roomId), eq(gameSessions.status, 'active'))),
     );
     await this.#d.onRoomClosed?.(roomId);
+    for (const fn of this.#closedListeners) await fn(roomId);
   }
 
   async restartGame(actor: Actor, id: string, questionSetId?: string): Promise<void> {
