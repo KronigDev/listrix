@@ -7,8 +7,10 @@ import rateLimit from '@fastify/rate-limit';
 import fastifyStatic from '@fastify/static';
 import Fastify, { type FastifyBaseLogger, type FastifyInstance, type FastifyServerOptions } from 'fastify';
 import type { Config } from './config.ts';
+import type { Database } from './db/pool.ts';
 import { AppError, codeForStatus, type ErrorBody } from './http/errors.ts';
 import { CSP_DIRECTIVES, CSRF_COOKIE, csrfGuard } from './http/security.ts';
+import { registerAuth } from './auth/routes.ts';
 
 export interface Pingable {
   ping(): Promise<void>;
@@ -17,6 +19,7 @@ export interface Pingable {
 export interface AppDeps {
   config: Config;
   db: Pingable;
+  database?: Database;
   logger?: FastifyBaseLogger;
   clock?: () => number;
 }
@@ -62,7 +65,12 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     crossOriginEmbedderPolicy: false,
     hsts: config.secureCookies ? { maxAge: 15552000 } : false,
   });
-  await app.register(rateLimit, { global: false });
+  await app.register(rateLimit, {
+    global: false,
+    hook: 'preHandler',
+    errorResponseBuilder: () =>
+      new AppError('RATE_LIMITED', 429, 'Zu viele Anfragen – bitte später erneut versuchen'),
+  });
   app.addHook('preHandler', csrfGuard(config.publicOrigin));
 
   app.setErrorHandler((err: Error & { statusCode?: number; code?: string }, req, reply) => {
@@ -101,6 +109,10 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     });
     return { token };
   });
+
+  if (deps.database) {
+    registerAuth(app, { db: deps.database.db, config, now: deps.clock ?? Date.now });
+  }
 
   const webRoot = resolve(config.webDistDir);
   const hasWeb = existsSync(resolve(webRoot, 'index.html'));
