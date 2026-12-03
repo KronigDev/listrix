@@ -27,18 +27,22 @@ export const Q_FARBEN: Question = {
   })),
 };
 
+type Actor = { role: 'host' } | { role: 'system' } | { role: 'player'; playerId: string };
 let seq = 0;
-const ctx = (role: 'host' | 'system' = 'host') => ({
+const ctx = (actor: Actor) => ({
   now: 1_000_000,
-  actor: { role } as const,
+  actor,
   random: () => 0.42,
   newId: () => `id-${String(++seq)}`,
 });
 
+/** Kommando, optional mit Spieler als Absender: `[cmd, 'p1']`. */
+export type Step = Command | [Command, string];
+
 /** Echter Engine-Zustand: Spiel anlegen, Kommandos anwenden. Wirft bei abgelehnten Kommandos. */
 export function gameState(
   players: string[],
-  commands: Command[] = [],
+  commands: Step[] = [],
   config: Partial<GameConfig> = {},
 ): GameState {
   let s = createGame({
@@ -47,17 +51,20 @@ export function gameState(
     questions: [Q_FARBEN, { ...Q_FARBEN, id: 'q2' }],
     now: 1_000_000,
   });
-  const all: Command[] = [
-    ...players.map((name, i) => ({
-      type: 'player.add' as const,
-      playerId: `p${String(i + 1)}`,
-      name,
-      avatarSeed: name,
-    })),
-    ...commands,
-  ];
-  for (const c of all) {
-    const r = apply(s, c, ctx(c.type === 'player.add' ? 'system' : 'host'));
+  const adds: Step[] = players.map((name, i) => ({
+    type: 'player.add',
+    playerId: `p${String(i + 1)}`,
+    name,
+    avatarSeed: name,
+  }));
+  for (const step of [...adds, ...commands]) {
+    const [c, by] = Array.isArray(step) ? step : [step, null];
+    const actor: Actor = by
+      ? { role: 'player', playerId: by }
+      : c.type === 'player.add'
+        ? { role: 'system' }
+        : { role: 'host' };
+    const r = apply(s, c, ctx(actor));
     if (!r.ok) throw new Error(`${c.type}: ${r.error}`);
     s = r.state;
   }
@@ -66,8 +73,14 @@ export function gameState(
 
 export function hostView(
   players: string[],
-  commands: Command[] = [],
+  commands: Step[] = [],
   config: Partial<GameConfig> = {},
 ): HostView {
   return projectHost(gameState(players, commands, config));
 }
+
+/** Schritte bis zu typischen Phasen (Spieler p1, p2). */
+export const TO = {
+  roundPrep: [{ type: 'game.start' }] as Step[],
+  thinking: [{ type: 'game.start' }, { type: 'round.intro' }, { type: 'thinking.start' }] as Step[],
+};

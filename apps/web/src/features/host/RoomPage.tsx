@@ -13,7 +13,7 @@ import { ConnectionBar, ConnectionEnd } from '../system/Reconnect.tsx';
 import type { RoomInfo } from './InvitePanel.tsx';
 import { Lobby } from './Lobby.tsx';
 import { useCommand } from './useCommand.ts';
-import { HostLive } from './HostLive.tsx';
+import { Control } from './Control.tsx';
 
 function Room({ id }: { id: string }) {
   const { t } = useTranslation();
@@ -63,7 +63,7 @@ function Room({ id }: { id: string }) {
       ) : view.phase === 'lobby' ? (
         <Lobby room={room} view={view} presence={socket.presence} cmd={cmd} />
       ) : (
-        <HostLive room={room} view={view} socket={socket} cmd={cmd} />
+        <Control room={room} view={view} socket={socket} cmd={cmd} />
       )}
     </div>
   );
