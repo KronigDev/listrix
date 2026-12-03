@@ -69,6 +69,7 @@ services:
       PUBLIC_ORIGIN: ${LISTRIX_PUBLIC_ORIGIN:?LISTRIX_PUBLIC_ORIGIN fehlt – z. B. http://192.168.1.20:8080}
       DATABASE_URL: postgres://listrix_app:${LISTRIX_DB_APP_PASSWORD:?LISTRIX_DB_APP_PASSWORD fehlt}@listrix-db:5432/listrix
       DB_RUNTIME_ROLE: listrix_app
+      DB_POOL_MAX: ${DB_POOL_MAX:-20}
       TRUST_PROXY: ${TRUST_PROXY:-false}
       LOG_LEVEL: ${LOG_LEVEL:-info}
       SESSION_IDLE_HOURS: ${SESSION_IDLE_HOURS:-12}
