@@ -148,8 +148,10 @@ export class GameClient<V extends VersionedView> {
     s.on(SERVER_EVENTS.state, (payload: { view: V; serverNow: number }) => {
       const cur = this.#snap.view;
       const v = payload.view;
-      if (cur && gameKey(cur) === gameKey(v) && v.version < cur.version) return;
-      this.#set({ view: v });
+      const sameGame = cur !== null && gameKey(cur) === gameKey(v);
+      if (sameGame && v.version < cur.version) return;
+      // Neues Spiel im selben Raum: das Ereignislog des vorherigen gilt nicht mehr (der Server sendet erst den Zustand).
+      this.#set(cur === null || sameGame ? { view: v } : { view: v, events: [] });
     });
     s.on(SERVER_EVENTS.events, (events: GameEvent[]) => {
       this.#set({ events: [...this.#snap.events, ...events].slice(-50) });
