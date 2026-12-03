@@ -1,7 +1,7 @@
 {
   "realtime": {
     "connecting": "Verbinde …",
-    "reconnecting": "Verbindung unterbrochen – verbinde neu …",
+    "reconnecting": "Verbindung wird wiederhergestellt …",
     "closed": "Der Raum wurde geschlossen.",
     "kicked": "Du wurdest aus dem Raum entfernt.",
     "replaced": "Dieser Raum ist in einem anderen Tab oder Gerät geöffnet.",

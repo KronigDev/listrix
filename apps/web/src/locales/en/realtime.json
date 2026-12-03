@@ -1,7 +1,7 @@
 {
   "realtime": {
     "connecting": "Connecting …",
-    "reconnecting": "Connection lost – reconnecting …",
+    "reconnecting": "Restoring connection …",
     "closed": "The room has been closed.",
     "kicked": "You were removed from the room.",
     "replaced": "This room is open in another tab or device.",

@@ -1,6 +1,8 @@
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, test, vi } from 'vitest';
+import { ConnectionBar } from '../src/features/system/Reconnect.tsx';
+import { i18n } from '../src/lib/i18n.ts';
 import { Avatar, Button, ConfirmDialog, Timer } from '../src/ui/index.ts';
 
 describe('base components', () => {
@@ -84,5 +86,14 @@ describe('base components', () => {
     };
     render(<Timer timer={timer} serverOffsetMs={0} label="Überlegungszeit" />);
     expect(screen.getByRole('timer').textContent).toContain('0:43');
+  });
+});
+
+describe('connection bar', () => {
+  test('uses the planned wording while reconnecting', async () => {
+    render(<ConnectionBar status="reconnecting" />);
+    expect(screen.getByRole('status').textContent).toBe('Verbindung wird wiederhergestellt …');
+    await act(() => i18n.changeLanguage('en'));
+    expect(screen.getByRole('status').textContent).toBe('Restoring connection …');
   });
 });
