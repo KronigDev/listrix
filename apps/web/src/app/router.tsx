@@ -6,6 +6,9 @@ import { Join } from '../features/public/Join.tsx';
 import { Landing } from '../features/public/Landing.tsx';
 import { Login } from '../features/public/Login.tsx';
 import { Setup } from '../features/public/Setup.tsx';
+import { Library } from '../features/sets/Library.tsx';
+import { SetDetails } from '../features/sets/SetDetails.tsx';
+import { SetEditor } from '../features/sets/SetEditor.tsx';
 import { RequireAuth } from './RequireAuth.tsx';
 import { PublicShell, Shell } from './Shell.tsx';
 
@@ -37,9 +40,9 @@ export const routes: RouteObject[] = [
         children: [
           { index: true, element: <Pending name="Dashboard" /> },
           { path: 'rooms/:id', element: <Pending name="Room" /> },
-          { path: 'sets', element: <Pending name="Sets" /> },
-          { path: 'sets/:id', element: <Pending name="Set" /> },
-          { path: 'sets/:id/edit', element: <Pending name="Edit set" /> },
+          { path: 'sets', element: <Library /> },
+          { path: 'sets/:id', element: <SetDetails /> },
+          { path: 'sets/:id/edit', element: <SetEditor /> },
           { path: 'history', element: <Pending name="History" /> },
           { path: 'settings', element: <Pending name="Settings" /> },
           {
