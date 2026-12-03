@@ -1,5 +1,6 @@
 import { cleanup } from '@testing-library/react';
 import { afterEach, beforeEach, vi } from 'vitest';
+import { i18n } from '../src/lib/i18n.ts';
 
 /** jsdom kennt matchMedia nicht; Tests können `setMedia` nutzen, um Präferenzen zu simulieren. */
 const media = new Map<string, boolean>();
@@ -32,5 +33,6 @@ afterEach(() => {
   sessionStorage.clear();
   document.documentElement.removeAttribute('data-theme');
   vi.unstubAllGlobals();
+  void i18n.changeLanguage('de');
   vi.useRealTimers();
 });
