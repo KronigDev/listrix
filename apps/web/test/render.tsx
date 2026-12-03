@@ -1,6 +1,7 @@
 import { QueryClient } from '@tanstack/react-query';
 import { render, type RenderResult } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
+import { vi } from 'vitest';
 import { Providers } from '../src/app/providers.tsx';
 import { routes } from '../src/app/router.tsx';
 
@@ -17,3 +18,42 @@ export function renderApp(
   );
   return { ...utils, router, client };
 }
+
+type Reply = [number, unknown] | ((body: unknown) => [number, unknown]);
+
+/** Fetch-Stub: Schlüssel `"GET /api/x"` bzw. `"POST /api/x"`; protokolliert alle Aufrufe. */
+export function stubFetch(routes: Record<string, Reply>) {
+  const calls: { method: string; url: string; body: unknown }[] = [];
+  document.cookie = 'lx_csrf=test-csrf; path=/';
+  vi.stubGlobal('fetch', (url: string, init?: RequestInit) => {
+    const method = init?.method ?? 'GET';
+    const body: unknown = typeof init?.body === 'string' ? JSON.parse(init.body) : undefined;
+    calls.push({ method, url, body });
+    const r = routes[`${method} ${url}`];
+    const [status, payload] =
+      typeof r === 'function'
+        ? r(body)
+        : (r ?? [404, { error: { code: 'NOT_FOUND', message: 'nf', requestId: 'r' } }]);
+    if (status === 204) return Promise.resolve(new Response(null, { status }));
+    return Promise.resolve(
+      new Response(JSON.stringify(payload), { status, headers: { 'content-type': 'application/json' } }),
+    );
+  });
+  return calls;
+}
+
+export const INSTANCE = {
+  setupRequired: false,
+  version: '1.0.0',
+  authorName: 'Jane Doe',
+  authorUrl: 'https://example.org',
+  repositoryUrl: 'https://github.com/OWNER/listrix',
+};
+export const UNAUTH: [number, unknown] = [
+  401,
+  { error: { code: 'UNAUTHORIZED', message: 'x', requestId: 'r' } },
+];
+export const err = (status: number, code: string): [number, unknown] => [
+  status,
+  { error: { code, message: code, requestId: 'r' } },
+];

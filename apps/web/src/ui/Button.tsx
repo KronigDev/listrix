@@ -10,6 +10,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   size?: ButtonSize;
   busy?: boolean;
   icon?: ReactNode;
+  iconEnd?: boolean;
   ref?: Ref<HTMLButtonElement>;
 }
 
@@ -47,6 +48,7 @@ export function Button({
   size = 'md',
   busy = false,
   icon,
+  iconEnd = false,
   className,
   children,
   disabled,
@@ -61,7 +63,13 @@ export function Button({
       aria-busy={busy || undefined}
       {...rest}
     >
-      <span className={cx('inline-flex items-center gap-[inherit]', busy && 'invisible')}>
+      <span
+        className={cx(
+          'inline-flex items-center gap-[inherit]',
+          iconEnd && 'flex-row-reverse',
+          busy && 'invisible',
+        )}
+      >
         {icon ? (
           <span aria-hidden className="inline-flex shrink-0 [&>svg]:size-[1.1em]">
             {icon}

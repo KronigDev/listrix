@@ -2,6 +2,10 @@ import { createBrowserRouter, type RouteObject } from 'react-router';
 import { ErrorPage } from '../features/system/ErrorPage.tsx';
 import { NotFound } from '../features/system/NotFound.tsx';
 import { Pending } from '../features/system/Pending.tsx';
+import { Join } from '../features/public/Join.tsx';
+import { Landing } from '../features/public/Landing.tsx';
+import { Login } from '../features/public/Login.tsx';
+import { Setup } from '../features/public/Setup.tsx';
 import { RequireAuth } from './RequireAuth.tsx';
 import { PublicShell, Shell } from './Shell.tsx';
 
@@ -12,11 +16,11 @@ export const routes: RouteObject[] = [
       {
         element: <PublicShell />,
         children: [
-          { path: '/', element: <Pending name="Start" /> },
-          { path: '/setup', element: <Pending name="Setup" /> },
-          { path: '/login', element: <Pending name="Login" /> },
-          { path: '/join', element: <Pending name="Join" /> },
-          { path: '/join/:code', element: <Pending name="Join" /> },
+          { path: '/', element: <Landing /> },
+          { path: '/setup', element: <Setup /> },
+          { path: '/login', element: <Login /> },
+          { path: '/join', element: <Join /> },
+          { path: '/join/:code', element: <Join /> },
           { path: '*', element: <NotFound /> },
         ],
       },
