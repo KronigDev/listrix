@@ -138,6 +138,20 @@ describe('private notes', () => {
     expect(h.result.current.items).toEqual([]);
   });
 
+  test('flush saves pending edits immediately (before thinking is ended)', async () => {
+    vi.useFakeTimers();
+    const h = setup({ scope: 'g1:9' });
+    act(() => {
+      h.result.current.add('Eilig');
+    });
+    expect(h.saves).toHaveLength(0);
+    await act(() => h.result.current.flush());
+    expect(h.saves.at(-1)?.map((i) => i.text)).toEqual(['Eilig']);
+    await act(() => vi.advanceTimersByTimeAsync(1000));
+    expect(h.saves).toHaveLength(1);
+    vi.useRealTimers();
+  });
+
   test('reorder, update and remove', () => {
     const { result } = setup();
     act(() => {

@@ -260,7 +260,12 @@ function GameBody({ roomId, view, send, notesIn, saveNotes }: BodyProps) {
                   aria-pressed={me.thinkingDone}
                   busy={busy === 'done'}
                   icon={me.thinkingDone ? <Check strokeWidth={2} /> : undefined}
-                  onClick={() => void run('done', { type: 'thinking.done', done: !me.thinkingDone })}
+                  onClick={() =>
+                    // Erst ausstehende Notizen sichern: die Moderation kann gleich danach das Überlegen beenden.
+                    void notes
+                      .flush()
+                      .then(() => run('done', { type: 'thinking.done', done: !me.thinkingDone }))
+                  }
                   className={me.thinkingDone ? 'w-full border-success text-success' : 'w-full'}
                 >
                   {t('player.done.button')}

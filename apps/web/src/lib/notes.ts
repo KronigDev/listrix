@@ -112,21 +112,36 @@ export function useNotes(roomId: string, src: NotesSource) {
 
   const locked = !editable || serverLocked;
 
+  const itemsRef = useRef(state.items);
+  const resyncRef = useRef(state.resync);
+  useEffect(() => {
+    itemsRef.current = state.items;
+    resyncRef.current = state.resync;
+  }, [state.items, state.resync]);
+
+  /** Speichert den aktuellen Stand sofort, falls etwas aussteht. */
+  const flush = useCallback(async (): Promise<void> => {
+    if (!dirty.current && !resyncRef.current) return;
+    dirty.current = false;
+    if (resyncRef.current) {
+      resyncRef.current = false;
+      setState((st) => ({ ...st, resync: false }));
+    }
+    setSaving(true);
+    const ack = await saveRef.current(itemsRef.current);
+    setSaving(false);
+    if (!ack.ok && ack.error === 'NOTES_LOCKED') setLock((l) => ({ ...l, server: true }));
+  }, []);
+
   useEffect(() => {
     if (!dirty.current && !state.resync) return;
     const timer = setTimeout(() => {
-      dirty.current = false;
-      if (state.resync) setState((st) => ({ ...st, resync: false }));
-      setSaving(true);
-      void saveRef.current(state.items).then((ack) => {
-        setSaving(false);
-        if (!ack.ok && ack.error === 'NOTES_LOCKED') setLock((l) => ({ ...l, server: true }));
-      });
+      void flush();
     }, SAVE_DEBOUNCE_MS);
     return () => {
       clearTimeout(timer);
     };
-  }, [state.items, state.resync]);
+  }, [state.items, state.resync, flush]);
 
   const change = useCallback(
     (fn: (items: NoteItem[]) => NoteItem[], allowWhenLocked = false) => {
@@ -145,6 +160,7 @@ export function useNotes(roomId: string, src: NotesSource) {
     items,
     locked,
     saving,
+    flush,
     add: (text: string) => {
       change((cur) => {
         const [t] = parseLines(text.replace(/[\r\n\t]+/gu, ' '), cur);
