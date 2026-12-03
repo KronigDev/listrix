@@ -130,6 +130,8 @@ export interface GameState {
   roundScores: RoundScore[];
   undoStack: UndoEntry[];
   tiebreakPlayerIds: string[] | null;
+  /** Seed, mit dem `game.start` die Fragen gemischt hat (`null` = nicht gemischt). */
+  questionSeed: number | null;
   createdAt: number;
 }
 

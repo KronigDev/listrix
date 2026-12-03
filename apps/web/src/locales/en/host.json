@@ -285,6 +285,7 @@
     },
     "ev": {
       "game_started": "Game started",
+      "questions_shuffled": "Questions shuffled",
       "round_prepared": "Round prepared",
       "round_intro": "Question shown",
       "round_skipped": "Question skipped",
