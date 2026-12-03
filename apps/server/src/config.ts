@@ -24,6 +24,7 @@ const EnvSchema = z.object({
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
   DATA_DIR: z.string().default('./data'),
   WEB_DIST_DIR: z.string().default('./dist/web'),
+  CONTENT_DIR: z.string().default('./content/question-sets'),
   SESSION_IDLE_HOURS: int(12, 1, 24 * 30),
   SESSION_ABSOLUTE_DAYS: int(14, 1, 365),
   NOTES_RETENTION_HOURS: int(1, 0, 24 * 365),
@@ -51,6 +52,7 @@ export interface Config {
   logLevel: z.infer<typeof EnvSchema>['LOG_LEVEL'];
   dataDir: string;
   webDistDir: string;
+  contentDir: string;
   sessionIdleHours: number;
   sessionAbsoluteDays: number;
   notesRetentionHours: number;
@@ -94,6 +96,7 @@ export function loadConfig(env: NodeJS.ProcessEnv): Config {
     logLevel: e.LOG_LEVEL,
     dataDir: e.DATA_DIR,
     webDistDir: e.WEB_DIST_DIR,
+    contentDir: e.CONTENT_DIR,
     sessionIdleHours: e.SESSION_IDLE_HOURS,
     sessionAbsoluteDays: e.SESSION_ABSOLUTE_DAYS,
     notesRetentionHours: e.NOTES_RETENTION_HOURS,
