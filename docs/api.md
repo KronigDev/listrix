@@ -42,6 +42,11 @@ Quelltext: `apps/server/src/api-v1/openapi.ts` und `routes.ts`. Anleitung mit Be
    - den Header `X-Listrix-CSRF` mit dem Wert des Cookies `lx_csrf`.
 3. Vor der Anmeldung (Setup, Beitritt) liefert `GET /api/session/csrf` ein CSRF-Token und setzt das Cookie.
 
+Einmalpasswort (Konto angelegt oder Passwort zurückgesetzt, `mustChangePassword: true`): Bis zum Passwortwechsel
+erlauben nur `GET /api/auth/me`, `POST /api/auth/password` und `POST /api/auth/logout`. Alle anderen geschützten
+Routen, API-Tokens des Kontos (`/api/v1`) und Regie-Sockets antworten mit `403 PASSWORD_CHANGE_REQUIRED` bzw.
+werden abgewiesen.
+
 Ausnahme: Anfragen mit `Authorization: Bearer …` **ohne** Cookies sind vom CSRF-Schutz ausgenommen. Bearer-Tokens
 gelten aber nur unter `/api/v1`; umgekehrt gelten Cookie-Sitzungen dort nicht.
 

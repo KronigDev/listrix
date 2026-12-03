@@ -175,6 +175,23 @@ describe('revoked host sessions', () => {
     expect((await admin.request('PATCH', `/api/admin/users/${id}`, { disabled: true })).statusCode).toBe(200);
     await gone;
   });
+
+  test('an account with a pending password change cannot control rooms over the socket', async () => {
+    const id = await createUser(t, `otp${String(ipn++)}`, 'moderator');
+    const [u] = (
+      await t.db.pool.query<{ username: string }>('SELECT username FROM listrix.users WHERE id = $1', [id])
+    ).rows;
+    const me = await loggedIn(app, u?.username ?? '');
+    const own = (await me.post('/api/question-sets/import/json', sampleFile())).json<{ id: string }>().id;
+    await me.post(`/api/question-sets/${own}/publish`);
+    const r = await room(me, own);
+    const h = await open({ kind: 'host', roomId: r.id }, me.cookieHeader());
+    const gone = next<unknown>(h.socket, 'disconnect');
+    await t.db.pool.query('UPDATE listrix.users SET must_change_password = true WHERE id = $1', [id]);
+    await svc().realtime.revalidateHosts();
+    await gone;
+    await expect(open({ kind: 'host', roomId: r.id }, me.cookieHeader())).rejects.toBeTruthy();
+  });
 });
 
 describe('kicking players', () => {

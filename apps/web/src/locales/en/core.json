@@ -74,6 +74,7 @@
     "VALIDATION": "Please check the highlighted fields.",
     "UNAUTHORIZED": "Please sign in.",
     "FORBIDDEN": "You don't have permission for that.",
+    "PASSWORD_CHANGE_REQUIRED": "Set your own password first – the previous one was a one-time password.",
     "NOT_FOUND": "Not found.",
     "CONFLICT": "This was changed in the meantime. Reload and try again.",
     "CSRF": "Security check failed. Reload the page.",

@@ -1,6 +1,7 @@
 import { and, count, eq, gt, isNull, or } from 'drizzle-orm';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
+import { assertPasswordChanged } from '../auth/guards.ts';
 import type { AuthUser } from '../auth/sessions.ts';
 import { hashToken, newToken } from '../auth/tokens.ts';
 import type { Db } from '../db/pool.ts';
@@ -150,6 +151,8 @@ export function requireScope(scope: ApiScope) {
         401,
         'Gültiges API-Token erforderlich (Authorization: Bearer lxp_…)',
       );
+    // Ein Konto mit Einmalpasswort darf auch über bestehende Tokens nichts tun, bis das Passwort geändert ist.
+    assertPasswordChanged(req.bearer.user);
     if (!req.bearer.scopes.includes(scope)) {
       throw new AppError('INSUFFICIENT_SCOPE', 403, `Dieses Token hat nicht den Scope ${scope}`);
     }

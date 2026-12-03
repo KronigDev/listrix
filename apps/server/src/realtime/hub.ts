@@ -160,7 +160,7 @@ export class RealtimeHub {
       sessionPolicy(this.#d.config, this.#d.now),
       conn.sessionToken,
     );
-    if (session?.user.id !== conn.userId) return false;
+    if (session?.user.id !== conn.userId || session.user.mustChangePassword) return false;
     try {
       await this.#d.rooms.hostRoom({ id: session.user.id, role: session.user.role }, conn.roomId);
       return true;
@@ -195,7 +195,7 @@ export class RealtimeHub {
         sessionPolicy(this.#d.config, this.#d.now),
         sessionToken,
       );
-      if (!session) throw new Error('session');
+      if (!session || session.user.mustChangePassword) throw new Error('session');
       await rooms.hostRoom({ id: session.user.id, role: session.user.role }, auth.roomId);
       conn = { kind: 'host', roomId: auth.roomId, userId: session.user.id, sessionToken };
     } else if (auth.kind === 'player') {
