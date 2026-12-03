@@ -1,0 +1,133 @@
+# WebSocket-Ereignisse
+
+Der Spielablauf läuft über Socket.IO 4 unter dem Pfad `/socket.io`. Quelle der Wahrheit sind
+`packages/shared/src/protocol.ts` (Namen, Schemas, Limits) und `apps/server/src/realtime/hub.ts` (Verhalten).
+
+## Verbindung aufbauen
+
+```ts
+import { io } from 'socket.io-client';
+
+const socket = io(PUBLIC_ORIGIN, {
+  path: '/socket.io',
+  withCredentials: true,
+  auth: { kind: 'player', roomId: '<uuid>' }, // HandshakeAuthSchema
+});
+```
+
+`auth` ist ein striktes Objekt:
+
+| Feld     | Typ                                              | Pflicht für            |
+| -------- | ------------------------------------------------ | ---------------------- |
+| `kind`   | `"host"`, `"player"`, `"spectator"`, `"display"` | immer                  |
+| `roomId` | UUID                                             | `host`, `player`       |
+| `token`  | Link-Token (höchstens 100 Zeichen)               | `spectator`, `display` |
+
+Prüfungen beim Handshake – schlägt eine fehl, wird die Verbindung mit `UNAUTHORIZED` abgelehnt:
+
+1. Der `Origin`-Header muss exakt `PUBLIC_ORIGIN` sein (Schutz vor Cross-Site-WebSocket-Hijacking).
+2. `host`: gültige Sitzung im Cookie `lx_sid`; das Konto muss den Raum angelegt haben oder Administrator sein; der Raum
+   darf nicht geschlossen sein.
+3. `player`: gültiges Teilnehmer-Token im Cookie `lx_p_<roomId>`.
+4. `spectator`: gültiger Zuschauerlink eines offenen Raums mit zugelassenen Zuschauern. `display`: gültiger
+   Präsentationslink eines offenen Raums.
+
+Jede Verbindung gehört danach genau einem Raum und einer Rolle. Der Server ordnet sie internen Socket.IO-Räumen zu:
+`host:<roomId>` (Regie), `participant:<participantId>` und `players:<roomId>` (Spieler), `public:<roomId>`
+(Zuschauer und Präsentation). Den Akteur einer Aktion bestimmt immer die Verbindung, nie der Payload.
+
+Öffnet ein Spieler eine zweite Verbindung (z. B. einen zweiten Tab), erhält die ältere `session:replaced` und wird
+getrennt.
+
+## Server → Client
+
+| Ereignis           | Payload                                  | Empfänger                                                  | Bedeutung                                                                                                                               |
+| ------------------ | ---------------------------------------- | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `game:state`       | `{ view, serverNow }`                    | alle, je Rolle eigene `view`                               | Aktueller Spielzustand als Projektion der Rolle; nach dem Verbinden und nach jeder erfolgreichen Aktion                                 |
+| `game:events`      | `DomainEvent[]`                          | Regie: alle; Spieler, Öffentlich: nur `audience: "public"` | Domänenereignisse der letzten Aktion (für Animationen und Protokoll)                                                                    |
+| `notes:state`      | `{ items: [{ id, text, used }] }`        | nur der Spieler selbst                                     | Eigene private Antwortliste: nach dem Verbinden, nach Änderungen aus einem anderen Tab und nach der Wertung einer Antwort aus der Liste |
+| `room:presence`    | `{ connected: string[], hostConnected }` | Regie, Spieler, Öffentlich                                 | IDs der verbundenen Spieler und ob die Regie verbunden ist                                                                              |
+| `room:closed`      | –                                        | alle Verbindungen des Raums                                | Raum wurde geschlossen; Verbindungen werden getrennt                                                                                    |
+| `room:kicked`      | –                                        | der entfernte Spieler                                      | Spieler wurde aus dem Raum entfernt; Verbindung wird getrennt                                                                           |
+| `session:replaced` | –                                        | ältere Verbindung desselben Spielers                       | Eine neuere Verbindung hat übernommen                                                                                                   |
+
+`view` ist je nach Rolle:
+
+- **Regie:** `projectHost(state)` – der vollständige Spielzustand mit Fragen, Lösungen und Aliassen, ohne den
+  Undo-Stapel, dazu `undoAvailable`, `lastUndoable`, `pendingMatch` (Erkennungsvorschläge zur offenen Antwort) und
+  `results`.
+- **Spieler:** `projectPlayer(state, participantId)` – die öffentliche Sicht plus
+  `me: { playerId, canAnswer, notesEditable }`.
+- **Zuschauer und Präsentation:** `projectPublic(state)` – Phase, Frage (ab der Einführung), aufgedeckte Antworten,
+  Plätze, Spieler mit Punkten, Timer, letzter Versuch, Ergebnisse. Unaufgedeckte Lösungen, Aliasse und private Listen
+  sind nie enthalten.
+
+Welche Felder genau enthalten sind: [roles.md](roles.md) und `packages/game-engine/src/projection.ts`.
+
+`serverNow` ist die Serverzeit in Millisekunden beim Senden. Clients zeigen Countdowns aus `view.timer.deadlineAt`
+und ihrem Versatz zur Serverzeit; es gibt keine Nachricht pro Sekunde.
+
+## Client → Server
+
+Alle Client-Ereignisse nutzen eine Bestätigung (Acknowledgement-Callback) als Antwort.
+
+### `game:command`
+
+```ts
+socket.emit(
+  'game:command',
+  { actionId: crypto.randomUUID(), command: { type: 'answer.submit', text: 'Ungarn', noteItemId: null } },
+  (ack) => {
+    // { ok: true, version } | { ok: false, error, message? }
+  },
+);
+```
+
+- `actionId`: UUID, die der Client für jede beabsichtigte Aktion einmal erzeugt. Wird dieselbe `actionId` erneut
+  gesendet (Doppelklick, Wiederholung nach Verbindungsabbruch), liefert der Server das gespeicherte Ergebnis und führt
+  die Aktion nicht noch einmal aus.
+- `command`: ein Kommando der Engine (`type` plus Felder, siehe
+  [game-state-machine.md](game-state-machine.md#kommandos) und `packages/game-engine/src/command-schema.ts`).
+  `expectedVersion` ist für Regie-Kommandos Pflicht; passt sie nicht, scheitert das Kommando mit `STALE_VERSION`.
+- Spieler-Verbindungen dürfen nur `player.ready`, `thinking.done`, `answer.submit` und `answer.pass` senden.
+  Zuschauer und Präsentation dürfen keine Kommandos senden.
+
+Mögliche `error`-Werte: die Engine-Fehlercodes (`FORBIDDEN`, `STALE_VERSION`, `INVALID_TRANSITION`, `NOT_YOUR_TURN`,
+`INVALID_PAYLOAD`, `NOT_FOUND`, `ALREADY_REVEALED`, `NOTHING_TO_UNDO`, `NOT_ENOUGH_PLAYERS`, `ROOM_FULL`,
+`LATE_JOIN_DISABLED`) sowie `RATE_LIMITED` und `UNAVAILABLE` (z. B. Datenbank nicht erreichbar).
+
+### `notes:update`
+
+```ts
+socket.emit('notes:update', { items: [{ id: '<uuid>', text: 'Ungarn', used: false }] }, (ack) => {
+  // { ok: true } | { ok: false, error }
+});
+```
+
+Nur für Spieler. Ersetzt die eigene private Liste (höchstens 200 Einträge, Text 1–200 Zeichen). Ist die Liste
+gesperrt (nach der Überlegungsphase mit `lockNotesAfterThinking`), wird nur das Ändern von `used` bei gleichen IDs,
+Texten und gleicher Reihenfolge angenommen; sonst `NOTES_LOCKED`. In Lobby, nach Spielende und nach Abbruch ist
+die Liste ganz gesperrt.
+
+### `time:sync`
+
+```ts
+socket.emit('time:sync', (ack) => {
+  // { serverNow }
+});
+```
+
+Liefert die Serverzeit zur Berechnung des Uhrenversatzes.
+
+## Limits
+
+| Limit                                      | Wert          |
+| ------------------------------------------ | ------------- |
+| Größe einer Nachricht                      | 64 KiB        |
+| `game:command` je Verbindung               | 20 je 5 s     |
+| `notes:update` je Verbindung               | 10 je Sekunde |
+| Gnadenfrist bei `disconnectBehavior: skip` | 15 s          |
+
+Payloads mit den Schlüsseln `__proto__`, `constructor` oder `prototype` werden mit `INVALID_PAYLOAD` abgewiesen.
+Regie-Verbindungen werden vor jedem Kommando und zusätzlich alle 30 s gegen die Sitzung geprüft; nach Abmeldung,
+Passwortwechsel, Sperre oder Widerruf wird die Verbindung getrennt.

@@ -1,0 +1,129 @@
+# Datenbankmodell
+
+Listrix speichert alles in PostgreSQL (Version 19 im Compose-Stack). Das Schema ist in Drizzle definiert
+(`apps/server/src/db/schema.ts`); die daraus erzeugten SQL-Migrationen liegen versioniert unter
+`apps/server/drizzle/`. Alle Anwendungstabellen liegen im Schema `listrix`, das Migrationsjournal von Drizzle im
+Schema `drizzle`.
+
+## Rollen und Rechte
+
+| Rolle           | Verwendet von                      | Rechte                                                                                                                                           |
+| --------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `listrix_owner` | `listrix-migrate`, Backup, Restore | Eigentümer der Datenbank (im Container Superuser)                                                                                                |
+| `listrix_app`   | `listrix-app` zur Laufzeit         | `USAGE` auf Schema `listrix`, `SELECT/INSERT/UPDATE/DELETE` auf Tabellen, Sequenzen lesen; kein `CREATE`, `CONNECT` nur auf die eigene Datenbank |
+
+`listrix_app` legt `docker/postgres-init/10-runtime-role.sh` beim ersten Start des Volumes an und entzieht `PUBLIC`
+das Verbindungsrecht. Die Tabellenrechte vergibt jeder Migrationslauf neu (`apps/server/src/db/migrate.ts`), auch für
+künftig angelegte Tabellen (`ALTER DEFAULT PRIVILEGES`).
+
+## Tabellen
+
+Gemeinsame Konventionen: Primärschlüssel `id uuid` mit `gen_random_uuid()` (Ausnahmen genannt), Zeitstempel als
+`timestamptz`, Tokens nur als SHA-256-Hash (`bytea`), Fremdschlüssel mit ausdrücklichem `ON DELETE`.
+
+### Konten und Sitzungen
+
+| Tabelle        | Inhalt                                                               | Wichtige Constraints und Indizes                                                                                                           |
+| -------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `users`        | Konten mit Argon2id-Hash, Rolle, Sperre, Pflicht zum Passwortwechsel | eindeutig `username_lower`; CHECK `role in ('admin','moderator')`; CHECK `username_lower = lower(username)`                                |
+| `sessions`     | Anmeldesitzungen; PK ist der Token-Hash                              | eindeutig `id`; FK `user_id` → `users` (CASCADE); Index auf `user_id`, `expires_at`                                                        |
+| `setup_tokens` | Einmaliges Setup-Token (Hash, Ablauf, Verbrauch)                     | PK `token_hash`                                                                                                                            |
+| `api_tokens`   | Persönliche API-Tokens (`lxp_…`)                                     | eindeutig `token_hash`; FK `user_id` → `users` (CASCADE); CHECK `scopes <@ {question-sets:read, question-sets:write}`; Index auf `user_id` |
+
+### Fragensets
+
+| Tabelle                 | Inhalt                                                                                     | Wichtige Constraints und Indizes                                                                                                                                                              |
+| ----------------------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `question_sets`         | Metadaten, Eigentümer (bei mitgelieferten Sets leer), Sichtbarkeit, Status, `seed_key`     | FK `owner_id` → `users` (SET NULL); eindeutig `seed_key`; CHECKs für `difficulty`, `language` (`de`, `en`), `visibility` (`private`, `instance`), `status` (`draft`, `published`, `archived`) |
+| `questions`             | Fragen des aktuellen Bearbeitungsstands mit Position, Zeiten, `ordered`, Hinweisen, Quelle | FK `set_id` (CASCADE); eindeutig `(set_id, position)`; CHECK Überlegungszeit 10–600 s, Antwortzeit 5–300 s                                                                                    |
+| `answers`               | Lösungen mit Position, optional Punkten und Rang                                           | FK `question_id` (CASCADE); eindeutig `(question_id, position)`; CHECK Punkte 1–100, Rang 1–500                                                                                               |
+| `answer_aliases`        | Alternative Schreibweisen                                                                  | FK `answer_id` (CASCADE); eindeutig `(answer_id, lower(alias))`                                                                                                                               |
+| `question_set_versions` | Unveränderlicher JSONB-Snapshot je Veröffentlichung                                        | FK `set_id` (CASCADE); eindeutig `(set_id, version_no)`                                                                                                                                       |
+
+Gespielt wird immer die neueste veröffentlichte Version eines Sets. Ein Spiel speichert seinen eigenen
+Fragen-Snapshot im Spielzustand; spätere Änderungen am Set wirken sich auf laufende Spiele nicht aus.
+
+### Räume und Spiele
+
+| Tabelle              | Inhalt                                                                                                              | Wichtige Constraints und Indizes                                                                                                                                                                                                            |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `rooms`              | Raum mit Code, Regie, Fragenset, Konfiguration (JSONB), PIN-Hash, Sperre, Status, Zuschauer- und Präsentationstoken | FK `host_user_id` (CASCADE), `question_set_id` (SET NULL); eindeutig `code` **nur für nicht geschlossene Räume** (partieller Index); eindeutig `spectator_token`, `display_token`; CHECK `status in ('open','playing','finished','closed')` |
+| `room_participants`  | Spieler eines Raums mit Anzeigename, Avatar-Seed, Token-Hash                                                        | FK `room_id` (CASCADE); eindeutig `token_hash`; eindeutig `(room_id, lower(display_name))` für nicht entfernte Spieler (partiell)                                                                                                           |
+| `game_sessions`      | Spiel eines Raums: Spielzustand (JSONB), `version`, Status, verwendete Set-Version                                  | FK `room_id` (CASCADE), `question_set_version_id` (SET NULL); **höchstens ein aktives Spiel je Raum** (partieller eindeutiger Index); CHECK `version >= 0`, `status in ('active','finished','aborted')`                                     |
+| `game_events`        | Protokoll jeder ausgeführten Aktion: Version, `action_id`, Akteur, Kommando, Payload, Ergebnis                      | PK `bigserial`; FK `game_id` (CASCADE); **eindeutig `(game_id, action_id)`** (Idempotenz); CHECK `actor_type in ('host','player','system')`                                                                                                 |
+| `score_transactions` | Punktebuchungen; der Punktestand ist ihre Summe                                                                     | PK `bigserial`; FK `game_id` (CASCADE), `event_id` (SET NULL); CHECK `delta <> 0`, `reason in ('correct','penalty','adjust','undo','round_repeat')`; Index `(game_id, player_id)`                                                           |
+| `answer_attempts`    | Jeder Antwortversuch mit Text, Quelle und Urteil                                                                    | FK `game_id` (CASCADE); CHECK `source in ('player','host')`, `verdict in ('pending','correct','wrong','duplicate','pass','timeout')`; Index `(game_id, round_index)`                                                                        |
+| `private_notes`      | Private Antwortliste je Spieler und Spiel (JSONB-Array)                                                             | PK `(participant_id, game_id)`; beide FK CASCADE; CHECK JSON-Array mit höchstens 200 Einträgen                                                                                                                                              |
+| `game_history`       | Ergebnis abgeschlossener Spiele (Raumname, Set-Titel, Modus, Runden, Rangliste)                                     | FK `host_user_id` (SET NULL); Indizes auf `host_user_id`, `played_at`                                                                                                                                                                       |
+
+### Instanz
+
+| Tabelle             | Inhalt                                                                                  | Constraints                                           |
+| ------------------- | --------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| `instance_settings` | Genau eine Zeile: überschriebene Instanzeinstellungen (JSONB), `last_heartbeat_at`      | CHECK `id = 1`                                        |
+| `audit_log`         | Verwaltungsaktionen (z. B. Benutzer angelegt, Passwort zurückgesetzt, Raum geschlossen) | FK `actor_user_id` (SET NULL); Index auf `created_at` |
+
+## Konsistenz einer Spielaktion
+
+Jede Aktion läuft in einer Transaktion: `SELECT … FOR UPDATE` auf die aktive Zeile in `game_sessions`, Prüfung auf
+eine bereits gespeicherte `action_id`, Versionsprüfung, dann Schreiben von `game_sessions.state`/`version`,
+`game_events`, `score_transactions` und `answer_attempts`. Erst nach dem COMMIT werden Clients benachrichtigt. Ein
+Integrationstest prüft, dass die Punktestände im Spielzustand der Summe der Buchungen entsprechen.
+
+## Aufbewahrung
+
+Der Server löscht stündlich (und beim Start) nach den Fristen der Instanzeinstellungen
+(`apps/server/src/game/retention.ts`):
+
+| Daten                                     | Frist                                                     |
+| ----------------------------------------- | --------------------------------------------------------- |
+| `private_notes` beendeter Spiele          | `NOTES_RETENTION_HOURS` nach Spielende (Standard 1 h)     |
+| `game_events` nicht mehr aktiver Spiele   | älter als `EVENTS_RETENTION_DAYS` (Standard 30 Tage)      |
+| `game_history`                            | `HISTORY_RETENTION_DAYS` (Standard 365 Tage)              |
+| `sessions`                                | nach Ablauf oder nach `SESSION_IDLE_HOURS` ohne Aktivität |
+| `setup_tokens`                            | nach Ablauf oder Verwendung                               |
+| widerrufene oder abgelaufene `api_tokens` | 30 Tage nach Widerruf bzw. Ablauf                         |
+| geschlossene `rooms` (ohne aktives Spiel) | 7 Tage nach dem Schließen                                 |
+
+## Migrationen
+
+Migrationen erzeugt [drizzle-kit](https://orm.drizzle.team/docs/kit-overview) aus dem Schema; ausgeführt werden sie
+vom Server-Code mit dem Drizzle-Migrator.
+
+### Neue Migration erstellen
+
+```sh
+# 1. Schema ändern: apps/server/src/db/schema.ts
+# 2. SQL-Migration erzeugen (keine Datenbank nötig):
+pnpm --filter @listrix/server exec drizzle-kit generate --name <kurzer_name>
+# 3. Ergebnis prüfen und committen: apps/server/drizzle/<nnnn>_<name>.sql und apps/server/drizzle/meta/*
+```
+
+Regeln:
+
+- Bereits veröffentlichte Migrationen nie ändern; Korrekturen sind eine neue Migration.
+- Jede Migration läuft in einer Transaktion. Daten so migrieren, dass ältere Backups nach dem Einspielen
+  hochmigriert werden können (`restore.sh` startet danach `listrix-migrate`).
+- Die Runtime-Rolle braucht keine Anpassung: Rechte auf neue Tabellen vergibt der Migrationslauf.
+- Integrationstests (`pnpm test`) laufen gegen ein frisch migriertes PostgreSQL in Testcontainers.
+
+### Migrationen ausführen
+
+- **Docker Compose:** automatisch vor jedem Start der App durch den Dienst `listrix-migrate`
+  (`node src/migrate-cli.ts` mit `MIGRATION_DATABASE_URL` und `DB_RUNTIME_ROLE`). Die App startet erst, wenn er mit
+  Exit 0 endet.
+- **Manuell / Entwicklung:**
+
+  ```sh
+  MIGRATION_DATABASE_URL=postgres://listrix_owner:<passwort>@127.0.0.1:5432/listrix \
+  DB_RUNTIME_ROLE=listrix_app node apps/server/src/migrate-cli.ts
+  ```
+
+Ein Lauf ist idempotent: bereits angewendete Migrationen werden übersprungen, Rechte erneut gesetzt und die Zeile in
+`instance_settings` angelegt, falls sie fehlt.
+
+## Backup und Wiederherstellung
+
+`scripts/ops/backup.sh` erstellt Dumps im Custom-Format (`pg_dump --format=custom`) mit Prüfsumme;
+`scripts/ops/restore.sh` ersetzt die Datenbank in einer Transaktion und migriert danach. Verfahren, Aufbewahrung und
+Wiederherstellungs-Drill: [operations.md](operations.md#backup-und-wiederherstellung).

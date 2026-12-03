@@ -18,7 +18,8 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "brand": "node scripts/brand/generate.ts",
-    "e2e": "pnpm --filter @listrix/web build && playwright test -c e2e/playwright.config.ts"
+    "e2e": "pnpm --filter @listrix/web build && playwright test -c e2e/playwright.config.ts",
+    "licenses": "node scripts/licenses/generate.ts"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
