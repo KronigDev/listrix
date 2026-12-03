@@ -66,6 +66,33 @@ describe('QuestionSchema', () => {
     expect(msg).toContain('by');
     expect(msg).toContain('x');
   });
+  test('rejects answers that only collide after umlaut folding, like the answer matcher sees them', () => {
+    const r = QuestionSchema.safeParse(
+      question({
+        answers: [
+          { id: 'th', text: 'Thüringen', aliases: [], points: null, rank: null },
+          { id: 'x', text: 'Freistaat', aliases: ['Thueringen'], points: null, rank: null },
+        ],
+      }),
+    );
+    expect(r.success).toBe(false);
+    const msg = r.error?.issues.map((i) => i.message).join(' ') ?? '';
+    expect(msg).toContain('th');
+    expect(msg).toContain('x');
+    const spaced = question({
+      answers: [
+        { id: 'a', text: 'Straße', aliases: [], points: null, rank: null },
+        { id: 'b', text: 'Stras se', aliases: [], points: null, rank: null },
+      ],
+    });
+    expect(QuestionSchema.safeParse(spaced).success).toBe(false);
+  });
+  test('one answer may list folded variants of its own text', () => {
+    const own = question({
+      answers: [{ id: 'th', text: 'Thüringen', aliases: ['Thueringen'], points: null, rank: null }],
+    });
+    expect(QuestionSchema.safeParse(own).success).toBe(true);
+  });
   test('ordered questions need unique ranks on every answer', () => {
     expect(QuestionSchema.safeParse(question({ ordered: true })).success).toBe(false);
     const ranked = question({
