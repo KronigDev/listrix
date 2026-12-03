@@ -83,7 +83,13 @@ Der Server löscht stündlich (und beim Start) nach den Fristen der Instanzeinst
 | `sessions`                                | nach Ablauf oder nach `SESSION_IDLE_HOURS` ohne Aktivität |
 | `setup_tokens`                            | nach Ablauf oder Verwendung                               |
 | widerrufene oder abgelaufene `api_tokens` | 30 Tage nach Widerruf bzw. Ablauf                         |
-| geschlossene `rooms` (ohne aktives Spiel) | 7 Tage nach dem Schließen                                 |
+| geschlossene `rooms` (ohne aktives Spiel) | `EVENTS_RETENTION_DAYS` nach dem Schließen (s. u.)        |
+
+Ein geschlossener Raum wird mitsamt seinen Spieldaten gelöscht (Kaskade: `game_sessions`, `game_events`,
+`score_transactions`, `answer_attempts`, `private_notes`, `room_participants`). Dafür gilt dieselbe Frist wie für
+Ereignisprotokolle, `EVENTS_RETENTION_DAYS` (bzw. der in der Verwaltung gesetzte Wert), gerechnet ab dem Schließen –
+so bleiben Protokolle nie kürzer erhalten als eingestellt. `game_history` hat keinen Fremdschlüssel auf den Raum und
+folgt allein `HISTORY_RETENTION_DAYS`.
 
 ## Migrationen
 

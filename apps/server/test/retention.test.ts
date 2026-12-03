@@ -81,7 +81,7 @@ describe('retention', () => {
     );
     const closed = await table(w);
     await q("UPDATE listrix.rooms SET status = 'closed', closed_at = $1 WHERE id = $2", [
-      new Date(clock.now - 8 * 86_400_000),
+      new Date(clock.now - 31 * 86_400_000),
       closed.roomId,
     ]);
     await q("UPDATE listrix.game_sessions SET status = 'aborted' WHERE room_id = $1", [closed.roomId]);
@@ -96,5 +96,28 @@ describe('retention', () => {
     ).not.toContain('alt');
     expect(await q('SELECT 1 FROM listrix.game_events WHERE game_id = $1', [gid])).toEqual([]);
     expect(await q('SELECT 1 FROM listrix.rooms WHERE id = $1', [closed.roomId])).toEqual([]);
+  });
+
+  test('closed rooms keep their game data for the configured events retention, not a fixed week', async () => {
+    const closeAt = async (daysAgo: number) => {
+      const tb = await table(w);
+      await toAnswering(w, tb);
+      await q("UPDATE listrix.rooms SET status = 'closed', closed_at = $1 WHERE id = $2", [
+        new Date(clock.now - daysAgo * 86_400_000),
+        tb.roomId,
+      ]);
+      await q("UPDATE listrix.game_sessions SET status = 'aborted' WHERE room_id = $1", [tb.roomId]);
+      return tb.roomId;
+    };
+    const eightDays = await closeAt(8);
+    const config = testConfig({ EVENTS_RETENTION_DAYS: '30' });
+    await new RetentionService({ db: t.db.db, config }).run(clock.now);
+    expect(await q('SELECT 1 FROM listrix.rooms WHERE id = $1', [eightDays])).toHaveLength(1);
+    expect(await q('SELECT 1 FROM listrix.game_sessions WHERE room_id = $1', [eightDays])).toHaveLength(1);
+
+    const short = testConfig({ EVENTS_RETENTION_DAYS: '5' });
+    const report = await new RetentionService({ db: t.db.db, config: short }).run(clock.now);
+    expect(report.rooms).toBeGreaterThanOrEqual(1);
+    expect(await q('SELECT 1 FROM listrix.rooms WHERE id = $1', [eightDays])).toEqual([]);
   });
 });
