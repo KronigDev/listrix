@@ -1,0 +1,719 @@
+{
+  "format": "listrix.question-set",
+  "version": 1,
+  "title": "Wissenschaft & Natur",
+  "description": "Astronomie, Chemie, Physik und Biologie: Planeten, Elementgruppen des Periodensystems, SI-Einheiten, Elementarteilchen und mehr.",
+  "category": "Wissenschaft",
+  "difficulty": "medium",
+  "tags": ["Wissenschaft", "Natur", "Chemie", "Physik", "Astronomie", "Biologie"],
+  "language": "de",
+  "questions": [
+    {
+      "id": "wn-planeten",
+      "prompt": "Nenne die 8 Planeten des Sonnensystems – sortiert nach Abstand zur Sonne, von innen nach außen.",
+      "category": "Astronomie",
+      "description": "Pluto gilt seit 2006 als Zwergplanet.",
+      "hints": [],
+      "source": "NASA Science: Planets; https://science.nasa.gov/solar-system/planets/",
+      "asOf": null,
+      "ordered": true,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Merkur",
+          "aliases": [],
+          "points": null,
+          "rank": 1
+        },
+        {
+          "id": "a2",
+          "text": "Venus",
+          "aliases": [],
+          "points": null,
+          "rank": 2
+        },
+        {
+          "id": "a3",
+          "text": "Erde",
+          "aliases": [],
+          "points": null,
+          "rank": 3
+        },
+        {
+          "id": "a4",
+          "text": "Mars",
+          "aliases": [],
+          "points": null,
+          "rank": 4
+        },
+        {
+          "id": "a5",
+          "text": "Jupiter",
+          "aliases": [],
+          "points": null,
+          "rank": 5
+        },
+        {
+          "id": "a6",
+          "text": "Saturn",
+          "aliases": [],
+          "points": null,
+          "rank": 6
+        },
+        {
+          "id": "a7",
+          "text": "Uranus",
+          "aliases": [],
+          "points": null,
+          "rank": 7
+        },
+        {
+          "id": "a8",
+          "text": "Neptun",
+          "aliases": ["Neptune"],
+          "points": null,
+          "rank": 8
+        }
+      ]
+    },
+    {
+      "id": "wn-zwergplaneten",
+      "prompt": "Nenne die 5 offiziell anerkannten Zwergplaneten des Sonnensystems.",
+      "category": "Astronomie",
+      "description": null,
+      "hints": [],
+      "source": "NASA Science: Pluto & Dwarf Planets (von der IAU anerkannt: Ceres, Pluto, Haumea, Makemake, Eris); https://science.nasa.gov/dwarf-planets/",
+      "asOf": "2026-12-03",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Ceres",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Pluto",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Haumea",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Makemake",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Eris",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "wn-galileische-monde",
+      "prompt": "Nenne die 4 Galileischen Monde des Jupiter.",
+      "category": "Astronomie",
+      "description": null,
+      "hints": [],
+      "source": "NASA Science: Jupiter Moons; https://science.nasa.gov/jupiter/jupiter-moons/",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Io",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Europa",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Ganymed",
+          "aliases": ["Ganymede"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Kallisto",
+          "aliases": ["Callisto"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "wn-atmosphaere",
+      "prompt": "Nenne die 5 Schichten der Erdatmosphäre – von unten nach oben.",
+      "category": "Geowissenschaften",
+      "description": null,
+      "hints": [],
+      "source": "NOAA: Layers of the Atmosphere; https://www.noaa.gov/jetstream/atmosphere/layers-of-atmosphere",
+      "asOf": null,
+      "ordered": true,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Troposphäre",
+          "aliases": [],
+          "points": null,
+          "rank": 1
+        },
+        {
+          "id": "a2",
+          "text": "Stratosphäre",
+          "aliases": [],
+          "points": null,
+          "rank": 2
+        },
+        {
+          "id": "a3",
+          "text": "Mesosphäre",
+          "aliases": [],
+          "points": null,
+          "rank": 3
+        },
+        {
+          "id": "a4",
+          "text": "Thermosphäre",
+          "aliases": [],
+          "points": null,
+          "rank": 4
+        },
+        {
+          "id": "a5",
+          "text": "Exosphäre",
+          "aliases": [],
+          "points": null,
+          "rank": 5
+        }
+      ]
+    },
+    {
+      "id": "wn-edelgase",
+      "prompt": "Nenne alle 7 Elemente der 18. Gruppe des Periodensystems (Edelgase).",
+      "category": "Chemie",
+      "description": null,
+      "hints": ["Das schwerste Element der Gruppe wurde erst 2016 benannt."],
+      "source": "IUPAC: Periodic Table of Elements; https://iupac.org/what-we-do/periodic-table-of-elements/",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Helium",
+          "aliases": ["He"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Neon",
+          "aliases": ["Ne"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Argon",
+          "aliases": ["Ar"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Krypton",
+          "aliases": ["Kr"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Xenon",
+          "aliases": ["Xe"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Radon",
+          "aliases": ["Rn"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Oganesson",
+          "aliases": ["Og"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "wn-halogene",
+      "prompt": "Nenne alle 6 Elemente der 17. Gruppe des Periodensystems (Halogene).",
+      "category": "Chemie",
+      "description": null,
+      "hints": [],
+      "source": "IUPAC: Periodic Table of Elements; https://iupac.org/what-we-do/periodic-table-of-elements/",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Fluor",
+          "aliases": ["F"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Chlor",
+          "aliases": ["Cl"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Brom",
+          "aliases": ["Br"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Iod",
+          "aliases": ["Jod", "I"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Astat",
+          "aliases": ["At"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Tenness",
+          "aliases": ["Tennessin", "Ts"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "wn-alkalimetalle",
+      "prompt": "Nenne alle 6 Alkalimetalle (1. Gruppe des Periodensystems ohne Wasserstoff).",
+      "category": "Chemie",
+      "description": null,
+      "hints": [],
+      "source": "IUPAC: Periodic Table of Elements; https://iupac.org/what-we-do/periodic-table-of-elements/",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Lithium",
+          "aliases": ["Li"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Natrium",
+          "aliases": ["Na"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Kalium",
+          "aliases": ["K"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Rubidium",
+          "aliases": ["Rb"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Caesium",
+          "aliases": ["Cäsium", "Zäsium", "Cesium", "Cs"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Francium",
+          "aliases": ["Fr"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "wn-erdalkalimetalle",
+      "prompt": "Nenne alle 6 Erdalkalimetalle (2. Gruppe des Periodensystems).",
+      "category": "Chemie",
+      "description": null,
+      "hints": [],
+      "source": "IUPAC: Periodic Table of Elements; https://iupac.org/what-we-do/periodic-table-of-elements/",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Beryllium",
+          "aliases": ["Be"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Magnesium",
+          "aliases": ["Mg"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Calcium",
+          "aliases": ["Kalzium", "Ca"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Strontium",
+          "aliases": ["Sr"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Barium",
+          "aliases": ["Ba"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Radium",
+          "aliases": ["Ra"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "wn-si-basiseinheiten",
+      "prompt": "Nenne die 7 Basiseinheiten des Internationalen Einheitensystems (SI).",
+      "category": "Physik",
+      "description": null,
+      "hints": ["Gesucht sind die Einheiten, nicht die physikalischen Größen."],
+      "source": "BIPM (Bureau International des Poids et Mesures): SI base units; https://www.bipm.org/en/measurement-units/si-base-units",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Meter",
+          "aliases": ["m"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Kilogramm",
+          "aliases": ["kg"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Sekunde",
+          "aliases": ["s"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Ampere",
+          "aliases": ["A"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Kelvin",
+          "aliases": ["K"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Mol",
+          "aliases": ["mol"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Candela",
+          "aliases": ["cd"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "wn-grundkraefte",
+      "prompt": "Nenne die 4 fundamentalen Wechselwirkungen (Grundkräfte) der Physik.",
+      "category": "Physik",
+      "description": null,
+      "hints": [],
+      "source": "CERN: The Standard Model; https://home.cern/science/physics/standard-model",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Gravitation",
+          "aliases": ["Schwerkraft"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Elektromagnetische Wechselwirkung",
+          "aliases": ["Elektromagnetismus", "Elektromagnetische Kraft"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Starke Wechselwirkung",
+          "aliases": ["Starke Kernkraft", "Starke Kraft"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Schwache Wechselwirkung",
+          "aliases": ["Schwache Kernkraft", "Schwache Kraft"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "wn-quarks",
+      "prompt": "Nenne die 6 Quark-Arten (Flavours) des Standardmodells.",
+      "category": "Physik",
+      "description": null,
+      "hints": [],
+      "source": "CERN: The Standard Model; https://home.cern/science/physics/standard-model",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Up",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Down",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Charm",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Strange",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Top",
+          "aliases": ["Truth"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Bottom",
+          "aliases": ["Beauty"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "wn-dna-basen",
+      "prompt": "Nenne die 4 Nukleinbasen der DNA.",
+      "category": "Biologie",
+      "description": "In der RNA ersetzt Uracil das Thymin.",
+      "hints": [],
+      "source": "National Human Genome Research Institute (NHGRI): Deoxyribonucleic Acid (DNA) Fact Sheet; https://www.genome.gov/about-genomics/fact-sheets/Deoxyribonucleic-Acid-Fact-Sheet",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Adenin",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Guanin",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Cytosin",
+          "aliases": ["Zytosin"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Thymin",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "wn-gehoerknoechelchen",
+      "prompt": "Nenne die 3 Gehörknöchelchen im Mittelohr des Menschen.",
+      "category": "Biologie",
+      "description": null,
+      "hints": [],
+      "source": "Encyclopaedia Britannica, Artikel „ossicle“ (malleus, incus, stapes)",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Hammer",
+          "aliases": ["Malleus"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Amboss",
+          "aliases": ["Amboß", "Incus"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Steigbügel",
+          "aliases": ["Stapes"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "wn-blutgruppen",
+      "prompt": "Nenne die 4 Blutgruppen des AB0-Systems.",
+      "category": "Biologie",
+      "description": "Der Rhesusfaktor (positiv/negativ) ist ein eigenes System und zählt nicht.",
+      "hints": [],
+      "source": "Encyclopaedia Britannica, Artikel „ABO blood group system“ (Gruppen A, B, AB und O)",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "A",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "B",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "AB",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "0",
+          "aliases": ["O", "Null"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    }
+  ]
+}

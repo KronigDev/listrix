@@ -1,0 +1,804 @@
+{
+  "format": "listrix.question-set",
+  "version": 1,
+  "title": "Sport & Spiele",
+  "description": "Fußball, Leichtathletik, Olympia, Tennis, Radsport und klassische Spiele wie Schach, Poker und Skat. Titellisten mit Stichtag.",
+  "category": "Sport",
+  "difficulty": "easy",
+  "tags": ["Sport", "Spiele", "Fußball", "Olympia", "Leichtathletik", "Kartenspiele"],
+  "language": "de",
+  "questions": [
+    {
+      "id": "sp-wm-sieger-maenner",
+      "prompt": "Nenne alle 8 Nationen, die die Fußball-Weltmeisterschaft der Männer gewonnen haben (Stand 2026).",
+      "category": "Fußball",
+      "description": "Inklusive WM 2026 (Sieger: Spanien). Titel der BRD zählen für Deutschland.",
+      "hints": [],
+      "source": "FIFA: FIFA World Cup; https://www.fifa.com/en/tournaments/mens/worldcup; FIFA: Spain crowned World Cup 2026 champions; https://inside.fifa.com/en/news/spain-crowned-world-cup-2026-champions-new-york-new-jersey",
+      "asOf": "2026-12-03",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Brasilien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Deutschland",
+          "aliases": ["BRD", "Westdeutschland"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Italien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Argentinien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Frankreich",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Uruguay",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "England",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Spanien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "sp-wm-siegerinnen-frauen",
+      "prompt": "Nenne alle 5 Nationen, die die Fußball-Weltmeisterschaft der Frauen gewonnen haben (Stand 2026).",
+      "category": "Fußball",
+      "description": "Turniere 1991 bis 2023.",
+      "hints": [],
+      "source": "FIFA: FIFA Women’s World Cup; https://www.fifa.com/en/tournaments/womens/womensworldcup",
+      "asOf": "2026-12-03",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "USA",
+          "aliases": ["Vereinigte Staaten", "Vereinigte Staaten von Amerika", "US"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Deutschland",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Norwegen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Japan",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Spanien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "sp-em-sieger-maenner",
+      "prompt": "Nenne alle 10 Nationen, die die Fußball-Europameisterschaft der Männer gewonnen haben (Stand 2026).",
+      "category": "Fußball",
+      "description": "Turniere 1960 bis 2024 (letzter Sieger: Spanien 2024). Titel der BRD zählen für Deutschland. Die UEFA-Statistik rechnet den Titel der Sowjetunion (1960) Russland zu; gefragt ist hier die Sowjetunion.",
+      "hints": [],
+      "source": "UEFA: Who tops the all-time EURO rankings?; https://www.uefa.com/news/025f-1002b3d1334a-cc3f550f42a6-1000--all-time-euro-rankings/",
+      "asOf": "2026-12-03",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Sowjetunion",
+          "aliases": ["UdSSR"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Spanien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Italien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Deutschland",
+          "aliases": ["BRD", "Westdeutschland"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Tschechoslowakei",
+          "aliases": ["ČSSR", "CSSR"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Frankreich",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Niederlande",
+          "aliases": ["Holland"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Dänemark",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Griechenland",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Portugal",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "sp-schachfiguren",
+      "prompt": "Nenne die 6 verschiedenen Figurenarten im Schach.",
+      "category": "Brettspiele",
+      "description": null,
+      "hints": [],
+      "source": "FIDE Handbook: Laws of Chess, Artikel 2 (Ausgangsstellung der Figuren); deutsche Fassung: Deutscher Schachbund, FIDE-Schachregeln",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "König",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Dame",
+          "aliases": ["Königin"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Turm",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Läufer",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Springer",
+          "aliases": ["Pferd"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Bauer",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "sp-olympische-ringe",
+      "prompt": "Nenne die 5 Farben der olympischen Ringe.",
+      "category": "Olympia",
+      "description": "Der weiße Hintergrund der Flagge zählt nicht zu den Ringfarben.",
+      "hints": [],
+      "source": "IOC: Olympische Charta, Regel 8 (Olympisches Symbol: blau, gelb, schwarz, grün und rot)",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Blau",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Gelb",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Schwarz",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Grün",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Rot",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "sp-olympia-sommer-seit-2000",
+      "prompt": "Nenne die 7 Austragungsorte der Olympischen Sommerspiele von 2000 bis 2024 – in chronologischer Reihenfolge.",
+      "category": "Olympia",
+      "description": "Die Spiele von Tokio fanden pandemiebedingt erst 2021 statt.",
+      "hints": [],
+      "source": "IOC, olympics.com: Factsheet „The Games of the Olympiad“; https://stillmed.olympics.com/media/Documents/Olympic-Games/Factsheets/The-Games-of-the-Olympiad.pdf",
+      "asOf": null,
+      "ordered": true,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Sydney",
+          "aliases": [],
+          "points": null,
+          "rank": 1
+        },
+        {
+          "id": "a2",
+          "text": "Athen",
+          "aliases": ["Athens"],
+          "points": null,
+          "rank": 2
+        },
+        {
+          "id": "a3",
+          "text": "Peking",
+          "aliases": ["Beijing"],
+          "points": null,
+          "rank": 3
+        },
+        {
+          "id": "a4",
+          "text": "London",
+          "aliases": [],
+          "points": null,
+          "rank": 4
+        },
+        {
+          "id": "a5",
+          "text": "Rio de Janeiro",
+          "aliases": ["Rio"],
+          "points": null,
+          "rank": 5
+        },
+        {
+          "id": "a6",
+          "text": "Tokio",
+          "aliases": ["Tokyo"],
+          "points": null,
+          "rank": 6
+        },
+        {
+          "id": "a7",
+          "text": "Paris",
+          "aliases": [],
+          "points": null,
+          "rank": 7
+        }
+      ]
+    },
+    {
+      "id": "sp-zehnkampf",
+      "prompt": "Nenne die 10 Disziplinen des Zehnkampfs der Männer.",
+      "category": "Leichtathletik",
+      "description": null,
+      "hints": ["Vier Laufdisziplinen, drei Sprünge, drei Würfe."],
+      "source": "World Athletics: Decathlon; https://worldathletics.org/disciplines/combined-events/decathlon",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "100-Meter-Lauf",
+          "aliases": ["100 m", "100 Meter", "100-m-Lauf"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Weitsprung",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Kugelstoßen",
+          "aliases": ["Kugel"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Hochsprung",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "400-Meter-Lauf",
+          "aliases": ["400 m", "400 Meter", "400-m-Lauf"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "110-Meter-Hürdenlauf",
+          "aliases": ["110 m Hürden", "110 Meter Hürden", "110-m-Hürdenlauf"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Diskuswurf",
+          "aliases": ["Diskus"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Stabhochsprung",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Speerwurf",
+          "aliases": ["Speer"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "1500-Meter-Lauf",
+          "aliases": ["1500 m", "1500 Meter", "1500-m-Lauf"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "sp-siebenkampf",
+      "prompt": "Nenne die 7 Disziplinen des Siebenkampfs der Frauen.",
+      "category": "Leichtathletik",
+      "description": null,
+      "hints": [],
+      "source": "World Athletics: Heptathlon; https://worldathletics.org/disciplines/combined-events/heptathlon",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "100-Meter-Hürdenlauf",
+          "aliases": ["100 m Hürden", "100 Meter Hürden", "100-m-Hürdenlauf"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Hochsprung",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Kugelstoßen",
+          "aliases": ["Kugel"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "200-Meter-Lauf",
+          "aliases": ["200 m", "200 Meter", "200-m-Lauf"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Weitsprung",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Speerwurf",
+          "aliases": ["Speer"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "800-Meter-Lauf",
+          "aliases": ["800 m", "800 Meter", "800-m-Lauf"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "sp-baseball-positionen",
+      "prompt": "Nenne die 9 Feldpositionen im Baseball.",
+      "category": "Ballsport",
+      "description": "Der Designated Hitter ist keine Feldposition.",
+      "hints": [],
+      "source": "Major League Baseball (MLB): Glossary – Positions; https://www.mlb.com/glossary/positions",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Pitcher",
+          "aliases": ["Werfer"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Catcher",
+          "aliases": ["Fänger"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "First Baseman",
+          "aliases": ["First Base", "1st Base", "Erster Baseman"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Second Baseman",
+          "aliases": ["Second Base", "2nd Base", "Zweiter Baseman"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Third Baseman",
+          "aliases": ["Third Base", "3rd Base", "Dritter Baseman"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Shortstop",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Left Fielder",
+          "aliases": ["Left Field", "Linker Außenfeldspieler"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Center Fielder",
+          "aliases": ["Center Field", "Mittlerer Außenfeldspieler"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Right Fielder",
+          "aliases": ["Right Field", "Rechter Außenfeldspieler"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "sp-tennis-grand-slams",
+      "prompt": "Nenne die 4 Grand-Slam-Turniere im Tennis.",
+      "category": "Tennis",
+      "description": null,
+      "hints": [],
+      "source": "International Tennis Federation (ITF): Grand Slams; https://www.itftennis.com/en/about-us/tournaments/grand-slams/",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Australian Open",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "French Open",
+          "aliases": ["Roland Garros"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Wimbledon",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "US Open",
+          "aliases": ["U.S. Open"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "sp-tour-de-france-trikots",
+      "prompt": "Nenne die 4 Wertungstrikots der Tour de France.",
+      "category": "Radsport",
+      "description": "Gelb: Gesamtwertung, Grün: Punktewertung, Gepunktet: Bergwertung, Weiß: bester Nachwuchsfahrer.",
+      "hints": [],
+      "source": "Tour de France (A.S.O.), offizielle Website: Trikots/Wertungen; https://www.letour.fr/",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Gelbes Trikot",
+          "aliases": ["Gelb", "Maillot jaune"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Grünes Trikot",
+          "aliases": ["Grün", "Maillot vert"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Gepunktetes Trikot",
+          "aliases": ["Bergtrikot", "Rot gepunktetes Trikot", "Maillot à pois"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Weißes Trikot",
+          "aliases": ["Weiß", "Maillot blanc"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "sp-poker-haende",
+      "prompt": "Nenne die 10 Pokerhände (Hand-Ranking im Poker) – von der besten zur schlechtesten.",
+      "category": "Kartenspiele",
+      "description": null,
+      "hints": [],
+      "source": "World Series of Poker (playwsop.com): Poker Hand Rankings – Best to Worst; https://www.playwsop.com/poker-hands/",
+      "asOf": null,
+      "ordered": true,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Royal Flush",
+          "aliases": [],
+          "points": null,
+          "rank": 1
+        },
+        {
+          "id": "a2",
+          "text": "Straight Flush",
+          "aliases": [],
+          "points": null,
+          "rank": 2
+        },
+        {
+          "id": "a3",
+          "text": "Vierling",
+          "aliases": ["Four of a Kind", "Quads", "Poker"],
+          "points": null,
+          "rank": 3
+        },
+        {
+          "id": "a4",
+          "text": "Full House",
+          "aliases": [],
+          "points": null,
+          "rank": 4
+        },
+        {
+          "id": "a5",
+          "text": "Flush",
+          "aliases": [],
+          "points": null,
+          "rank": 5
+        },
+        {
+          "id": "a6",
+          "text": "Straße",
+          "aliases": ["Straight"],
+          "points": null,
+          "rank": 6
+        },
+        {
+          "id": "a7",
+          "text": "Drilling",
+          "aliases": ["Three of a Kind", "Trips", "Set"],
+          "points": null,
+          "rank": 7
+        },
+        {
+          "id": "a8",
+          "text": "Zwei Paare",
+          "aliases": ["Two Pair", "Doppelpaar"],
+          "points": null,
+          "rank": 8
+        },
+        {
+          "id": "a9",
+          "text": "Ein Paar",
+          "aliases": ["One Pair", "Paar"],
+          "points": null,
+          "rank": 9
+        },
+        {
+          "id": "a10",
+          "text": "Höchste Karte",
+          "aliases": ["High Card"],
+          "points": null,
+          "rank": 10
+        }
+      ]
+    },
+    {
+      "id": "sp-skat-farben",
+      "prompt": "Nenne die 4 Farben des französischen Skatblatts.",
+      "category": "Kartenspiele",
+      "description": null,
+      "hints": ["Zwei sind schwarz, zwei sind rot."],
+      "source": "Deutscher Skatverband / ISPA: Internationale Skatordnung (ISkO), Spielkarten und Farbreihenfolge Kreuz, Pik, Herz, Karo",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Kreuz",
+          "aliases": ["Treff"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Pik",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Herz",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Karo",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    }
+  ]
+}

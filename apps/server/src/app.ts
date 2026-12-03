@@ -12,6 +12,7 @@ import { AppError, codeForStatus, type ErrorBody } from './http/errors.ts';
 import { CSP_DIRECTIVES, CSRF_COOKIE, csrfGuard } from './http/security.ts';
 import { registerAdmin } from './admin/routes.ts';
 import { registerAuth } from './auth/routes.ts';
+import { registerQuestionSets } from './question-sets/routes.ts';
 
 export interface Pingable {
   ping(): Promise<void>;
@@ -122,6 +123,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       stats: deps.stats ?? (() => ({ connectedSockets: 0 })),
       onRoomClosed: deps.onRoomClosed ?? (() => Promise.resolve()),
     });
+    registerQuestionSets(app, deps.database.db);
   }
 
   const webRoot = resolve(config.webDistDir);

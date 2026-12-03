@@ -1,0 +1,444 @@
+import { QuestionSetFileSchema, type Question, type QuestionSetFile } from '@listrix/shared';
+import { and, asc, count, desc, eq, ilike, inArray, ne, or, sql, type SQL } from 'drizzle-orm';
+import { z } from 'zod';
+import type { Db, Executor } from '../db/pool.ts';
+import {
+  answerAliases,
+  answers,
+  questionSets,
+  questions,
+  questionSetVersions,
+  rooms,
+  users,
+} from '../db/schema.ts';
+import { AppError } from '../http/errors.ts';
+
+/**
+ * Fragensets: Verwaltung, Rechte, Versionen. Sichtbarkeit: Eigentümer und Admins sehen alles,
+ * andere Moderatoren nur instanzweit veröffentlichte Sets. Nicht sichtbare Sets sind „nicht gefunden“.
+ */
+
+export interface Actor {
+  id: string;
+  role: 'admin' | 'moderator';
+}
+
+export const SetMetaSchema = z.strictObject({
+  title: z.string().trim().min(1).max(120),
+  description: z.string().max(2000).default(''),
+  category: z.string().trim().min(1).max(80),
+  difficulty: z.enum(['easy', 'medium', 'hard']).default('medium'),
+  tags: z.array(z.string().trim().min(1).max(40)).max(20).default([]),
+  language: z.enum(['de', 'en']).default('de'),
+  visibility: z.enum(['private', 'instance']).default('private'),
+});
+export type SetMeta = z.infer<typeof SetMetaSchema>;
+export const SetMetaPatchSchema = SetMetaSchema.partial();
+
+export const ListFilterSchema = z.object({
+  q: z.string().max(100).optional(),
+  category: z.string().max(80).optional(),
+  status: z.enum(['draft', 'published', 'archived']).optional(),
+  tag: z.string().max(40).optional(),
+});
+export type ListFilter = z.infer<typeof ListFilterSchema>;
+
+type SetRow = typeof questionSets.$inferSelect;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
+
+function notFound(): AppError {
+  return new AppError('NOT_FOUND', 404, 'Fragenset nicht gefunden');
+}
+
+export function canRead(actor: Actor, s: SetRow): boolean {
+  return (
+    actor.role === 'admin' ||
+    s.ownerId === actor.id ||
+    (s.visibility === 'instance' && s.status === 'published')
+  );
+}
+
+export function canEdit(actor: Actor, s: SetRow): boolean {
+  return actor.role === 'admin' || s.ownerId === actor.id;
+}
+
+function readableWhere(actor: Actor): SQL | undefined {
+  if (actor.role === 'admin') return undefined;
+  return or(
+    eq(questionSets.ownerId, actor.id),
+    and(eq(questionSets.visibility, 'instance'), eq(questionSets.status, 'published')),
+  );
+}
+
+async function loadRow(db: Executor, actor: Actor, id: string): Promise<SetRow> {
+  if (!UUID.test(id)) throw notFound();
+  const [row] = await db.select().from(questionSets).where(eq(questionSets.id, id)).limit(1);
+  if (!row || !canRead(actor, row)) throw notFound();
+  return row;
+}
+
+async function loadEditable(db: Executor, actor: Actor, id: string): Promise<SetRow> {
+  const row = await loadRow(db, actor, id);
+  if (!canEdit(actor, row))
+    throw new AppError('FORBIDDEN', 403, 'Nur Eigentümer und Administratoren dürfen dieses Set bearbeiten');
+  return row;
+}
+
+/** Fragen eines Sets in Positionsreihenfolge, mit DB-UUIDs als IDs. */
+export async function loadQuestions(db: Executor, setId: string): Promise<Question[]> {
+  const qs = await db
+    .select()
+    .from(questions)
+    .where(eq(questions.setId, setId))
+    .orderBy(asc(questions.position));
+  if (qs.length === 0) return [];
+  const as = await db
+    .select()
+    .from(answers)
+    .where(
+      inArray(
+        answers.questionId,
+        qs.map((q) => q.id),
+      ),
+    )
+    .orderBy(asc(answers.position));
+  const al =
+    as.length === 0
+      ? []
+      : await db
+          .select()
+          .from(answerAliases)
+          .where(
+            inArray(
+              answerAliases.answerId,
+              as.map((a) => a.id),
+            ),
+          )
+          .orderBy(asc(answerAliases.alias));
+  const aliasesBy = new Map<string, string[]>();
+  for (const a of al) aliasesBy.set(a.answerId, [...(aliasesBy.get(a.answerId) ?? []), a.alias]);
+  const answersBy = new Map<string, Question['answers']>();
+  for (const a of as) {
+    answersBy.set(a.questionId, [
+      ...(answersBy.get(a.questionId) ?? []),
+      { id: a.id, text: a.text, aliases: aliasesBy.get(a.id) ?? [], points: a.points, rank: a.rank },
+    ]);
+  }
+  return qs.map((q) => ({
+    id: q.id,
+    prompt: q.prompt,
+    category: q.category,
+    description: q.description,
+    hints: q.hints,
+    source: q.source,
+    asOf: q.asOf,
+    ...(q.inheritThinking ? {} : { thinkingSeconds: q.thinkingSeconds }),
+    ...(q.inheritAnswer ? {} : { answerSeconds: q.answerSeconds }),
+    ordered: q.ordered,
+    mediaRef: q.mediaRef,
+    answers: answersBy.get(q.id) ?? [],
+  }));
+}
+
+/** Ersetzt alle Fragen eines Sets in einer Transaktion; Positionen werden neu vergeben. */
+export async function writeQuestions(tx: Executor, setId: string, list: Question[]): Promise<void> {
+  await tx.delete(questions).where(eq(questions.setId, setId));
+  for (const [position, q] of list.entries()) {
+    const [row] = await tx
+      .insert(questions)
+      .values({
+        setId,
+        position,
+        prompt: q.prompt,
+        category: q.category,
+        description: q.description,
+        hints: q.hints,
+        source: q.source,
+        asOf: q.asOf,
+        thinkingSeconds: q.thinkingSeconds ?? null,
+        answerSeconds: q.answerSeconds ?? null,
+        inheritThinking: q.thinkingSeconds === undefined,
+        inheritAnswer: q.answerSeconds === undefined,
+        ordered: q.ordered,
+        mediaRef: q.mediaRef,
+      })
+      .returning({ id: questions.id });
+    if (!row) continue;
+    const inserted = await tx
+      .insert(answers)
+      .values(
+        q.answers.map((a, i) => ({
+          questionId: row.id,
+          position: i,
+          text: a.text,
+          points: a.points,
+          rank: a.rank,
+        })),
+      )
+      .returning({ id: answers.id, position: answers.position });
+    const aliasRows = inserted.flatMap((a) => {
+      const src = q.answers[a.position];
+      const unique = [...new Map((src?.aliases ?? []).map((x) => [x.toLowerCase(), x])).values()];
+      return unique.map((alias) => ({ answerId: a.id, alias }));
+    });
+    if (aliasRows.length > 0) await tx.insert(answerAliases).values(aliasRows);
+  }
+  await tx.update(questionSets).set({ updatedAt: new Date() }).where(eq(questionSets.id, setId));
+}
+
+export async function listSets(db: Db, actor: Actor, filter: ListFilter) {
+  const conds: (SQL | undefined)[] = [readableWhere(actor)];
+  if (filter.q) {
+    const like = `%${filter.q.replace(/[\\%_]/gu, (c) => `\\${c}`)}%`;
+    conds.push(or(ilike(questionSets.title, like), ilike(questionSets.description, like)));
+  }
+  if (filter.category) conds.push(eq(questionSets.category, filter.category));
+  if (filter.status) conds.push(eq(questionSets.status, filter.status));
+  if (filter.tag) conds.push(sql`${filter.tag} = any(${questionSets.tags})`);
+  const rows = await db
+    .select({
+      set: questionSets,
+      owner: users.username,
+      questionCount: sql<number>`(select count(*)::int from ${questions} q where q.set_id = ${questionSets.id})`,
+      latestVersion: sql<
+        number | null
+      >`(select max(v.version_no) from ${questionSetVersions} v where v.set_id = ${questionSets.id})`,
+    })
+    .from(questionSets)
+    .leftJoin(users, eq(users.id, questionSets.ownerId))
+    .where(and(...conds))
+    .orderBy(desc(questionSets.updatedAt))
+    .limit(500);
+  return rows.map((r) => ({
+    ...summary(r.set, r.latestVersion),
+    owner: r.owner,
+    questionCount: r.questionCount,
+    canEdit: canEdit(actor, r.set),
+  }));
+}
+
+function summary(s: SetRow, latestVersion: number | null) {
+  return {
+    id: s.id,
+    title: s.title,
+    description: s.description,
+    category: s.category,
+    difficulty: s.difficulty,
+    tags: s.tags,
+    language: s.language,
+    visibility: s.visibility,
+    status: s.status,
+    ownerId: s.ownerId,
+    createdAt: s.createdAt,
+    updatedAt: s.updatedAt,
+    latestVersion,
+  };
+}
+
+async function latestVersion(db: Executor, setId: string) {
+  const [v] = await db
+    .select({
+      id: questionSetVersions.id,
+      no: questionSetVersions.versionNo,
+      at: questionSetVersions.createdAt,
+    })
+    .from(questionSetVersions)
+    .where(eq(questionSetVersions.setId, setId))
+    .orderBy(desc(questionSetVersions.versionNo))
+    .limit(1);
+  return v ?? null;
+}
+
+export async function latestVersionId(db: Executor, setId: string): Promise<string | null> {
+  return (await latestVersion(db, setId))?.id ?? null;
+}
+
+export async function getSet(db: Db, actor: Actor, id: string) {
+  const row = await loadRow(db, actor, id);
+  const v = await latestVersion(db, id);
+  return {
+    set: {
+      ...summary(row, v?.no ?? null),
+      canEdit: canEdit(actor, row),
+      hasUnpublishedChanges: v === null || row.updatedAt.getTime() > v.at.getTime(),
+    },
+    questions: await loadQuestions(db, id),
+  };
+}
+
+export async function createSet(
+  db: Executor,
+  ownerId: string | null,
+  meta: SetMeta,
+  list: Question[] = [],
+): Promise<string> {
+  const [row] = await db
+    .insert(questionSets)
+    .values({ ...meta, ownerId, status: 'draft' })
+    .returning({ id: questionSets.id });
+  if (!row) throw new Error('insert failed');
+  if (list.length > 0) await writeQuestions(db, row.id, list);
+  return row.id;
+}
+
+export async function updateSetMeta(
+  db: Db,
+  actor: Actor,
+  id: string,
+  patch: Partial<SetMeta>,
+): Promise<void> {
+  await loadEditable(db, actor, id);
+  await db
+    .update(questionSets)
+    .set({ ...patch, updatedAt: new Date() })
+    .where(eq(questionSets.id, id));
+}
+
+export async function replaceQuestions(db: Db, actor: Actor, id: string, list: Question[]): Promise<void> {
+  await db.transaction(async (tx) => {
+    await loadEditable(tx, actor, id);
+    await tx.execute(sql`select 1 from ${questionSets} where id = ${id} for update`);
+    await writeQuestions(tx, id, list);
+  });
+}
+
+export async function duplicateSet(db: Db, actor: Actor, id: string): Promise<string> {
+  const row = await loadRow(db, actor, id);
+  const list = await loadQuestions(db, id);
+  return db.transaction((tx) =>
+    createSet(
+      tx,
+      actor.id,
+      {
+        title: `${row.title} (Kopie)`.slice(0, 120),
+        description: row.description,
+        category: row.category,
+        difficulty: row.difficulty as SetMeta['difficulty'],
+        tags: row.tags,
+        language: row.language as SetMeta['language'],
+        visibility: 'private',
+      },
+      list,
+    ),
+  );
+}
+
+export async function archiveSet(db: Db, actor: Actor, id: string): Promise<void> {
+  await loadEditable(db, actor, id);
+  await db.update(questionSets).set({ status: 'archived' }).where(eq(questionSets.id, id));
+}
+
+export async function deleteSet(db: Db, actor: Actor, id: string): Promise<void> {
+  await db.transaction(async (tx) => {
+    await loadEditable(tx, actor, id);
+    const [used] = await tx
+      .select({ n: count() })
+      .from(rooms)
+      .where(and(eq(rooms.questionSetId, id), ne(rooms.status, 'closed')));
+    if ((used?.n ?? 0) > 0)
+      throw new AppError('SET_IN_USE', 409, 'Das Set wird noch in einem offenen Raum verwendet');
+    await tx.delete(questionSets).where(eq(questionSets.id, id));
+  });
+}
+
+function toFile(row: SetRow, list: Question[]): QuestionSetFile {
+  return {
+    format: 'listrix.question-set',
+    version: 1,
+    title: row.title,
+    description: row.description,
+    category: row.category,
+    difficulty: row.difficulty as QuestionSetFile['difficulty'],
+    tags: row.tags,
+    language: row.language as QuestionSetFile['language'],
+    questions: list,
+  };
+}
+
+/** Veröffentlicht den aktuellen Stand als neue, unveränderliche Version. */
+export async function publishSet(db: Db, actor: Actor | null, id: string): Promise<number> {
+  return db.transaction(async (tx) => {
+    const row = actor
+      ? await loadEditable(tx, actor, id)
+      : (await tx.select().from(questionSets).where(eq(questionSets.id, id)))[0];
+    if (!row) throw notFound();
+    await tx.execute(sql`select 1 from ${questionSets} where id = ${id} for update`);
+    const list = await loadQuestions(tx, id);
+    if (list.length === 0) throw new AppError('VALIDATION', 400, 'Ein Set braucht mindestens eine Frage');
+    const snapshot = QuestionSetFileSchema.parse(toFile(row, list));
+    const prev = await latestVersion(tx, id);
+    const no = (prev?.no ?? 0) + 1;
+    const now = new Date();
+    await tx.insert(questionSetVersions).values({ setId: id, versionNo: no, snapshot, createdAt: now });
+    await tx.update(questionSets).set({ status: 'published', updatedAt: now }).where(eq(questionSets.id, id));
+    return no;
+  });
+}
+
+export async function exportSet(db: Db, actor: Actor, id: string): Promise<QuestionSetFile> {
+  const row = await loadRow(db, actor, id);
+  return toFile(row, await loadQuestions(db, id));
+}
+
+export async function importFile(
+  db: Db,
+  ownerId: string | null,
+  file: QuestionSetFile,
+  visibility: SetMeta['visibility'] = 'private',
+): Promise<string> {
+  return db.transaction((tx) =>
+    createSet(
+      tx,
+      ownerId,
+      {
+        title: file.title,
+        description: file.description,
+        category: file.category,
+        difficulty: file.difficulty,
+        tags: file.tags,
+        language: file.language,
+        visibility,
+      },
+      file.questions,
+    ),
+  );
+}
+
+export interface SnapshotOptions {
+  questionIds?: string[];
+  shuffle: boolean;
+  random: () => number;
+}
+
+/** Unveränderliche Fragenliste für ein Spiel aus einer veröffentlichten Version. */
+export async function buildGameSnapshot(
+  db: Executor,
+  setVersionId: string,
+  opts: SnapshotOptions,
+): Promise<Question[]> {
+  if (!UUID.test(setVersionId)) throw notFound();
+  const [v] = await db
+    .select({ snapshot: questionSetVersions.snapshot })
+    .from(questionSetVersions)
+    .where(eq(questionSetVersions.id, setVersionId));
+  if (!v) throw notFound();
+  const file = QuestionSetFileSchema.parse(v.snapshot);
+  let list = file.questions;
+  if (opts.questionIds) {
+    const byId = new Map(list.map((q) => [q.id, q]));
+    list = opts.questionIds.flatMap((qid) => {
+      const q = byId.get(qid);
+      return q ? [q] : [];
+    });
+    if (list.length === 0)
+      throw new AppError('VALIDATION', 400, 'Keine der gewählten Fragen ist im Set enthalten');
+  }
+  list = structuredClone(list);
+  if (opts.shuffle) {
+    for (let i = list.length - 1; i > 0; i--) {
+      const j = Math.floor(opts.random() * (i + 1));
+      [list[i], list[j]] = [list[j] as Question, list[i] as Question];
+    }
+  }
+  return list;
+}
