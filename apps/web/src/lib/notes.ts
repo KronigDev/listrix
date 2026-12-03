@@ -119,18 +119,38 @@ export function useNotes(roomId: string, src: NotesSource) {
     resyncRef.current = state.resync;
   }, [state.items, state.resync]);
 
-  /** Speichert den aktuellen Stand sofort, falls etwas aussteht. */
-  const flush = useCallback(async (): Promise<void> => {
-    if (!dirty.current && !resyncRef.current) return;
+  const pending = useRef<Promise<boolean> | null>(null);
+
+  /**
+   * Speichert den aktuellen Stand sofort, falls etwas aussteht; wartet vorher auf ein laufendes Speichern.
+   * Ergebnis: true, wenn der Server den Stand kennt. Ein gescheitertes Speichern wird erneut versucht.
+   */
+  const flush = useCallback(async (): Promise<boolean> => {
+    while (pending.current) await pending.current;
+    if (!dirty.current && !resyncRef.current) return true;
     dirty.current = false;
     if (resyncRef.current) {
       resyncRef.current = false;
       setState((st) => ({ ...st, resync: false }));
     }
     setSaving(true);
-    const ack = await saveRef.current(itemsRef.current);
-    setSaving(false);
-    if (!ack.ok && ack.error === 'NOTES_LOCKED') setLock((l) => ({ ...l, server: true }));
+    const save = (async () => {
+      const ack = await saveRef.current(itemsRef.current);
+      setSaving(false);
+      if (ack.ok) return true;
+      if (ack.error === 'NOTES_LOCKED') setLock((l) => ({ ...l, server: true }));
+      else {
+        dirty.current = true;
+        setState((st) => ({ ...st, resync: true }));
+      }
+      return false;
+    })();
+    pending.current = save;
+    try {
+      return await save;
+    } finally {
+      pending.current = null;
+    }
   }, []);
 
   useEffect(() => {

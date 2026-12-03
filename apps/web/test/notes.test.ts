@@ -4,11 +4,20 @@ import { mergeServerNotes, parseLines, useNotes, type NoteItem } from '../src/li
 
 const item = (text: string, used = false, id = crypto.randomUUID()): NoteItem => ({ id, text, used });
 
-function setup(opts: { notesIn?: NoteItem[] | null; editable?: boolean; scope?: string } = {}) {
+type Ack = { ok: true } | { ok: false; error: string };
+function setup(
+  opts: {
+    notesIn?: NoteItem[] | null;
+    editable?: boolean;
+    scope?: string;
+    acks?: (() => Promise<Ack>)[];
+  } = {},
+) {
   const saves: NoteItem[][] = [];
-  const saveNotes = vi.fn((items: NoteItem[]) => {
+  const acks = opts.acks ?? [];
+  const saveNotes = vi.fn((items: NoteItem[]): Promise<Ack> => {
     saves.push(items);
-    return Promise.resolve({ ok: true } as const);
+    return acks.shift()?.() ?? Promise.resolve({ ok: true });
   });
   const hook = renderHook(
     (p: { notesIn: NoteItem[] | null; editable: boolean; scope: string }) =>
@@ -149,6 +158,44 @@ describe('private notes', () => {
     expect(h.saves.at(-1)?.map((i) => i.text)).toEqual(['Eilig']);
     await act(() => vi.advanceTimersByTimeAsync(1000));
     expect(h.saves).toHaveLength(1);
+    vi.useRealTimers();
+  });
+
+  test('a failed save is retried and flush reports the failure', async () => {
+    vi.useFakeTimers();
+    const h = setup({ acks: [() => Promise.resolve({ ok: false, error: 'TIMEOUT' })] });
+    act(() => {
+      h.result.current.add('Wichtig');
+    });
+    expect(await act(() => h.result.current.flush())).toBe(false);
+    await act(() => vi.advanceTimersByTimeAsync(2000));
+    expect(h.saves).toHaveLength(2);
+    expect(h.saves.at(-1)?.map((i) => i.text)).toEqual(['Wichtig']);
+    vi.useRealTimers();
+  });
+
+  test('flush waits for a save already in flight and saves newer edits', async () => {
+    vi.useFakeTimers();
+    let release: (a: Ack) => void = () => undefined;
+    const h = setup({ acks: [() => new Promise<Ack>((r) => (release = r))] });
+    act(() => {
+      h.result.current.add('Erst');
+    });
+    await act(() => vi.advanceTimersByTimeAsync(1000));
+    expect(h.saves).toHaveLength(1);
+    act(() => {
+      h.result.current.add('Dann');
+    });
+    let done = false;
+    const p = h.result.current.flush().then((ok) => {
+      done = true;
+      return ok;
+    });
+    await act(() => vi.advanceTimersByTimeAsync(0));
+    expect(done).toBe(false);
+    release({ ok: true });
+    expect(await act(() => p)).toBe(true);
+    expect(h.saves.at(-1)?.map((i) => i.text)).toEqual(['Erst', 'Dann']);
     vi.useRealTimers();
   });
 

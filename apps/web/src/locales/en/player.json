@@ -114,7 +114,8 @@
         "over": "{{text}} over position {{pos}}.",
         "end": "{{text}} dropped at position {{pos}}.",
         "cancel": "Move cancelled."
-      }
+      },
+      "saveFailed": "Your list is not saved yet – retrying."
     },
     "done": {
       "button": "Done",

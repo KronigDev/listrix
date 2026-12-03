@@ -114,7 +114,8 @@
         "over": "{{text}} über Position {{pos}}.",
         "end": "{{text}} auf Position {{pos}} abgelegt.",
         "cancel": "Verschieben abgebrochen."
-      }
+      },
+      "saveFailed": "Deine Liste ist noch nicht gespeichert – wird erneut versucht."
     },
     "done": {
       "button": "Fertig",

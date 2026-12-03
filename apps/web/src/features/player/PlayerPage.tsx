@@ -262,9 +262,11 @@ function GameBody({ roomId, view, send, notesIn, saveNotes }: BodyProps) {
                   icon={me.thinkingDone ? <Check strokeWidth={2} /> : undefined}
                   onClick={() =>
                     // Erst ausstehende Notizen sichern: die Moderation kann gleich danach das Überlegen beenden.
-                    void notes
-                      .flush()
-                      .then(() => run('done', { type: 'thinking.done', done: !me.thinkingDone }))
+                    // Scheitert das Speichern, sagen wir es offen; „Fertig“ geht trotzdem raus, der Hook speichert erneut.
+                    void notes.flush().then((saved) => {
+                      if (!saved) toast(t('player.notes.saveFailed'), 'danger');
+                      return run('done', { type: 'thinking.done', done: !me.thinkingDone });
+                    })
                   }
                   className={me.thinkingDone ? 'w-full border-success text-success' : 'w-full'}
                 >
