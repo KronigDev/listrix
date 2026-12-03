@@ -189,8 +189,16 @@ export function projectPublic(s: GameState): PublicView {
 }
 
 export function projectPlayer(s: GameState, playerId: string): PlayerView {
+  return projectPlayerFrom(projectPublic(s), s, playerId);
+}
+
+/**
+ * Spieleransicht aus einer bereits berechneten öffentlichen Projektion desselben Zustands. Erlaubt dem Server,
+ * `projectPublic` pro Broadcast nur einmal zu berechnen; spielerspezifisch ist nur `me`.
+ */
+export function projectPlayerFrom(pub: PublicView, s: GameState, playerId: string): PlayerView {
   return {
-    ...projectPublic(s),
+    ...pub,
     me: {
       playerId,
       canAnswer: s.phase === 'answering' && s.round?.activePlayerId === playerId,
