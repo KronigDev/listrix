@@ -14,7 +14,9 @@ import { registerAdmin } from './admin/routes.ts';
 import { registerApiV1 } from './api-v1/routes.ts';
 import { registerAuth } from './auth/routes.ts';
 import { registerQuestionSets } from './question-sets/routes.ts';
+import { NotesService } from './game/notes.ts';
 import { GameService } from './game/service.ts';
+import { TimerScheduler } from './game/timers.ts';
 import { registerRooms } from './rooms/routes.ts';
 import { RoomService } from './rooms/service.ts';
 
@@ -37,6 +39,8 @@ export interface AppDeps {
 export interface Services {
   games: GameService;
   rooms: RoomService;
+  notes: NotesService;
+  timers: TimerScheduler;
 }
 
 declare module 'fastify' {
@@ -145,7 +149,16 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       random,
       ...(deps.onRoomClosed ? { onRoomClosed: deps.onRoomClosed } : {}),
     });
-    app.listrix = { games, rooms };
+    const notes = new NotesService({ db, games });
+    const timers = new TimerScheduler({ games, now, log: app.log });
+    games.onCommit((c) => {
+      timers.apply(c.roomId, c.timer);
+    });
+    app.addHook('onClose', async () => {
+      timers.clearAll();
+      await timers.idle();
+    });
+    app.listrix = { games, rooms, notes, timers };
     registerAuth(app, { db, config, now });
     registerAdmin(app, {
       db: deps.database.db,

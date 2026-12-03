@@ -186,3 +186,15 @@ describe('undo', () => {
     expect(total).toBe(s.players.reduce((a, p) => a + p.score, 0));
   });
 });
+
+describe('server-initiated control', () => {
+  test('the system may pause a running game (e.g. after a restart)', () => {
+    const s = step(answering(), { type: 'game.pause' }, sys());
+    expect(s.phase).toBe('paused');
+  });
+
+  test('the system may skip the active player (e.g. after a disconnect)', () => {
+    const s = step(answering(), { type: 'turn.skip' }, sys());
+    expect(s.round?.activePlayerId).not.toBe('A');
+  });
+});

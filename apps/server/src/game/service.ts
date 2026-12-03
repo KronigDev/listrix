@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import {
   apply,
+  computeResults,
   createGame,
   type Actor,
   type Command,
@@ -9,9 +10,20 @@ import {
   type TimerIntent,
 } from '@listrix/game-engine';
 import type { ErrorCode, GameConfig, Question } from '@listrix/shared';
-import { and, eq, sql } from 'drizzle-orm';
+import { and, desc, eq, sql } from 'drizzle-orm';
 import type { Db, Executor } from '../db/pool.ts';
-import { answerAttempts, gameEvents, gameSessions, scoreTransactions } from '../db/schema.ts';
+import {
+  answerAttempts,
+  gameEvents,
+  gameHistory,
+  gameSessions,
+  questionSets,
+  questionSetVersions,
+  rooms,
+  scoreTransactions,
+} from '../db/schema.ts';
+import { buildGameSnapshot } from '../question-sets/service.ts';
+import { markNotesUsed } from './notes.ts';
 import { RoomQueue } from './queue.ts';
 
 export type ExecuteError = ErrorCode | 'UNAVAILABLE' | 'DUPLICATE_ACTION';
@@ -35,14 +47,16 @@ export interface Committed {
   events: DomainEvent[];
   /** null bei serverseitigen Lobby-Änderungen. */
   command: Command | null;
+  actor: Actor | null;
 }
+
+export type CommitListener = (c: Committed) => void | Promise<void>;
 
 export interface GameServiceDeps {
   db: Db;
   now: () => number;
   random: () => number;
   log: { error(obj: unknown, msg: string): void };
-  onCommitted?: (c: Committed) => void | Promise<void>;
 }
 
 export interface ActiveGame {
@@ -51,7 +65,11 @@ export interface ActiveGame {
   questionSetVersionId: string | null;
 }
 
-type StoredResult = { ok: true; version: number } | { ok: false; error: ExecuteError; message?: string };
+function storedResult(r: ExecuteResult): ExecuteResult {
+  return r.ok
+    ? { ok: true, version: r.version }
+    : { ok: false, error: r.error, ...(r.message === undefined ? {} : { message: r.message }) };
+}
 
 /**
  * Autoritativer Spielbetrieb: Warteschlange pro Raum → Transaktion mit Zeilensperre →
@@ -60,13 +78,14 @@ type StoredResult = { ok: true; version: number } | { ok: false; error: ExecuteE
 export class GameService {
   readonly queue = new RoomQueue();
   readonly #deps: GameServiceDeps;
+  readonly #listeners: CommitListener[] = [];
 
   constructor(deps: GameServiceDeps) {
     this.#deps = deps;
   }
 
-  set onCommitted(fn: GameServiceDeps['onCommitted']) {
-    this.#deps.onCommitted = fn;
+  onCommit(fn: CommitListener): void {
+    this.#listeners.push(fn);
   }
 
   async active(roomId: string, db: Executor = this.#deps.db): Promise<ActiveGame | null> {
@@ -87,7 +106,6 @@ export class GameService {
       config: GameConfig;
       questions: Question[];
       players?: { id: string; name: string; avatarSeed: string }[];
-      version?: number;
     },
   ): Promise<GameState> {
     const now = this.#deps.now();
@@ -100,7 +118,6 @@ export class GameService {
       );
       if (r.ok) state = r.state;
     }
-    if (input.version !== undefined) state = { ...state, version: input.version };
     await tx.insert(gameSessions).values({
       id: state.id,
       roomId: input.roomId,
@@ -120,35 +137,91 @@ export class GameService {
    */
   async replaceLobby(
     roomId: string,
-    mutate: (tx: Executor, game: ActiveGame) => Promise<{ state: GameState; questionSetVersionId?: string }>,
-  ): Promise<GameState> {
-    const committed = await this.queue.run(roomId, () =>
-      this.#deps.db.transaction(async (tx) => {
-        const game = await this.#lock(tx, roomId);
-        if (!game) return null;
-        const next = await mutate(tx, game);
-        await tx
-          .update(gameSessions)
-          .set({
-            state: next.state,
-            version: next.state.version,
-            updatedAt: new Date(this.#deps.now()),
-            ...(next.questionSetVersionId ? { questionSetVersionId: next.questionSetVersionId } : {}),
-          })
-          .where(eq(gameSessions.id, game.id));
-        return { gameId: game.id, state: next.state };
-      }),
-    );
-    if (!committed) throw new Error('no active game');
-    await this.#notify({
-      roomId,
-      gameId: committed.gameId,
-      state: committed.state,
-      timer: { kind: 'none' },
-      events: [],
-      command: null,
+    mutate: (
+      tx: Executor,
+      game: ActiveGame,
+    ) => Promise<{ state: GameState; questionSetVersionId?: string } | null>,
+  ): Promise<GameState | null> {
+    const committed = await this.queue.run(roomId, () => this.#replaceLobbyTx(roomId, mutate));
+    if (committed) {
+      await this.#notify({
+        roomId,
+        gameId: committed.gameId,
+        state: committed.state,
+        timer: { kind: 'none' },
+        events: [],
+        command: null,
+        actor: null,
+      });
+    }
+    return committed?.state ?? null;
+  }
+
+  #replaceLobbyTx(
+    roomId: string,
+    mutate: (
+      tx: Executor,
+      game: ActiveGame,
+    ) => Promise<{ state: GameState; questionSetVersionId?: string } | null>,
+  ) {
+    return this.#deps.db.transaction(async (tx) => {
+      const game = await this.#lock(tx, roomId);
+      if (!game) return null;
+      const next = await mutate(tx, game);
+      if (!next) return null;
+      await tx
+        .update(gameSessions)
+        .set({
+          state: next.state,
+          version: next.state.version,
+          updatedAt: new Date(this.#deps.now()),
+          ...(next.questionSetVersionId ? { questionSetVersionId: next.questionSetVersionId } : {}),
+        })
+        .where(eq(gameSessions.id, game.id));
+      return { gameId: game.id, state: next.state };
     });
-    return committed.state;
+  }
+
+  /**
+   * Startet das Spiel. Liegt inzwischen eine neuere veröffentlichte Version des Sets vor,
+   * wird der Lobby-Snapshot vorher aktualisiert (Spieler bleiben erhalten).
+   */
+  async startGame(roomId: string, actorRef: string | null = null): Promise<ExecuteResult> {
+    await this.replaceLobby(roomId, async (tx, game) => {
+      if (game.state.phase !== 'lobby' || !game.questionSetVersionId) return null;
+      const [current] = await tx
+        .select({ setId: questionSetVersions.setId, no: questionSetVersions.versionNo })
+        .from(questionSetVersions)
+        .where(eq(questionSetVersions.id, game.questionSetVersionId));
+      if (!current) return null;
+      const [latest] = await tx
+        .select({ id: questionSetVersions.id, no: questionSetVersions.versionNo })
+        .from(questionSetVersions)
+        .where(eq(questionSetVersions.setId, current.setId))
+        .orderBy(desc(questionSetVersions.versionNo))
+        .limit(1);
+      if (!latest || latest.no <= current.no) return null;
+      const questions = await buildGameSnapshot(tx, latest.id, { shuffle: false, random: this.#deps.random });
+      const fresh = createGame({
+        id: game.state.id,
+        config: game.state.config,
+        questions,
+        now: this.#deps.now(),
+      });
+      return {
+        state: { ...fresh, players: game.state.players, version: game.state.version + 1 },
+        questionSetVersionId: latest.id,
+      };
+    });
+    const game = await this.active(roomId);
+    if (!game) return { ok: false, error: 'NOT_FOUND' };
+    return this.execute({
+      roomId,
+      actor: { role: 'host' },
+      actorRef,
+      actionId: randomUUID(),
+      command: { type: 'game.start', expectedVersion: game.state.version },
+    });
   }
 
   async #lock(tx: Executor, roomId: string): Promise<ActiveGame | null> {
@@ -160,9 +233,16 @@ export class GameService {
   }
 
   async execute(input: ExecuteInput): Promise<ExecuteResult> {
+    if (input.actor.role === 'host' && input.command.expectedVersion === undefined) {
+      return {
+        ok: false,
+        error: 'INVALID_PAYLOAD',
+        message: 'expectedVersion ist für Regie-Aktionen Pflicht',
+      };
+    }
     return this.queue.run(input.roomId, async () => {
       const out: { committed: Committed | null } = { committed: null };
-      let result: StoredResult;
+      let result: ExecuteResult;
       try {
         result = await this.#deps.db.transaction(async (tx) => {
           const game = await this.#lock(tx, input.roomId);
@@ -172,7 +252,7 @@ export class GameService {
             .from(gameEvents)
             .where(and(eq(gameEvents.gameId, game.id), eq(gameEvents.actionId, input.actionId)))
             .limit(1);
-          if (dup) return dup.result as StoredResult;
+          if (dup) return storedResult(dup.result as ExecuteResult);
 
           const now = input.now ?? this.#deps.now();
           const r = apply(game.state, input.command, {
@@ -181,7 +261,7 @@ export class GameService {
             random: this.#deps.random,
             newId: randomUUID,
           });
-          const stored: StoredResult = r.ok
+          const stored: ExecuteResult = r.ok
             ? { ok: true, version: r.state.version }
             : { ok: false, error: r.error, ...(r.message ? { message: r.message } : {}) };
           const [ev] = await tx
@@ -200,18 +280,7 @@ export class GameService {
             .returning({ id: gameEvents.id });
           if (!r.ok) return stored;
 
-          const status =
-            r.state.phase === 'finished' ? 'finished' : r.state.phase === 'aborted' ? 'aborted' : 'active';
-          await tx
-            .update(gameSessions)
-            .set({
-              state: r.state,
-              version: r.state.version,
-              status,
-              updatedAt: new Date(now),
-              ...(status === 'active' ? {} : { finishedAt: new Date(now) }),
-            })
-            .where(eq(gameSessions.id, game.id));
+          await this.#persist(tx, input.roomId, game, r.state, now);
           const deltas = r.scoreDeltas.filter((d) => d.delta !== 0);
           if (deltas.length > 0) {
             await tx.insert(scoreTransactions).values(
@@ -228,6 +297,7 @@ export class GameService {
             );
           }
           await this.#upsertAttempts(tx, game.id, r.state);
+          await markNotesUsed(tx, game.id, game.state, r.state);
           out.committed = {
             roomId: input.roomId,
             gameId: game.id,
@@ -235,6 +305,7 @@ export class GameService {
             timer: r.timer,
             events: r.events,
             command: input.command,
+            actor: input.actor,
           };
           return stored;
         });
@@ -250,11 +321,70 @@ export class GameService {
     });
   }
 
+  async #persist(
+    tx: Executor,
+    roomId: string,
+    game: ActiveGame,
+    state: GameState,
+    now: number,
+  ): Promise<void> {
+    const status = state.phase === 'finished' ? 'finished' : state.phase === 'aborted' ? 'aborted' : 'active';
+    await tx
+      .update(gameSessions)
+      .set({
+        state,
+        version: state.version,
+        status,
+        updatedAt: new Date(now),
+        ...(status === 'active' ? {} : { finishedAt: new Date(now) }),
+      })
+      .where(eq(gameSessions.id, game.id));
+    const roomStatus =
+      status === 'finished'
+        ? 'finished'
+        : status === 'aborted'
+          ? 'open'
+          : state.phase === 'lobby'
+            ? 'open'
+            : 'playing';
+    await tx
+      .update(rooms)
+      .set({ status: roomStatus, updatedAt: new Date(now) })
+      .where(and(eq(rooms.id, roomId), sql`${rooms.status} <> 'closed'`));
+    if (status === 'finished') await this.#writeHistory(tx, roomId, game, state, now);
+  }
+
+  async #writeHistory(
+    tx: Executor,
+    roomId: string,
+    game: ActiveGame,
+    state: GameState,
+    now: number,
+  ): Promise<void> {
+    const [info] = await tx
+      .select({ roomName: rooms.name, hostUserId: rooms.hostUserId, title: questionSets.title })
+      .from(rooms)
+      .leftJoin(questionSets, eq(questionSets.id, rooms.questionSetId))
+      .where(eq(rooms.id, roomId));
+    await tx.insert(gameHistory).values({
+      gameId: game.id,
+      roomName: info?.roomName ?? '',
+      questionSetTitle: info?.title ?? '',
+      hostUserId: info?.hostUserId ?? null,
+      playedAt: new Date(now),
+      mode: state.config.mode,
+      rounds: state.roundsPlayed,
+      results: computeResults(state),
+    });
+  }
+
   async #notify(c: Committed): Promise<void> {
-    try {
-      await this.#deps.onCommitted?.(c);
-    } catch (err) {
-      this.#deps.log.error({ err, roomId: c.roomId }, 'post-commit hook failed');
+    for (const fn of this.#listeners) {
+      try {
+        await fn(c);
+      } catch (err) {
+        this.#deps.log.error({ err, roomId: c.roomId }, 'post-commit hook failed');
+      }
     }
   }
 
