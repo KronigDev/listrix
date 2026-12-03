@@ -4,7 +4,6 @@ import { History } from '../features/history/History.tsx';
 import { Settings } from '../features/settings/Settings.tsx';
 import { ErrorPage } from '../features/system/ErrorPage.tsx';
 import { NotFound } from '../features/system/NotFound.tsx';
-import { Pending } from '../features/system/Pending.tsx';
 import { Dashboard } from '../features/host/Dashboard.tsx';
 import { RoomPage } from '../features/host/RoomPage.tsx';
 import { Join } from '../features/public/Join.tsx';
@@ -15,6 +14,8 @@ import { Library } from '../features/sets/Library.tsx';
 import { SetDetails } from '../features/sets/SetDetails.tsx';
 import { SetEditor } from '../features/sets/SetEditor.tsx';
 import { PlayerPage } from '../features/player/PlayerPage.tsx';
+import { DisplayPage } from '../features/stage/DisplayPage.tsx';
+import { WatchPage } from '../features/stage/WatchPage.tsx';
 import { RequireAuth } from './RequireAuth.tsx';
 import { PublicShell, Shell } from './Shell.tsx';
 
@@ -34,8 +35,8 @@ export const routes: RouteObject[] = [
         ],
       },
       { path: '/play/:roomId', element: <PlayerPage /> },
-      { path: '/watch/:token', element: <Pending name="Watch" /> },
-      { path: '/display/:token', element: <Pending name="Display" /> },
+      { path: '/watch/:token', element: <WatchPage /> },
+      { path: '/display/:token', element: <DisplayPage /> },
       {
         path: '/app',
         element: (
