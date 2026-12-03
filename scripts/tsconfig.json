@@ -2,5 +2,5 @@
   "extends": "../tsconfig.base.json",
   "compilerOptions": { "rootDir": "..", "outDir": "../.tsbuild/scripts", "types": ["node"] },
   "include": ["**/*.ts"],
-  "references": [{ "path": "../packages/game-engine" }]
+  "references": [{ "path": "../packages/game-engine" }, { "path": "../apps/web/scripts" }]
 }

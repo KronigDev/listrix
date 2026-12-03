@@ -15,6 +15,10 @@ const APP_PW = 'screens_app_pw';
 export interface Stack {
   origin: string;
   setupToken: string;
+  /** Prozess-ID des Servers (für CPU-/Speichermessung im Lasttest). */
+  serverPid: number;
+  /** Owner-Verbindung zur Test-Datenbank (z. B. für pg_stat_activity). */
+  ownerUrl: string;
   stop: () => Promise<void>;
 }
 
@@ -40,7 +44,11 @@ async function until<T>(
   }
 }
 
-export async function startStack({ port = 8091, log = false } = {}): Promise<Stack> {
+export async function startStack({
+  port = 8091,
+  log = false,
+  env = {},
+}: { port?: number; log?: boolean; env?: Record<string, string> } = {}): Promise<Stack> {
   const name = `listrix-stack-${String(port)}`;
   docker(['rm', '-f', name], true);
   docker([
@@ -115,6 +123,7 @@ export async function startStack({ port = 8091, log = false } = {}): Promise<Sta
       LOG_LEVEL: log ? 'info' : 'warn',
       AUTHOR_NAME: 'Listrix',
       REPOSITORY_URL: '',
+      ...env,
     },
     stdio: log ? 'inherit' : 'ignore',
   });
@@ -135,6 +144,8 @@ export async function startStack({ port = 8091, log = false } = {}): Promise<Sta
   return {
     origin,
     setupToken,
+    serverPid: server.pid ?? 0,
+    ownerUrl,
     stop: async () => {
       server.kill();
       docker(['rm', '-f', name], true);
