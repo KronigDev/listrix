@@ -1,0 +1,59 @@
+import { HANDLERS } from './handlers/index.ts';
+import type { Handler } from './handlers/registry.ts';
+import { TRANSITIONS } from './transitions.ts';
+import {
+  EngineError,
+  type ApplyResult,
+  type Command,
+  type Ctx,
+  type GameState,
+  type TimerIntent,
+} from './types.ts';
+import { Out } from './util.ts';
+
+export const UNDO_LIMIT = 50;
+
+export function apply(state: GameState, cmd: Command, ctx: Ctx): ApplyResult {
+  const rule = TRANSITIONS[cmd.type] as (typeof TRANSITIONS)[keyof typeof TRANSITIONS] | undefined;
+  if (!rule) return { ok: false, error: 'INVALID_PAYLOAD' };
+  if (!rule.roles.includes(ctx.actor.role)) return { ok: false, error: 'FORBIDDEN' };
+  if (!rule.phases.includes(state.phase)) return { ok: false, error: 'INVALID_TRANSITION' };
+  if (cmd.expectedVersion !== undefined && cmd.expectedVersion !== state.version) {
+    return { ok: false, error: 'STALE_VERSION' };
+  }
+  const handler = HANDLERS[cmd.type] as Handler<typeof cmd.type> | undefined;
+  if (!handler) return { ok: false, error: 'INVALID_TRANSITION' };
+
+  const draft = structuredClone(state);
+  const out = new Out(ctx.now);
+  try {
+    handler(draft, cmd, ctx, out);
+  } catch (e) {
+    if (e instanceof EngineError) return { ok: false, error: e.code, message: e.message };
+    throw e;
+  }
+
+  draft.version = state.version + 1;
+  if (rule.reversible) {
+    const { undoStack, ...snapshot } = state;
+    draft.undoStack = [...undoStack, { command: cmd.type, state: structuredClone(snapshot) }].slice(
+      -UNDO_LIMIT,
+    );
+  }
+  return {
+    ok: true,
+    state: draft,
+    events: out.events,
+    scoreDeltas: out.scoreDeltas,
+    timer: timerIntent(state, draft),
+  };
+}
+
+/** Läuft ein Timer, wird nach jeder Version neu geplant; endet er, wird er gelöscht. */
+function timerIntent(before: GameState, after: GameState): TimerIntent {
+  const t = after.timer;
+  if (t?.running && t.deadlineAt !== null)
+    return { kind: 'set', deadlineAt: t.deadlineAt, version: after.version };
+  if (before.timer?.running) return { kind: 'clear' };
+  return { kind: 'none' };
+}
