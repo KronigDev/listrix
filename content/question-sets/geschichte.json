@@ -1,0 +1,711 @@
+{
+  "format": "listrix.question-set",
+  "version": 1,
+  "title": "Geschichte",
+  "description": "Von den römischen Königen über die Weltwunder der Antike bis zur deutschen Einheit: Herrscher, Regierungschefs, Bündnisse und Verträge.",
+  "category": "Geschichte",
+  "difficulty": "medium",
+  "tags": ["Geschichte", "Politik", "Antike", "Deutschland", "Europa"],
+  "language": "de",
+  "questions": [
+    {
+      "id": "ge-bundeskanzler",
+      "prompt": "Nenne alle 10 Bundeskanzler der Bundesrepublik Deutschland – in chronologischer Reihenfolge (Stand 2026).",
+      "category": "Deutsche Geschichte",
+      "description": "Friedrich Merz ist seit dem 6. Mai 2025 im Amt. Walter Scheel führte 1974 nur kurz geschäftsführend die Amtsgeschäfte und zählt nicht.",
+      "hints": [],
+      "source": "Bundesregierung: Die Bundeskanzler der Bundesrepublik seit 1949; https://www.bundeskanzler.de/bk-de/kanzleramt/bundeskanzler-seit-1949",
+      "asOf": "2026-12-03",
+      "ordered": true,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Konrad Adenauer",
+          "aliases": ["Adenauer"],
+          "points": null,
+          "rank": 1
+        },
+        {
+          "id": "a2",
+          "text": "Ludwig Erhard",
+          "aliases": ["Erhard"],
+          "points": null,
+          "rank": 2
+        },
+        {
+          "id": "a3",
+          "text": "Kurt Georg Kiesinger",
+          "aliases": ["Kiesinger"],
+          "points": null,
+          "rank": 3
+        },
+        {
+          "id": "a4",
+          "text": "Willy Brandt",
+          "aliases": ["Brandt"],
+          "points": null,
+          "rank": 4
+        },
+        {
+          "id": "a5",
+          "text": "Helmut Schmidt",
+          "aliases": ["Schmidt"],
+          "points": null,
+          "rank": 5
+        },
+        {
+          "id": "a6",
+          "text": "Helmut Kohl",
+          "aliases": ["Kohl"],
+          "points": null,
+          "rank": 6
+        },
+        {
+          "id": "a7",
+          "text": "Gerhard Schröder",
+          "aliases": ["Schröder"],
+          "points": null,
+          "rank": 7
+        },
+        {
+          "id": "a8",
+          "text": "Angela Merkel",
+          "aliases": ["Merkel"],
+          "points": null,
+          "rank": 8
+        },
+        {
+          "id": "a9",
+          "text": "Olaf Scholz",
+          "aliases": ["Scholz"],
+          "points": null,
+          "rank": 9
+        },
+        {
+          "id": "a10",
+          "text": "Friedrich Merz",
+          "aliases": ["Merz"],
+          "points": null,
+          "rank": 10
+        }
+      ]
+    },
+    {
+      "id": "ge-reichskanzler-kaiserreich",
+      "prompt": "Nenne die 8 Reichskanzler des Deutschen Kaiserreichs (1871–1918) – in chronologischer Reihenfolge.",
+      "category": "Deutsche Geschichte",
+      "description": "Bis einschließlich Max von Baden, der am 9. November 1918 das Amt an Friedrich Ebert übergab; Ebert zählt hier nicht.",
+      "hints": [],
+      "source": "Encyclopaedia Britannica: list of chancellors of Germany; https://www.britannica.com/topic/list-of-chancellors-of-Germany-2066807",
+      "asOf": null,
+      "ordered": true,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Otto von Bismarck",
+          "aliases": ["Bismarck"],
+          "points": null,
+          "rank": 1
+        },
+        {
+          "id": "a2",
+          "text": "Leo von Caprivi",
+          "aliases": ["Caprivi"],
+          "points": null,
+          "rank": 2
+        },
+        {
+          "id": "a3",
+          "text": "Chlodwig zu Hohenlohe-Schillingsfürst",
+          "aliases": ["Hohenlohe-Schillingsfürst", "Hohenlohe"],
+          "points": null,
+          "rank": 3
+        },
+        {
+          "id": "a4",
+          "text": "Bernhard von Bülow",
+          "aliases": ["Bülow"],
+          "points": null,
+          "rank": 4
+        },
+        {
+          "id": "a5",
+          "text": "Theobald von Bethmann Hollweg",
+          "aliases": ["Bethmann Hollweg"],
+          "points": null,
+          "rank": 5
+        },
+        {
+          "id": "a6",
+          "text": "Georg Michaelis",
+          "aliases": ["Michaelis"],
+          "points": null,
+          "rank": 6
+        },
+        {
+          "id": "a7",
+          "text": "Georg von Hertling",
+          "aliases": ["Hertling"],
+          "points": null,
+          "rank": 7
+        },
+        {
+          "id": "a8",
+          "text": "Max von Baden",
+          "aliases": ["Prinz Max von Baden", "Maximilian von Baden"],
+          "points": null,
+          "rank": 8
+        }
+      ]
+    },
+    {
+      "id": "ge-zwei-plus-vier",
+      "prompt": "Nenne die 6 Staaten, die am 12. September 1990 den Zwei-plus-Vier-Vertrag unterzeichneten.",
+      "category": "Deutsche Geschichte",
+      "description": null,
+      "hints": [
+        "Die „Zwei“ sind die beiden deutschen Staaten, die „Vier“ die Siegermächte des Zweiten Weltkriegs."
+      ],
+      "source": "Bundesregierung: Unterzeichnung des 2+4-Vertrags; https://www.bundesregierung.de/breg-de/themen/deutsche-einheit/unterzeichnung-des-2-4-vertrags-432842",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Bundesrepublik Deutschland",
+          "aliases": ["BRD", "Westdeutschland"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "DDR",
+          "aliases": ["Deutsche Demokratische Republik", "Ostdeutschland"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Frankreich",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Sowjetunion",
+          "aliases": ["UdSSR"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Vereinigtes Königreich",
+          "aliases": ["Großbritannien", "UK"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "USA",
+          "aliases": ["Vereinigte Staaten", "Vereinigte Staaten von Amerika", "US"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "ge-ewg-gruender",
+      "prompt": "Nenne die 6 Gründungsmitglieder der Europäischen Wirtschaftsgemeinschaft (EWG, Römische Verträge 1957).",
+      "category": "Europäische Geschichte",
+      "description": null,
+      "hints": [],
+      "source": "Europäische Union: Geschichte der EU 1945–1959; https://european-union.europa.eu/principles-countries-history/history-eu/1945-59_de",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Belgien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Bundesrepublik Deutschland",
+          "aliases": ["Deutschland", "BRD", "Westdeutschland"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Frankreich",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Italien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Luxemburg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Niederlande",
+          "aliases": ["Holland"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "ge-nato-gruender",
+      "prompt": "Nenne die 12 Gründungsmitglieder der NATO (Nordatlantikvertrag 1949).",
+      "category": "Weltgeschichte",
+      "description": null,
+      "hints": ["Zwei der Gründer liegen in Nordamerika."],
+      "source": "NATO: NATO member countries; https://www.nato.int/cps/en/natohq/topics_52044.htm",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Belgien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Dänemark",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Frankreich",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Island",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Italien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Kanada",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Luxemburg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Niederlande",
+          "aliases": ["Holland"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Norwegen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Portugal",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Vereinigtes Königreich",
+          "aliases": ["Großbritannien", "UK"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "USA",
+          "aliases": ["Vereinigte Staaten", "Vereinigte Staaten von Amerika", "US"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "ge-warschauer-pakt",
+      "prompt": "Nenne die 8 Staaten, die 1955 den Warschauer Vertrag (Warschauer Pakt) unterzeichneten.",
+      "category": "Weltgeschichte",
+      "description": null,
+      "hints": [],
+      "source": "U.S. Department of State, Office of the Historian: The Warsaw Treaty Organization, 1955; https://history.state.gov/milestones/1953-1960/warsaw-treaty",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Sowjetunion",
+          "aliases": ["UdSSR"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Albanien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Bulgarien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "DDR",
+          "aliases": ["Deutsche Demokratische Republik", "Ostdeutschland"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Polen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Rumänien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Tschechoslowakei",
+          "aliases": ["ČSSR", "CSSR"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Ungarn",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "ge-mondspaziergaenger",
+      "prompt": "Nenne die 12 Menschen, die bisher den Mond betreten haben (Stand 2026).",
+      "category": "Raumfahrtgeschichte",
+      "description": "Alle zwölf waren Teil der Apollo-Missionen 11, 12, 14, 15, 16 und 17 (1969–1972).",
+      "hints": ["Pro Landung stiegen zwei Astronauten aus."],
+      "source": "Royal Museums Greenwich: How many people have walked on the Moon?; https://www.rmg.co.uk/discover/explore/how-many-walked-on-moon",
+      "asOf": "2026-12-03",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Neil Armstrong",
+          "aliases": ["Armstrong"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Buzz Aldrin",
+          "aliases": ["Aldrin", "Edwin Aldrin"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Pete Conrad",
+          "aliases": ["Conrad", "Charles Conrad"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Alan Bean",
+          "aliases": ["Bean"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Alan Shepard",
+          "aliases": ["Shepard"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Edgar Mitchell",
+          "aliases": ["Mitchell"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "David Scott",
+          "aliases": ["Scott", "Dave Scott"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "James Irwin",
+          "aliases": ["Irwin", "Jim Irwin"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "John Young",
+          "aliases": ["Young"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Charles Duke",
+          "aliases": ["Duke", "Charlie Duke"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Eugene Cernan",
+          "aliases": ["Cernan", "Gene Cernan"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Harrison Schmitt",
+          "aliases": ["Schmitt", "Jack Schmitt"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "ge-weltwunder-antike",
+      "prompt": "Nenne die 7 Weltwunder der Antike.",
+      "category": "Antike",
+      "description": null,
+      "hints": ["Nur eines davon existiert heute noch."],
+      "source": "Encyclopaedia Britannica, Artikel „Seven Wonders of the World“",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Pyramiden von Gizeh",
+          "aliases": ["Cheops-Pyramide", "Große Pyramide von Gizeh", "Pyramiden"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Hängende Gärten der Semiramis",
+          "aliases": ["Hängende Gärten von Babylon", "Hängende Gärten"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Tempel der Artemis in Ephesos",
+          "aliases": ["Artemistempel", "Artemision", "Tempel der Artemis"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Zeusstatue des Phidias in Olympia",
+          "aliases": ["Zeusstatue", "Zeus-Statue von Olympia", "Statue des Zeus"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Mausoleum von Halikarnassos",
+          "aliases": ["Mausoleum"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Koloss von Rhodos",
+          "aliases": ["Koloss"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Leuchtturm von Alexandria",
+          "aliases": ["Pharos von Alexandria", "Pharos", "Leuchtturm von Pharos"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "ge-julisch-claudische-kaiser",
+      "prompt": "Nenne die 5 römischen Kaiser der julisch-claudischen Dynastie – in chronologischer Reihenfolge.",
+      "category": "Antike",
+      "description": null,
+      "hints": [],
+      "source": "Encyclopaedia Britannica, Artikel „Julio-Claudian dynasty“ (Augustus, Tiberius, Caligula, Claudius, Nero)",
+      "asOf": null,
+      "ordered": true,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Augustus",
+          "aliases": ["Octavian", "Oktavian"],
+          "points": null,
+          "rank": 1
+        },
+        {
+          "id": "a2",
+          "text": "Tiberius",
+          "aliases": [],
+          "points": null,
+          "rank": 2
+        },
+        {
+          "id": "a3",
+          "text": "Caligula",
+          "aliases": ["Gaius"],
+          "points": null,
+          "rank": 3
+        },
+        {
+          "id": "a4",
+          "text": "Claudius",
+          "aliases": [],
+          "points": null,
+          "rank": 4
+        },
+        {
+          "id": "a5",
+          "text": "Nero",
+          "aliases": [],
+          "points": null,
+          "rank": 5
+        }
+      ]
+    },
+    {
+      "id": "ge-roemische-koenige",
+      "prompt": "Nenne die 7 Könige Roms nach der römischen Überlieferung – in chronologischer Reihenfolge.",
+      "category": "Antike",
+      "description": "Die Königsliste ist teilweise legendär; abgefragt wird die überlieferte Reihenfolge.",
+      "hints": ["Zwei der Könige heißen Tarquinius."],
+      "source": "Titus Livius, Ab urbe condita, Buch 1; Encyclopaedia Britannica, Artikel „ancient Rome“ (Königszeit)",
+      "asOf": null,
+      "ordered": true,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Romulus",
+          "aliases": [],
+          "points": null,
+          "rank": 1
+        },
+        {
+          "id": "a2",
+          "text": "Numa Pompilius",
+          "aliases": ["Numa"],
+          "points": null,
+          "rank": 2
+        },
+        {
+          "id": "a3",
+          "text": "Tullus Hostilius",
+          "aliases": [],
+          "points": null,
+          "rank": 3
+        },
+        {
+          "id": "a4",
+          "text": "Ancus Marcius",
+          "aliases": [],
+          "points": null,
+          "rank": 4
+        },
+        {
+          "id": "a5",
+          "text": "Tarquinius Priscus",
+          "aliases": ["Lucius Tarquinius Priscus"],
+          "points": null,
+          "rank": 5
+        },
+        {
+          "id": "a6",
+          "text": "Servius Tullius",
+          "aliases": [],
+          "points": null,
+          "rank": 6
+        },
+        {
+          "id": "a7",
+          "text": "Tarquinius Superbus",
+          "aliases": ["Lucius Tarquinius Superbus"],
+          "points": null,
+          "rank": 7
+        }
+      ]
+    }
+  ]
+}

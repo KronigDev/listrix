@@ -178,3 +178,22 @@ Fakten mit Quellen), Formulierungen der UI-Texte.
 - TypeScript 6.0.3 statt 7.0.2 (Kompatibilität, siehe oben).
 - Kein `packages/ui`/`packages/config`; keine Rollentabelle; Zusatzdienst `listrix-migrate`.
 - Medien nur als Referenz-Text, kein Upload in v1.
+
+## 11. Nachtrag 2026-12-03: eigene Listen und API für KI-Assistenten
+
+Wunsch des Auftraggebers: Nutzer sollen eigene Listen anlegen können, und eine API soll es einer KI ermöglichen, das
+Anlegen zu übernehmen.
+
+- Eigene Listen = eigene Fragensets mit eigenen Fragen und Antwortlisten (Editor, Import/Export) – für jeden
+  Moderator, privat oder instanzweit veröffentlicht.
+- **Persönliche API-Tokens:** Moderatoren erzeugen in den Einstellungen Tokens (Name, optional Ablaufdatum, Scope
+  `question-sets:read` / `question-sets:write`). Format `lxp_<32 Byte base64url>`, in der DB nur SHA-256, Klartext nur
+  einmal bei Erstellung sichtbar, widerrufbar, `last_used_at`. Bearer-Requests nutzen keine Cookies und sind deshalb
+  vom CSRF-Schutz ausgenommen; Cookie-Sitzungen gelten auf diesen Routen nicht als Ersatz. Rate-Limit 60/min pro Token.
+- **Versionierte API** `/api/v1`: `GET/POST /question-sets`, `GET/PUT/DELETE /question-sets/:id`,
+  `POST /question-sets/:id/questions` (Fragen anhängen), `POST /question-sets/:id/publish`,
+  `POST /question-sets/validate` (Trockenlauf mit Fehlerpfaden). Payload = `listrix.question-set`-Format.
+- **Beschreibung für Maschinen:** `GET /api/v1/openapi.json` (OpenAPI 3.1) und
+  `GET /api/v1/schema/question-set.json` (JSON Schema, aus dem Zod-Schema erzeugt). Beide ohne Anmeldung abrufbar.
+- **UI „Mit KI erstellen“:** kopierfertiger Prompt (Format, Regeln, Beispiel, wahlweise API-Aufruf mit Token oder
+  JSON zum Import) und Import-Vorschau mit Validierung. Listrix ruft selbst keine externe KI auf.

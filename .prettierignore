@@ -3,3 +3,4 @@ docs/auftrag.md
 .superpowers/
 .tsbuild/
 dist/
+apps/server/drizzle/

@@ -1,0 +1,259 @@
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { QuestionSetFileSchema, type QuestionSetFile } from '@listrix/shared';
+import type { FastifyInstance } from 'fastify';
+import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { buildGameSnapshot, latestVersionId } from '../src/question-sets/service.ts';
+import { seedContent } from '../src/question-sets/seed.ts';
+import { type Browser, createUser, errorCode, loggedIn, testApp } from './helpers/app.ts';
+import { createTestDatabase, type TestDatabase } from './helpers/db.ts';
+import { sampleFile } from './helpers/fixtures.ts';
+
+const CONTENT = fileURLToPath(new URL('../../../content/question-sets', import.meta.url));
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
+
+let t: TestDatabase;
+let app: FastifyInstance;
+let mia: Browser;
+let tom: Browser;
+let admin: Browser;
+
+type SetDetail = {
+  set: { id: string; status: string; title: string; latestVersion: number | null };
+  questions: QuestionSetFile['questions'];
+};
+
+async function importSet(br: Browser, file: QuestionSetFile = sampleFile()): Promise<string> {
+  const r = await br.post('/api/question-sets/import/json', file);
+  if (r.statusCode !== 201) throw new Error(r.body);
+  return r.json<{ id: string }>().id;
+}
+
+beforeAll(async () => {
+  t = await createTestDatabase();
+  app = await testApp(t);
+  await createUser(t, 'mia', 'moderator');
+  await createUser(t, 'tom', 'moderator');
+  await createUser(t, 'boss', 'admin');
+  mia = await loggedIn(app, 'mia');
+  tom = await loggedIn(app, 'tom');
+  admin = await loggedIn(app, 'boss');
+});
+afterAll(async () => {
+  await app.close();
+  await t.drop();
+});
+
+describe('crud and permissions', () => {
+  test('create, edit meta, replace questions and duplicate', async () => {
+    const created = await mia.post('/api/question-sets', {
+      title: 'Leer',
+      description: '',
+      category: 'Test',
+      difficulty: 'medium',
+      tags: [],
+      language: 'de',
+      visibility: 'private',
+    });
+    expect(created.statusCode).toBe(201);
+    const id = created.json<{ id: string }>().id;
+    expect((await mia.patch(`/api/question-sets/${id}`, { title: 'Umbenannt' })).statusCode).toBe(200);
+    const put = await mia.put(`/api/question-sets/${id}/questions`, { questions: sampleFile().questions });
+    expect(put.statusCode).toBe(200);
+    const detail = (await mia.get(`/api/question-sets/${id}`)).json<SetDetail>();
+    expect(detail.set.title).toBe('Umbenannt');
+    expect(detail.questions.map((q) => q.prompt)).toEqual(['Nenne die Grundfarben', 'Größte Planeten']);
+    expect(detail.questions[0]?.answers[0]).toMatchObject({ text: 'Rot', aliases: ['rot'] });
+    expect(detail.questions[0]?.thinkingSeconds).toBeNull();
+    expect(detail.questions[1]?.thinkingSeconds).toBeUndefined();
+    const dup = await mia.post(`/api/question-sets/${id}/duplicate`);
+    expect(dup.statusCode).toBe(201);
+    const copy = (await mia.get(`/api/question-sets/${dup.json<{ id: string }>().id}`)).json<SetDetail>();
+    expect(copy.set.title).toBe('Umbenannt (Kopie)');
+    expect(copy.questions).toHaveLength(2);
+  });
+
+  test('a private set of another moderator is invisible (404, not 403)', async () => {
+    const id = await importSet(mia);
+    expect((await tom.get(`/api/question-sets/${id}`)).statusCode).toBe(404);
+    expect((await tom.patch(`/api/question-sets/${id}`, { title: 'x' })).statusCode).toBe(404);
+    expect((await tom.delete(`/api/question-sets/${id}`)).statusCode).toBe(404);
+    const list = (await tom.get('/api/question-sets')).json<{ sets: { id: string }[] }>().sets;
+    expect(list.map((s) => s.id)).not.toContain(id);
+    expect((await admin.get(`/api/question-sets/${id}`)).statusCode).toBe(200);
+  });
+
+  test('instance-wide published sets are readable and duplicable but not editable by others', async () => {
+    const id = await importSet(mia);
+    await mia.patch(`/api/question-sets/${id}`, { visibility: 'instance' });
+    expect((await tom.get(`/api/question-sets/${id}`)).statusCode).toBe(404);
+    await mia.post(`/api/question-sets/${id}/publish`);
+    expect((await tom.get(`/api/question-sets/${id}`)).statusCode).toBe(200);
+    expect((await tom.patch(`/api/question-sets/${id}`, { title: 'x' })).statusCode).toBe(403);
+    expect((await tom.post(`/api/question-sets/${id}/duplicate`)).statusCode).toBe(201);
+  });
+
+  test('list filters by search text and status', async () => {
+    await importSet(mia, sampleFile({ title: 'Einzigartiger Titel XYZ' }));
+    const r = (await mia.get('/api/question-sets?q=xyz')).json<{
+      sets: { title: string; questionCount: number }[];
+    }>();
+    expect(r.sets).toEqual([expect.objectContaining({ title: 'Einzigartiger Titel XYZ', questionCount: 2 })]);
+    const drafts = (await mia.get('/api/question-sets?status=draft')).json<{ sets: { status: string }[] }>()
+      .sets;
+    expect(drafts.every((s) => s.status === 'draft')).toBe(true);
+  });
+});
+
+describe('import and export', () => {
+  test('colliding aliases are rejected with a path', async () => {
+    const bad = sampleFile();
+    const q = bad.questions[0];
+    if (q?.answers[1]) q.answers[1].aliases = ['ROT'];
+    const r = await mia.post('/api/question-sets/import/json', bad);
+    expect(r.statusCode).toBe(400);
+    const details = r.json<{ error: { details: { path: string }[] } }>().error.details;
+    expect(details[0]?.path).toBe('questions.0.answers');
+  });
+
+  test('export then import yields the same content', async () => {
+    const id = await importSet(mia);
+    const exported = (await mia.get(`/api/question-sets/${id}/export`)).json<QuestionSetFile>();
+    expect(QuestionSetFileSchema.safeParse(exported).success).toBe(true);
+    const id2 = await importSet(mia, exported);
+    const strip = (d: SetDetail) =>
+      d.questions.map(({ id: _q, answers, ...rest }) => ({
+        ...rest,
+        answers: answers.map(({ id: _a, ...a }) => a),
+      }));
+    const a = (await mia.get(`/api/question-sets/${id}`)).json<SetDetail>();
+    const b = (await mia.get(`/api/question-sets/${id2}`)).json<SetDetail>();
+    expect(strip(b)).toEqual(strip(a));
+  });
+
+  test('csv preview reports the line of a missing answer', async () => {
+    const csv = [
+      'prompt;category;answer;aliases;points;rank;hint;source;as_of',
+      'Farben;Kunst;Rot;rot|red;;;;Quelle;',
+      'Farben;Kunst;;;;;;;',
+      'Tiere;Natur;Hund;;;;;;',
+    ].join('\n');
+    const r = await mia.post('/api/question-sets/import/csv/preview', { text: csv });
+    expect(r.statusCode).toBe(200);
+    const body = r.json<{ questions: unknown[]; errors: { line: number; message: string }[] }>();
+    expect(body.errors).toEqual([expect.objectContaining({ line: 3 })]);
+  });
+
+  test('csv import with quotes and commas creates a set; csv export guards formulas', async () => {
+    const csv = [
+      'prompt,category,answer,aliases,points,rank,hint,source,as_of',
+      '"Städte, groß",Geo,Berlin,,,1,,Destatis,2024-12-31',
+      '"Städte, groß",Geo,"=Hamburg",,,2,,Destatis,2024-12-31',
+    ].join('\r\n');
+    const r = await mia.post('/api/question-sets/import/csv', {
+      meta: {
+        title: 'CSV',
+        description: '',
+        category: 'Geo',
+        difficulty: 'easy',
+        tags: [],
+        language: 'de',
+        visibility: 'private',
+      },
+      text: csv,
+    });
+    expect(r.statusCode).toBe(201);
+    const id = r.json<{ id: string }>().id;
+    const detail = (await mia.get(`/api/question-sets/${id}`)).json<SetDetail>();
+    expect(detail.questions[0]).toMatchObject({ prompt: 'Städte, groß', ordered: true, asOf: '2024-12-31' });
+    const exp = await mia.get(`/api/question-sets/${id}/export?format=csv`);
+    expect(exp.headers['content-type']).toContain('text/csv');
+    expect(exp.body).toContain("'=Hamburg");
+    expect(exp.body).not.toMatch(/[;,]=Hamburg/u);
+  });
+});
+
+describe('versions and snapshots', () => {
+  test('publishing creates version 1 which later edits do not change', async () => {
+    const id = await importSet(mia);
+    expect((await mia.post(`/api/question-sets/${id}/publish`)).statusCode).toBe(200);
+    const v1 = await latestVersionId(t.db.db, id);
+    expect(v1).toBeTruthy();
+    const changed = sampleFile().questions.slice(0, 1);
+    await mia.put(`/api/question-sets/${id}/questions`, { questions: changed });
+    const snap = await buildGameSnapshot(t.db.db, v1 ?? '', { shuffle: false, random: Math.random });
+    expect(snap).toHaveLength(2);
+    const detail = (await mia.get(`/api/question-sets/${id}`)).json<
+      SetDetail & { set: { hasUnpublishedChanges: boolean } }
+    >();
+    expect(detail.set).toMatchObject({ latestVersion: 1, hasUnpublishedChanges: true });
+    await mia.post(`/api/question-sets/${id}/publish`);
+    expect((await mia.get(`/api/question-sets/${id}`)).json<SetDetail>().set.latestVersion).toBe(2);
+  });
+
+  test('snapshot ids are uuids and selection/shuffle are honoured', async () => {
+    const id = await importSet(mia);
+    await mia.post(`/api/question-sets/${id}/publish`);
+    const v = (await latestVersionId(t.db.db, id)) ?? '';
+    const all = await buildGameSnapshot(t.db.db, v, { shuffle: false, random: Math.random });
+    for (const q of all) {
+      expect(q.id).toMatch(UUID);
+      for (const a of q.answers) expect(a.id).toMatch(UUID);
+    }
+    const second = all[1]?.id ?? '';
+    const picked = await buildGameSnapshot(t.db.db, v, {
+      questionIds: [second],
+      shuffle: false,
+      random: Math.random,
+    });
+    expect(picked.map((q) => q.id)).toEqual([second]);
+    const shuffled = await buildGameSnapshot(t.db.db, v, { shuffle: true, random: () => 0 });
+    expect(shuffled.map((q) => q.id)).toEqual([all[1]?.id, all[0]?.id]);
+  });
+
+  test('publishing an empty set is rejected', async () => {
+    const r = await mia.post('/api/question-sets', {
+      title: 'Leer2',
+      description: '',
+      category: 'T',
+      difficulty: 'easy',
+      tags: [],
+      language: 'de',
+      visibility: 'private',
+    });
+    expect(errorCode(await mia.post(`/api/question-sets/${r.json<{ id: string }>().id}/publish`))).toBe(
+      'VALIDATION',
+    );
+  });
+
+  test('deleting a set used by an open room conflicts; archived sets stay readable', async () => {
+    const id = await importSet(mia);
+    const u = await t.db.pool.query<{ id: string }>("SELECT id FROM listrix.users WHERE username = 'mia'");
+    await t.db.pool.query(
+      `INSERT INTO listrix.rooms (code, name, host_user_id, question_set_id, config, status, spectator_token, display_token)
+       VALUES ('SET234', 'R', $1, $2, '{}', 'open', md5(random()::text), md5(random()::text))`,
+      [u.rows[0]?.id, id],
+    );
+    expect((await mia.delete(`/api/question-sets/${id}`)).statusCode).toBe(409);
+    expect((await mia.post(`/api/question-sets/${id}/archive`)).statusCode).toBe(200);
+    expect((await mia.get(`/api/question-sets/${id}`)).json<SetDetail>().set.status).toBe('archived');
+    const free = await importSet(mia);
+    expect((await mia.delete(`/api/question-sets/${free}`)).statusCode).toBe(204);
+    expect((await mia.get(`/api/question-sets/${free}`)).statusCode).toBe(404);
+  });
+});
+
+describe('seed', () => {
+  test('imports shipped sets once as published instance sets', async () => {
+    const first = await seedContent(t.db.db, CONTENT);
+    expect(first.imported).toBeGreaterThanOrEqual(5);
+    const second = await seedContent(t.db.db, join(CONTENT));
+    expect(second.imported).toBe(0);
+    const list = (await tom.get('/api/question-sets?status=published')).json<{
+      sets: { title: string; owner: string | null }[];
+    }>().sets;
+    expect(list.map((s) => s.title)).toContain('Deutschland');
+    const de = list.find((s) => s.title === 'Deutschland');
+    expect(de?.owner).toBeNull();
+  });
+});

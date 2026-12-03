@@ -1,0 +1,987 @@
+{
+  "format": "listrix.question-set",
+  "version": 1,
+  "title": "Geografie der Welt",
+  "description": "Kontinente, Ozeane, Staaten und Staatengruppen der Welt. Listen, die sich ändern können (EU, Euroraum), haben ein Stichtagsdatum.",
+  "category": "Geografie",
+  "difficulty": "medium",
+  "tags": ["Geografie", "Welt", "Staaten", "Kontinente", "Europa"],
+  "language": "de",
+  "questions": [
+    {
+      "id": "welt-kontinente",
+      "prompt": "Nenne die 7 Kontinente der Erde (Sieben-Kontinente-Modell).",
+      "category": "Kontinente",
+      "description": "Verwendet wird das in Deutschland übliche Modell mit sieben Kontinenten; Nord- und Südamerika zählen getrennt, Australien wird oft als „Australien und Ozeanien“ bezeichnet.",
+      "hints": [],
+      "source": "Encyclopaedia Britannica, Artikel „continent“ (sieben Kontinente: Asien, Afrika, Nordamerika, Südamerika, Antarktika, Europa, Australien)",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Afrika",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Antarktika",
+          "aliases": ["Antarktis"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Asien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Australien",
+          "aliases": ["Australien und Ozeanien", "Ozeanien"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Europa",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Nordamerika",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Südamerika",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "welt-ozeane",
+      "prompt": "Nenne die 5 Ozeane der Erde nach heutiger Einteilung.",
+      "category": "Gewässer",
+      "description": "Die NOAA zählt fünf benannte Ozeane; der Südliche Ozean ist der zuletzt benannte. Ältere Einteilungen kennen nur drei Ozeane.",
+      "hints": [],
+      "source": "NOAA National Ocean Service: How many oceans are there?; https://oceanservice.noaa.gov/facts/howmanyoceans.html",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Pazifischer Ozean",
+          "aliases": ["Pazifik", "Stiller Ozean"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Atlantischer Ozean",
+          "aliases": ["Atlantik"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Indischer Ozean",
+          "aliases": ["Indik"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Arktischer Ozean",
+          "aliases": ["Nordpolarmeer"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Südlicher Ozean",
+          "aliases": ["Südpolarmeer", "Antarktischer Ozean"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "welt-groesste-staaten",
+      "prompt": "Nenne die 10 flächengrößten Staaten der Erde (Gesamtfläche).",
+      "category": "Staaten",
+      "description": "Ohne Reihenfolge, weil die Plätze 3 und 4 (USA/China) je nach Quelle und Zählweise der Wasserflächen getauscht werden.",
+      "hints": ["Ein afrikanischer Staat ist dabei."],
+      "source": "Encyclopaedia Britannica: list of the world’s largest countries and dependencies by area; https://www.britannica.com/topic/list-of-the-total-areas-of-the-worlds-countries-dependencies-and-territories-2130540",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Russland",
+          "aliases": ["Russische Föderation"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Kanada",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "USA",
+          "aliases": ["Vereinigte Staaten", "Vereinigte Staaten von Amerika", "US", "Amerika"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "China",
+          "aliases": ["Volksrepublik China"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Brasilien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Australien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Indien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Argentinien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Kasachstan",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Algerien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "welt-suedamerika",
+      "prompt": "Nenne alle 12 unabhängigen Staaten Südamerikas.",
+      "category": "Staaten",
+      "description": "Französisch-Guayana gehört zu Frankreich und zählt nicht.",
+      "hints": [],
+      "source": "Encyclopaedia Britannica, Artikel „South America“ (12 unabhängige Staaten sowie Französisch-Guayana als Teil Frankreichs)",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Argentinien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Bolivien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Brasilien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Chile",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Ecuador",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Guyana",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Kolumbien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Paraguay",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Peru",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Suriname",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Uruguay",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Venezuela",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "welt-mittelamerika",
+      "prompt": "Nenne die 7 Staaten der mittelamerikanischen Landbrücke (Zentralamerika).",
+      "category": "Staaten",
+      "description": "Mexiko und die Karibikinseln zählen hier nicht dazu.",
+      "hints": [],
+      "source": "Encyclopaedia Britannica, Artikel „Central America“ (Guatemala, Belize, Honduras, El Salvador, Nicaragua, Costa Rica, Panama)",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Belize",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Guatemala",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Honduras",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "El Salvador",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Nicaragua",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Costa Rica",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Panama",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "welt-nordische-staaten",
+      "prompt": "Nenne die 5 souveränen Staaten des Nordischen Rates.",
+      "category": "Staaten",
+      "description": "Die autonomen Gebiete Färöer, Grönland und Åland zählen nicht als souveräne Staaten.",
+      "hints": [],
+      "source": "Nordischer Rat und Nordischer Ministerrat (norden.org): Mitglieder sind Dänemark, Finnland, Island, Norwegen und Schweden sowie die autonomen Gebiete Färöer, Grönland und Åland",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Dänemark",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Finnland",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Island",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Norwegen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Schweden",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "welt-nachbarn-oesterreich",
+      "prompt": "Nenne alle 8 Nachbarstaaten Österreichs.",
+      "category": "Staaten",
+      "description": null,
+      "hints": [],
+      "source": "Encyclopaedia Britannica, Artikel „Austria“ (Grenzen zu Deutschland, Tschechien, Slowakei, Ungarn, Slowenien, Italien, Schweiz und Liechtenstein)",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Deutschland",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Tschechien",
+          "aliases": ["Tschechische Republik"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Slowakei",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Ungarn",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Slowenien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Italien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Schweiz",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Liechtenstein",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "welt-afrika-mittelmeer",
+      "prompt": "Nenne die 5 afrikanischen Staaten mit Küste am Mittelmeer.",
+      "category": "Staaten",
+      "description": null,
+      "hints": [],
+      "source": "Encyclopaedia Britannica, Artikel „Mediterranean Sea“ (Anrainerstaaten)",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Marokko",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Algerien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Tunesien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Libyen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Ägypten",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "welt-grosse-seen",
+      "prompt": "Nenne die 5 Großen Seen Nordamerikas.",
+      "category": "Gewässer",
+      "description": null,
+      "hints": [],
+      "source": "U.S. Environmental Protection Agency (EPA): Facts and Figures about the Great Lakes; https://www.epa.gov/greatlakes/facts-and-figures-about-great-lakes",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Oberer See",
+          "aliases": ["Lake Superior"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Michigansee",
+          "aliases": ["Lake Michigan", "Michigan-See"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Huronsee",
+          "aliases": ["Lake Huron", "Huron-See"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Eriesee",
+          "aliases": ["Lake Erie", "Erie-See"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Ontariosee",
+          "aliases": ["Lake Ontario", "Ontario-See"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "welt-un-sicherheitsrat",
+      "prompt": "Nenne die 5 ständigen Mitglieder des UN-Sicherheitsrats.",
+      "category": "Politik",
+      "description": null,
+      "hints": [],
+      "source": "Vereinte Nationen, Security Council: Current Members; https://www.un.org/securitycouncil/content/current-members",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "China",
+          "aliases": ["Volksrepublik China"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Frankreich",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Russland",
+          "aliases": ["Russische Föderation"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Vereinigtes Königreich",
+          "aliases": ["Großbritannien", "UK"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "USA",
+          "aliases": ["Vereinigte Staaten", "Vereinigte Staaten von Amerika", "US"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "welt-eu-mitglieder",
+      "prompt": "Nenne alle 27 Mitgliedstaaten der Europäischen Union (Stand 2026).",
+      "category": "Politik",
+      "description": null,
+      "hints": [],
+      "source": "Europäische Union: EU-Länder; https://european-union.europa.eu/principles-countries-history/eu-countries_de",
+      "asOf": "2026-12-03",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Belgien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Bulgarien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Dänemark",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Deutschland",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Estland",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Finnland",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Frankreich",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Griechenland",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Irland",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Italien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Kroatien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Lettland",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Litauen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Luxemburg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Malta",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Niederlande",
+          "aliases": ["Holland"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Österreich",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Polen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Portugal",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Rumänien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Schweden",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Slowakei",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Slowenien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Spanien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Tschechien",
+          "aliases": ["Tschechische Republik"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Ungarn",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Zypern",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "welt-euroraum",
+      "prompt": "Nenne alle 21 EU-Staaten, die den Euro als Währung haben (Stand 2026).",
+      "category": "Politik",
+      "description": "Bulgarien ist seit dem 1. Januar 2026 das 21. Euro-Land. Nicht-EU-Staaten, die den Euro nutzen (z. B. Montenegro, Vatikanstadt), zählen nicht.",
+      "hints": [],
+      "source": "Europäische Union: EU-Länder (Kennzeichnung Euro-Mitglieder); https://european-union.europa.eu/principles-countries-history/eu-countries_de; Europäische Zentralbank: Bulgarien führt den Euro ein (1.1.2026); https://www.ecb.europa.eu/euro/changeover/bulgaria/html/index.de.html",
+      "asOf": "2026-12-03",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Belgien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Bulgarien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Deutschland",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Estland",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Finnland",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Frankreich",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Griechenland",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Irland",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Italien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Kroatien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Lettland",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Litauen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Luxemburg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Malta",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Niederlande",
+          "aliases": ["Holland"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Österreich",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Portugal",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Slowakei",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Slowenien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Spanien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Zypern",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    }
+  ]
+}

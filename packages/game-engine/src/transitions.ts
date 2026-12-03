@@ -31,7 +31,7 @@ const HOST: Role[] = ['host'];
 /** Übergangstabelle: welches Kommando in welcher Phase von welcher Rolle ausgelöst werden darf. */
 export const TRANSITIONS: Record<CommandType, TransitionRule> = {
   'player.add': rule(NOT_TERMINAL, ['system']),
-  'player.remove': rule(NOT_TERMINAL, HOST),
+  'player.remove': rule(NOT_TERMINAL, [...HOST, 'system']),
   'player.rename': rule(NOT_TERMINAL, HOST),
   'player.reorder': rule(NOT_TERMINAL, HOST),
   'player.sitOut': rule(NOT_TERMINAL, HOST, true),
@@ -50,7 +50,7 @@ export const TRANSITIONS: Record<CommandType, TransitionRule> = {
   'turns.open': rule(['thinking_done'], HOST, true),
   'turn.start': rule(['player_select'], HOST, true),
   'turn.switch': rule(TURN, HOST, true),
-  'turn.skip': rule(TURN, HOST, true),
+  'turn.skip': rule(TURN, [...HOST, 'system'], true),
   'answer.submit': rule(['answering'], ['player']),
   'answer.record': rule(['answering'], HOST, true),
   'answer.assign': rule(['answer_submitted', 'answer_review'], HOST, true),
@@ -63,7 +63,7 @@ export const TRANSITIONS: Record<CommandType, TransitionRule> = {
   'round.next': rule(['standings'], HOST),
   'round.repeat': rule(['round_resolution', 'standings'], HOST),
   'score.adjust': rule([...RUNNING, 'paused', 'finished'], HOST, true),
-  'game.pause': rule(RUNNING, HOST),
+  'game.pause': rule(RUNNING, [...HOST, 'system']),
   'game.resume': rule(['paused'], HOST),
   'game.end': rule([...RUNNING, 'paused'], HOST),
   'game.abort': rule(NOT_TERMINAL, HOST),
