@@ -10,6 +10,7 @@ import { revokeAllForUser } from '../auth/sessions.ts';
 import type { Config } from '../config.ts';
 import type { Db } from '../db/pool.ts';
 import { gameHistory, gameSessions, instanceSettings, roomParticipants, rooms, users } from '../db/schema.ts';
+import { HistoryQuery, historyItem } from '../history/routes.ts';
 import { AppError } from '../http/errors.ts';
 import { parseBody } from '../http/validate.ts';
 import { audit } from './audit.ts';
@@ -40,10 +41,6 @@ const PatchUserSchema = z.strictObject({
   username: UsernameSchema.optional(),
   role: z.enum(['admin', 'moderator']).optional(),
   disabled: z.boolean().optional(),
-});
-const HistoryQuery = z.object({
-  limit: z.coerce.number().int().min(1).max(200).default(50),
-  offset: z.coerce.number().int().min(0).default(0),
 });
 
 export interface AdminDeps {
@@ -251,18 +248,9 @@ export function registerAdmin(app: FastifyInstance, deps: AdminDeps): void {
     });
 
     scope.get('/api/admin/history', async (req) => {
-      const q = HistoryQuery.parse(req.query);
+      const q = parseBody(HistoryQuery, req.query);
       const items = await db
-        .select({
-          id: gameHistory.id,
-          roomName: gameHistory.roomName,
-          questionSetTitle: gameHistory.questionSetTitle,
-          playedAt: gameHistory.playedAt,
-          mode: gameHistory.mode,
-          rounds: gameHistory.rounds,
-          results: gameHistory.results,
-          host: users.username,
-        })
+        .select(historyItem)
         .from(gameHistory)
         .leftJoin(users, eq(users.id, gameHistory.hostUserId))
         .orderBy(desc(gameHistory.playedAt))

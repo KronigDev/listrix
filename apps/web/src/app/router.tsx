@@ -1,4 +1,7 @@
 import { createBrowserRouter, type RouteObject } from 'react-router';
+import { Admin } from '../features/admin/Admin.tsx';
+import { History } from '../features/history/History.tsx';
+import { Settings } from '../features/settings/Settings.tsx';
 import { ErrorPage } from '../features/system/ErrorPage.tsx';
 import { NotFound } from '../features/system/NotFound.tsx';
 import { Pending } from '../features/system/Pending.tsx';
@@ -45,13 +48,13 @@ export const routes: RouteObject[] = [
           { path: 'sets', element: <Library /> },
           { path: 'sets/:id', element: <SetDetails /> },
           { path: 'sets/:id/edit', element: <SetEditor /> },
-          { path: 'history', element: <Pending name="History" /> },
-          { path: 'settings', element: <Pending name="Settings" /> },
+          { path: 'history', element: <History /> },
+          { path: 'settings', element: <Settings /> },
           {
             path: 'admin',
             element: (
               <RequireAuth role="admin">
-                <Pending name="Admin" />
+                <Admin />
               </RequireAuth>
             ),
           },

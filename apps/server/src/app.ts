@@ -13,6 +13,7 @@ import { CSP_DIRECTIVES, CSRF_COOKIE, csrfGuard } from './http/security.ts';
 import { registerAdmin } from './admin/routes.ts';
 import { registerApiV1 } from './api-v1/routes.ts';
 import { registerAuth } from './auth/routes.ts';
+import { registerHistory } from './history/routes.ts';
 import { registerQuestionSets } from './question-sets/routes.ts';
 import { NotesService } from './game/notes.ts';
 import { GameService } from './game/service.ts';
@@ -193,6 +194,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       stats: deps.stats ?? (() => ({ connectedSockets: app.listrix?.realtime.connectedSockets ?? 0 })),
       onRoomClosed: (roomId) => rooms.afterClose(roomId),
     });
+    registerHistory(app, deps.database.db);
     registerQuestionSets(app, deps.database.db);
     registerApiV1(app, { db, config, now });
     registerRooms(app, rooms, config);
