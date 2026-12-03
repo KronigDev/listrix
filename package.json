@@ -19,7 +19,8 @@
     "test": "vitest run",
     "brand": "node scripts/brand/generate.ts",
     "e2e": "pnpm --filter @listrix/web build && playwright test -c e2e/playwright.config.ts",
-    "licenses": "node scripts/licenses/generate.ts"
+    "licenses": "node scripts/licenses/generate.ts",
+    "load": "node scripts/load/load-test.ts"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
@@ -32,6 +33,7 @@
     "png-to-ico": "3.0.2",
     "prettier": "3.10.2",
     "sharp": "0.35.6",
+    "socket.io-client": "4.8.4",
     "svgo": "4.1.0",
     "typescript": "6.0.3",
     "typescript-eslint": "8.74.0",
