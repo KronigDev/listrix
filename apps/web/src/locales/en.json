@@ -50,7 +50,7 @@
   },
   "about": {
     "title": "About Listrix",
-    "body": "Listrix is a self-hosted multiplayer list quiz. An independent open-source project, not affiliated with any other quiz format or brand.",
+    "body": "Listrix is a multiplayer list quiz. An independent open-source project, not affiliated with any other quiz format or brand.",
     "version": "Version",
     "author": "Author",
     "repository": "Source code",
@@ -122,7 +122,7 @@
     "step2Body": "Players join by code or QR, spectators and the stage by link.",
     "step3": "Play live",
     "step3Body": "You host from the control desk; Listrix keeps time, turn order and scores.",
-    "footer": "Open source · self-hosted",
+    "footer": "Open source",
     "demoQuestion": "The five largest cities in Germany",
     "demoLabel": "Example of an answer list",
     "demoHidden": "hidden"

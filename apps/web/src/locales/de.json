@@ -50,7 +50,7 @@
   },
   "about": {
     "title": "Über Listrix",
-    "body": "Listrix ist ein selbst gehostetes Multiplayer-Listenquiz. Unabhängiges Open-Source-Projekt ohne Verbindung zu anderen Quizformaten oder Marken.",
+    "body": "Listrix ist ein Multiplayer-Listenquiz. Unabhängiges Open-Source-Projekt ohne Verbindung zu anderen Quizformaten oder Marken.",
     "version": "Version",
     "author": "Autor",
     "repository": "Quellcode",
@@ -122,7 +122,7 @@
     "step2Body": "Spieler treten per Code oder QR bei, Zuschauer und Bühne per Link.",
     "step3": "Live spielen",
     "step3Body": "Du moderierst vom Steuerpult, Listrix führt Zeit, Reihenfolge und Punkte.",
-    "footer": "Open Source · selbst gehostet",
+    "footer": "Open Source",
     "demoQuestion": "Die fünf größten Städte Deutschlands",
     "demoLabel": "Beispiel einer Antwortliste",
     "demoHidden": "verdeckt"

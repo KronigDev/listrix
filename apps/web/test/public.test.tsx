@@ -158,3 +158,13 @@ describe('public flows', () => {
     expect(await screen.findByText('Diesen Raum gibt es nicht oder er ist geschlossen.')).toBeTruthy();
   });
 });
+
+describe('landing privacy', () => {
+  test('example board reveals no answers', async () => {
+    stubFetch({ 'GET /api/instance': [200, INSTANCE] });
+    const { container } = renderApp('/');
+    const board = await screen.findByRole('figure');
+    expect(board.textContent).not.toMatch(/Berlin|Hamburg|München|Köln|Frankfurt/u);
+    expect(container.textContent).toContain('Die fünf größten Städte Deutschlands');
+  });
+});

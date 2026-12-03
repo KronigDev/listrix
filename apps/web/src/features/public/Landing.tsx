@@ -7,18 +7,18 @@ import { isCompleteCode } from '../../lib/roomCode.ts';
 import { Button, buttonClass, Field } from '../../ui/index.ts';
 import { CodeInput } from './CodeInput.tsx';
 
+/** Beispieltafel ohne Inhalte: aufgedeckte Schilder zeigen nur einen neutralen Balken – keine Antworten,
+ *  damit die Startseite nichts über mögliche Listen verrät. */
 const DEMO = [
-  { de: 'Berlin', en: 'Berlin', shown: true },
-  { de: 'Hamburg', en: 'Hamburg', shown: true },
-  { de: 'München', en: 'Munich', shown: false },
-  { de: 'Köln', en: 'Cologne', shown: true },
-  { de: 'Frankfurt am Main', en: 'Frankfurt am Main', shown: false },
+  { shown: true, bar: 'w-24' },
+  { shown: true, bar: 'w-32' },
+  { shown: false, bar: '' },
+  { shown: true, bar: 'w-20' },
+  { shown: false, bar: '' },
 ];
 
-/** Kleine Anzeigetafel als Beispiel – zeigt das Spielprinzip statt es zu behaupten. */
 function DemoBoard() {
-  const { t, i18n } = useTranslation();
-  const en = i18n.language === 'en';
+  const { t } = useTranslation();
   return (
     <figure aria-label={t('landing.demoLabel')} className="rounded-lg bg-board p-4 text-board-ink sm:p-5">
       <figcaption className="mb-4 flex items-baseline justify-between gap-3 px-1">
@@ -30,7 +30,7 @@ function DemoBoard() {
       <ol className="grid gap-2">
         {DEMO.map((row, i) => (
           <li
-            key={row.de}
+            key={i}
             className={
               row.shown
                 ? 'flex h-11 items-center gap-3 rounded-sm bg-white pr-3 text-[#111827] shadow-[inset_0_-2px_0_rgb(0_0_0/0.08)]'
@@ -47,7 +47,7 @@ function DemoBoard() {
               {i + 1}
             </span>
             {row.shown ? (
-              <span className="font-semibold">{en ? row.en : row.de}</span>
+              <span aria-hidden className={`h-2.5 rounded-full bg-[#111827]/80 ${row.bar}`} />
             ) : (
               <span className="text-sm">{t('landing.demoHidden')}</span>
             )}
