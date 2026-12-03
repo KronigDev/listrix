@@ -86,10 +86,12 @@ export function Control({ view, socket, cmd }: Props) {
     }
     return cmd.run(a.command, keyOf(a));
   };
-  const trigger = (a: ControlAction | undefined) => {
-    if (!a || a.disabled) return;
+  /** Löst eine Aktion aus; `false`, wenn es keine (aktive) gibt – das Kürzel behält dann seine Standardwirkung. */
+  const trigger = (a: ControlAction | undefined): boolean => {
+    if (!a || a.disabled) return false;
     if (a.confirm) setConfirm(a);
     else void perform(a);
+    return true;
   };
   const find = (pred: (a: ControlAction) => boolean) => actions.find(pred);
   const accept = (answerId: string) => {
@@ -103,34 +105,26 @@ export function Control({ view, socket, cmd }: Props) {
   };
 
   useShortcuts({
-    Enter: () => {
-      trigger(find((a) => a.id === 'judge.correct'));
-    },
-    F: () => {
-      trigger(find((a) => a.id === 'judge.wrong'));
-    },
-    D: () => {
-      trigger(find((a) => a.id === 'judge.duplicate'));
-    },
-    Space: () => {
-      trigger(find((a) => a.shortcut === 'Space'));
-    },
-    N: () => {
-      trigger(find((a) => a.primary === true && a.shortcut === 'N'));
-    },
-    U: () => {
-      trigger(find((a) => a.group === 'undo'));
-    },
+    Enter: () => trigger(find((a) => a.id === 'judge.correct')),
+    F: () => trigger(find((a) => a.id === 'judge.wrong')),
+    D: () => trigger(find((a) => a.id === 'judge.duplicate')),
+    // Nur abfangen, wenn die Leertaste den Timer schaltet; sonst scrollt die Seite wie gewohnt.
+    Space: () => trigger(find((a) => a.shortcut === 'Space')),
+    N: () => trigger(find((a) => a.primary === true && a.shortcut === 'N')),
+    U: () => trigger(find((a) => a.group === 'undo')),
     R: () => {
-      if (view.phase !== 'round_resolution' || !selected) return;
-      if (view.round?.reveals.some((x) => x.answerId === selected)) return;
+      if (view.phase !== 'round_resolution' || !selected) return false;
+      if (view.round?.reveals.some((x) => x.answerId === selected)) return false;
       void cmd.run({ type: 'reveal.one', answerId: selected }, `reveal:${selected}`);
+      return true;
     },
     '?': () => {
       setHelp(true);
+      return true;
     },
     Esc: () => {
       setSelected(null);
+      return true;
     },
   });
 

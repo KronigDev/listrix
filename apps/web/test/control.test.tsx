@@ -1,6 +1,6 @@
 import { CLIENT_EVENTS, SERVER_EVENTS } from '@listrix/shared';
 import type { HostView } from '@listrix/game-engine';
-import { act, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, test } from 'vitest';
 import { availableActions } from '../src/features/host/actions.ts';
@@ -141,6 +141,18 @@ describe('live control desk', () => {
     await waitFor(() => {
       expect(commands().filter((c) => c.type === 'answer.judge')).toHaveLength(2);
     });
+  });
+
+  test('space is only captured when it toggles the timer, otherwise the page scrolls', async () => {
+    const { commands } = await openControl(hostView(['Anna', 'Ben'], TO.roundPrep));
+    expect(fireEvent.keyDown(document.body, { key: ' ' })).toBe(true);
+    cleanup();
+    const live = await openControl(hostView(['Anna', 'Ben'], TO.thinking));
+    expect(fireEvent.keyDown(document.body, { key: ' ' })).toBe(false);
+    await waitFor(() => {
+      expect(live.commands().map((c) => c.type)).toContain('timer.pause');
+    });
+    expect(commands()).toEqual([]);
   });
 
   test('space does not toggle timer while typing in the manual answer field', async () => {
