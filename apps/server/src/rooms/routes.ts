@@ -107,5 +107,12 @@ export function registerRooms(app: FastifyInstance, rooms: RoomService, config: 
   });
 
   app.get<TokenParams>('/api/spectate/:token', (req) => rooms.byLinkToken('spectate', req.params.token));
-  app.get<TokenParams>('/api/display/:token', (req) => rooms.byLinkToken('display', req.params.token));
+  app.get<TokenParams>('/api/display/:token', (req) => rooms.displayInfo(req.params.token));
+  app.get<TokenParams>('/api/display/:token/qr.svg', async (req, reply) => {
+    const svg = await rooms.displayQrSvg(req.params.token);
+    return reply
+      .header('content-type', 'image/svg+xml; charset=utf-8')
+      .header('cache-control', 'no-store')
+      .send(svg);
+  });
 }

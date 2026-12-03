@@ -210,10 +210,15 @@ describe('isolation and access', () => {
     expect((await guest().get(`/api/display/${room.displayToken}`)).json()).toEqual({
       roomId: room.id,
       roomName: 'Spieleabend',
+      code: room.code,
+      joinUrl: expect.stringMatching(new RegExp(`/join/${room.code}$`, 'u')) as unknown,
     });
     expect((await guest().get(`/api/spectate/${room.spectatorToken}`)).statusCode).toBe(404);
     await host.patch(`/api/rooms/${room.id}`, { spectatorsEnabled: true });
-    expect((await guest().get(`/api/spectate/${room.spectatorToken}`)).statusCode).toBe(200);
+    const spectate = await guest().get(`/api/spectate/${room.spectatorToken}`);
+    expect(spectate.statusCode).toBe(200);
+    // Zuschauerlinks können öffentlich geteilt werden: kein Beitrittscode.
+    expect(spectate.json()).toEqual({ roomId: room.id, roomName: 'Spieleabend' });
     expect((await guest().get('/api/display/not-a-token')).statusCode).toBe(404);
   });
 
@@ -223,6 +228,17 @@ describe('isolation and access', () => {
     expect(r.headers['content-type']).toContain('image/svg+xml');
     expect(r.body).toContain('<svg');
     expect(r.body).not.toMatch(/href=|https?:\/\/(?!www\.w3\.org)/u);
+  });
+
+  test('the display link serves the join QR code without login', async () => {
+    const room = await createRoom();
+    const r = await guest().get(`/api/display/${room.displayToken}/qr.svg`);
+    expect(r.statusCode).toBe(200);
+    expect(r.headers['content-type']).toContain('image/svg+xml');
+    expect(r.body).toContain('<svg');
+    expect(r.body).toBe((await host.get(`/api/rooms/${room.id}/qr.svg`)).body);
+    expect((await guest().get(`/api/display/${room.spectatorToken}/qr.svg`)).statusCode).toBe(404);
+    expect((await guest().get('/api/display/not-a-token/qr.svg')).statusCode).toBe(404);
   });
 });
 
