@@ -442,3 +442,61 @@ export async function buildGameSnapshot(
   }
   return list;
 }
+
+/** Ersetzt Metadaten und Fragen eines Sets durch den Inhalt einer Austauschdatei. */
+export async function replaceSetContent(
+  db: Db,
+  actor: Actor,
+  id: string,
+  file: QuestionSetFile,
+): Promise<void> {
+  await db.transaction(async (tx) => {
+    await loadEditable(tx, actor, id);
+    await tx.execute(sql`select 1 from ${questionSets} where id = ${id} for update`);
+    await tx
+      .update(questionSets)
+      .set({
+        title: file.title,
+        description: file.description,
+        category: file.category,
+        difficulty: file.difficulty,
+        tags: file.tags,
+        language: file.language,
+      })
+      .where(eq(questionSets.id, id));
+    await writeQuestions(tx, id, file.questions);
+  });
+}
+
+export const MAX_QUESTIONS_PER_SET = 500;
+
+/** Hängt Fragen an; liefert die neue Gesamtzahl. */
+export async function appendQuestions(db: Db, actor: Actor, id: string, list: Question[]): Promise<number> {
+  return db.transaction(async (tx) => {
+    await loadEditable(tx, actor, id);
+    await tx.execute(sql`select 1 from ${questionSets} where id = ${id} for update`);
+    const existing = await loadQuestions(tx, id);
+    const all = [...existing, ...list];
+    if (all.length > MAX_QUESTIONS_PER_SET) {
+      throw new AppError(
+        'VALIDATION',
+        400,
+        `Ein Set darf höchstens ${String(MAX_QUESTIONS_PER_SET)} Fragen enthalten`,
+      );
+    }
+    await writeQuestions(tx, id, all);
+    return all.length;
+  });
+}
+
+export async function getSetAsFile(db: Db, actor: Actor, id: string) {
+  const row = await loadRow(db, actor, id);
+  const v = await latestVersion(db, id);
+  return {
+    id: row.id,
+    status: row.status,
+    visibility: row.visibility,
+    latestVersion: v?.no ?? null,
+    set: toFile(row, await loadQuestions(db, id)),
+  };
+}

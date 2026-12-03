@@ -7,6 +7,7 @@ import { buildGameSnapshot, latestVersionId } from '../src/question-sets/service
 import { seedContent } from '../src/question-sets/seed.ts';
 import { type Browser, createUser, errorCode, loggedIn, testApp } from './helpers/app.ts';
 import { createTestDatabase, type TestDatabase } from './helpers/db.ts';
+import { sampleFile } from './helpers/fixtures.ts';
 
 const CONTENT = fileURLToPath(new URL('../../../content/question-sets', import.meta.url));
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
@@ -16,54 +17,6 @@ let app: FastifyInstance;
 let mia: Browser;
 let tom: Browser;
 let admin: Browser;
-
-export function sampleFile(over: Partial<QuestionSetFile> = {}): QuestionSetFile {
-  return {
-    format: 'listrix.question-set',
-    version: 1,
-    title: 'Farben',
-    description: 'Testset',
-    category: 'Allgemein',
-    difficulty: 'easy',
-    tags: ['test'],
-    language: 'de',
-    questions: [
-      {
-        id: 'q1',
-        prompt: 'Nenne die Grundfarben',
-        category: 'Kunst',
-        description: null,
-        hints: [],
-        source: 'Testquelle',
-        asOf: null,
-        ordered: false,
-        mediaRef: null,
-        thinkingSeconds: null,
-        answers: [
-          { id: 'a', text: 'Rot', aliases: ['rot'], points: null, rank: null },
-          { id: 'b', text: 'Gelb', aliases: [], points: 2, rank: null },
-          { id: 'c', text: 'Blau', aliases: [], points: null, rank: null },
-        ],
-      },
-      {
-        id: 'q2',
-        prompt: 'Größte Planeten',
-        category: 'Astronomie',
-        description: 'Nach Durchmesser',
-        hints: ['Gasriesen'],
-        source: 'IAU',
-        asOf: '2026-01-01',
-        ordered: true,
-        mediaRef: null,
-        answers: [
-          { id: 'j', text: 'Jupiter', aliases: [], points: null, rank: 1 },
-          { id: 's', text: 'Saturn', aliases: [], points: null, rank: 2 },
-        ],
-      },
-    ],
-    ...over,
-  };
-}
 
 type SetDetail = {
   set: { id: string; status: string; title: string; latestVersion: number | null };

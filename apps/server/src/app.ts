@@ -11,6 +11,7 @@ import type { Database } from './db/pool.ts';
 import { AppError, codeForStatus, type ErrorBody } from './http/errors.ts';
 import { CSP_DIRECTIVES, CSRF_COOKIE, csrfGuard } from './http/security.ts';
 import { registerAdmin } from './admin/routes.ts';
+import { registerApiV1 } from './api-v1/routes.ts';
 import { registerAuth } from './auth/routes.ts';
 import { registerQuestionSets } from './question-sets/routes.ts';
 
@@ -124,6 +125,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       onRoomClosed: deps.onRoomClosed ?? (() => Promise.resolve()),
     });
     registerQuestionSets(app, deps.database.db);
+    registerApiV1(app, { db: deps.database.db, config, now: deps.clock ?? Date.now });
   }
 
   const webRoot = resolve(config.webDistDir);

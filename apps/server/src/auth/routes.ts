@@ -46,9 +46,10 @@ export function registerAuth(app: FastifyInstance, deps: AuthDeps): void {
 
   app.decorateRequest('auth', null);
   app.addHook('onRequest', async (req) => {
-    req.auth = req.url.startsWith('/api/')
-      ? await resolveSession(db, policy, req.cookies[SESSION_COOKIE])
-      : null;
+    req.auth =
+      req.url.startsWith('/api/') && !req.url.startsWith('/api/v1/')
+        ? await resolveSession(db, policy, req.cookies[SESSION_COOKIE])
+        : null;
   });
 
   async function startSession(req: FastifyRequest, reply: FastifyReply, userId: string): Promise<void> {
