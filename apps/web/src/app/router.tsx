@@ -6,6 +6,7 @@ import { Join } from '../features/public/Join.tsx';
 import { Landing } from '../features/public/Landing.tsx';
 import { Login } from '../features/public/Login.tsx';
 import { Setup } from '../features/public/Setup.tsx';
+import { PlayerPage } from '../features/player/PlayerPage.tsx';
 import { RequireAuth } from './RequireAuth.tsx';
 import { PublicShell, Shell } from './Shell.tsx';
 
@@ -24,7 +25,7 @@ export const routes: RouteObject[] = [
           { path: '*', element: <NotFound /> },
         ],
       },
-      { path: '/play/:roomId', element: <Pending name="Play" /> },
+      { path: '/play/:roomId', element: <PlayerPage /> },
       { path: '/watch/:token', element: <Pending name="Watch" /> },
       { path: '/display/:token', element: <Pending name="Display" /> },
       {
