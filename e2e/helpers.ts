@@ -2,7 +2,7 @@ import type { APIRequestContext, Page } from '@playwright/test';
 
 export const origin = (): string => {
   const o = process.env.LX_ORIGIN;
-  if (!o) throw new Error('LX_ORIGIN fehlt – läuft global-setup?');
+  if (!o) throw new Error('LX_ORIGIN fehlt – game.spec startet den Stack in beforeAll');
   return o;
 };
 

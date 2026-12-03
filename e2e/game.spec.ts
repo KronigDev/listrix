@@ -3,6 +3,7 @@
  * Moderation, vier Spieler, Präsentation. Läuft gegen den echten Server mit PostgreSQL.
  */
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
+import { startStack, type Stack } from '../apps/web/scripts/stack.ts';
 import { call, origin, recordTraffic, roomApi, SET, setFile, type HostGame } from './helpers.ts';
 
 const ADMIN = { username: 'admin', password: 'e2e-admin-passwort-2026' };
@@ -13,6 +14,19 @@ type Name = (typeof NAMES)[number];
 const SECRETS_Q1 = ['Belmyrask', 'Toskellune', 'Belmy', 'Toskel', 'Qvanth'];
 const SECRETS_Q2 = ['Krystelsee'];
 const PRIVATE_NOTE = 'Geheimnotiz-Anna';
+
+// Frischer Stack je Browser-Projekt: Schritt 1 richtet die Instanz neu ein.
+const PORTS: Record<string, number> = { chromium: 8092, firefox: 8090, webkit: 8089 };
+let stack: Stack;
+test.beforeAll(async ({ browserName: _browser }, info) => {
+  test.setTimeout(240_000);
+  stack = await startStack({ port: PORTS[info.project.name] ?? 8092 });
+  process.env.LX_ORIGIN = stack.origin;
+  process.env.LX_SETUP_TOKEN = stack.setupToken;
+});
+test.afterAll(async () => {
+  await stack.stop();
+});
 
 test('vollständiges Spiel: Einrichtung bis Ergebnis, nur öffentliche Daten auf der Präsentation', async ({
   browser,

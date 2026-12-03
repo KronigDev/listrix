@@ -1,4 +1,4 @@
-import { defineConfig } from '@playwright/test';
+import { defineConfig, devices } from '@playwright/test';
 
 /**
  * E2E gegen den echten lokalen Stack (PostgreSQL im Container, Migration, Server mit gebautem Frontend).
@@ -6,7 +6,6 @@ import { defineConfig } from '@playwright/test';
  */
 export default defineConfig({
   testDir: '.',
-  globalSetup: './global-setup.ts',
   fullyParallel: false,
   workers: 1,
   timeout: 180_000,
@@ -18,4 +17,10 @@ export default defineConfig({
     screenshot: 'only-on-failure',
   },
   outputDir: '../.tsbuild/e2e-results',
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    // Spielablauf und Barrierefreiheit zusätzlich in Firefox und WebKit (Safari-Engine).
+    { name: 'firefox', use: { ...devices['Desktop Firefox'] }, testMatch: /(game|a11y).spec.ts/u },
+    { name: 'webkit', use: { ...devices['Desktop Safari'] }, testMatch: /(game|a11y).spec.ts/u },
+  ],
 });
