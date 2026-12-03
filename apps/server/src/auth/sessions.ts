@@ -1,5 +1,5 @@
 import { and, eq, ne } from 'drizzle-orm';
-import type { Db } from '../db/pool.ts';
+import type { Db, Executor } from '../db/pool.ts';
 import { sessions, users } from '../db/schema.ts';
 import { hashToken, newToken } from './tokens.ts';
 
@@ -95,7 +95,7 @@ export async function revokeSessionById(db: Db, userId: string, id: string): Pro
   return r.length > 0;
 }
 
-export async function revokeAllForUser(db: Db, userId: string, exceptHash?: Buffer): Promise<void> {
+export async function revokeAllForUser(db: Executor, userId: string, exceptHash?: Buffer): Promise<void> {
   await db
     .delete(sessions)
     .where(

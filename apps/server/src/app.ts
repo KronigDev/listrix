@@ -10,6 +10,7 @@ import type { Config } from './config.ts';
 import type { Database } from './db/pool.ts';
 import { AppError, codeForStatus, type ErrorBody } from './http/errors.ts';
 import { CSP_DIRECTIVES, CSRF_COOKIE, csrfGuard } from './http/security.ts';
+import { registerAdmin } from './admin/routes.ts';
 import { registerAuth } from './auth/routes.ts';
 
 export interface Pingable {
@@ -22,6 +23,8 @@ export interface AppDeps {
   database?: Database;
   logger?: FastifyBaseLogger;
   clock?: () => number;
+  stats?: () => { connectedSockets: number };
+  onRoomClosed?: (roomId: string, actorUserId: string) => Promise<void>;
 }
 
 export const BODY_LIMIT = 1024 * 1024;
@@ -112,6 +115,13 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
 
   if (deps.database) {
     registerAuth(app, { db: deps.database.db, config, now: deps.clock ?? Date.now });
+    registerAdmin(app, {
+      db: deps.database.db,
+      config,
+      now: deps.clock ?? Date.now,
+      stats: deps.stats ?? (() => ({ connectedSockets: 0 })),
+      onRoomClosed: deps.onRoomClosed ?? (() => Promise.resolve()),
+    });
   }
 
   const webRoot = resolve(config.webDistDir);

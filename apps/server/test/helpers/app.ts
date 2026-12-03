@@ -98,3 +98,30 @@ export class Browser {
 export function errorCode(r: LightMyRequestResponse): string | undefined {
   return r.json<{ error?: { code: string } }>().error?.code;
 }
+
+export async function createUser(
+  t: TestDatabase,
+  username: string,
+  role: 'admin' | 'moderator',
+  password = 'test-password-123',
+): Promise<string> {
+  const { hashPassword } = await import('../../src/auth/password.ts');
+  const r = await t.db.pool.query<{ id: string }>(
+    'INSERT INTO listrix.users (username, username_lower, password_hash, role) VALUES ($1::varchar, lower($1::varchar), $2, $3) RETURNING id',
+    [username, await hashPassword(password), role],
+  );
+  return r.rows[0]?.id ?? '';
+}
+
+let ipCounter = 0;
+export async function loggedIn(
+  app: FastifyInstance,
+  username: string,
+  password = 'test-password-123',
+): Promise<Browser> {
+  ipCounter++;
+  const br = new Browser(app, `10.200.${String(Math.floor(ipCounter / 250))}.${String(ipCounter % 250)}`);
+  const r = await br.post('/api/auth/login', { username, password });
+  if (r.statusCode !== 200) throw new Error(`login failed for ${username}: ${r.body}`);
+  return br;
+}
