@@ -93,6 +93,37 @@ describe('live control desk', () => {
     ]);
   });
 
+  test('a second enter while the verdict is in flight sends no second judge, even after a version bump', async () => {
+    const user = userEvent.setup();
+    const view = hostView(['Anna', 'Ben'], SUBMITTED);
+    const { sock, commands } = await openControl(view);
+    // Urteil bleibt unbeantwortet, bis der Test es freigibt.
+    const pending: ((ack: unknown) => void)[] = [];
+    sock.reply = (event, payload) => {
+      if (event !== CLIENT_EVENTS.command) return undefined;
+      const { command } = payload as { command: { type: string } };
+      return command.type === 'answer.judge' ? undefined : { ok: true, version: view.version + 1 };
+    };
+    const judges = () => commands().filter((c) => c.type === 'answer.judge');
+    await user.keyboard('{Enter}');
+    expect(judges()).toHaveLength(1);
+    const first = sock.sent.filter((s) => s.event === CLIENT_EVENTS.command).at(-1);
+    pending.push(first?.args.at(-1) as (ack: unknown) => void);
+    // Anderer Zustand (z. B. Anwesenheit/Timer) hebt die Version, der Versuch ist weiter offen.
+    act(() => {
+      sock.fire(SERVER_EVENTS.state, { view: { ...view, version: view.version + 1 }, serverNow: 1_000_000 });
+    });
+    await user.keyboard('{Enter}');
+    // Bestätigung kommt vor dem neuen Zustand an; danach noch einmal Enter.
+    await act(async () => {
+      pending[0]?.({ ok: true, version: view.version + 2 });
+      await Promise.resolve();
+    });
+    await user.keyboard('{Enter}');
+    await new Promise((r) => setTimeout(r, 30));
+    expect(judges()).toHaveLength(1);
+  });
+
   test('after undo the same attempt can be judged again', async () => {
     const user = userEvent.setup();
     const view = hostView(['Anna', 'Ben'], SUBMITTED);

@@ -65,19 +65,24 @@ export function Control({ view, socket, cmd }: Props) {
   const [selected, setSelected] = useState<string | null>(null);
   const [help, setHelp] = useState(false);
   const [confirm, setConfirm] = useState<ControlAction | null>(null);
-  const judged = useRef<string | null>(null);
+  // Sperre je Versuch: solange das Urteil unterwegs ist („in flight“, `until` = ∞) und danach bis einschließlich der
+  // bestätigten Version. Erst ein neuerer Stand mit demselben offenen Versuch (nach „Rückgängig“) gibt ihn wieder frei.
+  const judging = useRef<{ attemptId: string; until: number } | null>(null);
 
   const perform = async (a: ControlAction): Promise<boolean> => {
     if (a.group === 'judge') {
       const attempt = pendingAttempt(view);
       if (!attempt) return false;
-      // Sperre je Versuch und Version: Doppeldruck bleibt wirkungslos, nach „Rückgängig“ (neue Version) wieder frei.
-      const key = `${attempt.id}@${String(view.version)}`;
-      if (judged.current === key) return false;
-      judged.current = key;
-      const ok = await cmd.run(a.command, 'judge');
-      if (!ok) judged.current = null;
-      return ok;
+      const lock = judging.current;
+      if (lock?.attemptId === attempt.id && view.version <= lock.until) return false;
+      judging.current = { attemptId: attempt.id, until: Number.POSITIVE_INFINITY };
+      const ack = await cmd.runAck(a.command, 'judge');
+      if (ack === null) {
+        judging.current = lock;
+        return false;
+      }
+      judging.current = ack.ok ? { attemptId: attempt.id, until: ack.version } : null;
+      return ack.ok;
     }
     return cmd.run(a.command, keyOf(a));
   };
