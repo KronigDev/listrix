@@ -21,4 +21,11 @@ export default defineConfig(
   },
   { files: ['apps/web/**/*.{ts,tsx}'], extends: [reactHooks.configs.flat.recommended] },
   { files: ['*.js', 'apps/web/public/**/*.js'], extends: [tseslint.configs.disableTypeChecked] },
+  {
+    files: ['apps/web/public/**/*.js'],
+    languageOptions: {
+      sourceType: 'script',
+      globals: { document: 'readonly', window: 'readonly', localStorage: 'readonly' },
+    },
+  },
 );
