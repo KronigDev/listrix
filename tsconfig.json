@@ -4,6 +4,7 @@
     { "path": "packages/shared" },
     { "path": "packages/game-engine" },
     { "path": "scripts" },
-    { "path": "apps/server" }
+    { "path": "apps/server" },
+    { "path": "apps/web" }
   ]
 }

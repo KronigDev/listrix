@@ -3,3 +3,4 @@ packages:
   - 'packages/*'
 minimumReleaseAgeExclude:
   - prettier@3.10.2
+  - lucide-react@1.87.0
