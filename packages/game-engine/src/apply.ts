@@ -17,10 +17,10 @@ export function apply(state: GameState, cmd: Command, ctx: Ctx): ApplyResult {
   const rule = TRANSITIONS[cmd.type] as (typeof TRANSITIONS)[keyof typeof TRANSITIONS] | undefined;
   if (!rule) return { ok: false, error: 'INVALID_PAYLOAD' };
   if (!rule.roles.includes(ctx.actor.role)) return { ok: false, error: 'FORBIDDEN' };
-  if (!rule.phases.includes(state.phase)) return { ok: false, error: 'INVALID_TRANSITION' };
   if (cmd.expectedVersion !== undefined && cmd.expectedVersion !== state.version) {
     return { ok: false, error: 'STALE_VERSION' };
   }
+  if (!rule.phases.includes(state.phase)) return { ok: false, error: 'INVALID_TRANSITION' };
   const handler = HANDLERS[cmd.type] as Handler<typeof cmd.type> | undefined;
   if (!handler) return { ok: false, error: 'INVALID_TRANSITION' };
 
