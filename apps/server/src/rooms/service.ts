@@ -100,19 +100,21 @@ export class RoomService {
     this.pinLimiter = new FailureLimiter(10, 15 * 60_000, deps.now);
     // Ein Rauswurf ist dauerhaft: Teilnehmer-Cookie und Name werden ungültig, auch über Neustarts hinweg.
     deps.games.onCommit(async (c) => {
-      if (c.command?.type !== 'player.remove') return;
-      const removed = c.command.playerId;
-      if (c.state.players.some((p) => p.id === removed)) return;
-      await this.#d.db
-        .update(roomParticipants)
-        .set({ kickedAt: new Date(this.#d.now()) })
-        .where(
-          and(
-            eq(roomParticipants.id, removed),
-            eq(roomParticipants.roomId, c.roomId),
-            isNull(roomParticipants.kickedAt),
-          ),
-        );
+      for (const { command } of c.commands) {
+        if (command.type !== 'player.remove') continue;
+        const removed = command.playerId;
+        if (c.state.players.some((p) => p.id === removed)) continue;
+        await this.#d.db
+          .update(roomParticipants)
+          .set({ kickedAt: new Date(this.#d.now()) })
+          .where(
+            and(
+              eq(roomParticipants.id, removed),
+              eq(roomParticipants.roomId, c.roomId),
+              isNull(roomParticipants.kickedAt),
+            ),
+          );
+      }
     });
   }
 

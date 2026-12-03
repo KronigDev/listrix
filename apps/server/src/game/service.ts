@@ -7,11 +7,12 @@ import {
   type Command,
   type DomainEvent,
   type GameState,
+  type ScoreDelta,
   type TimerIntent,
 } from '@listrix/game-engine';
 import type { ErrorCode, GameConfig, Question } from '@listrix/shared';
-import { and, desc, eq, sql } from 'drizzle-orm';
-import type { Db, Executor } from '../db/pool.ts';
+import { and, desc, eq, inArray, sql } from 'drizzle-orm';
+import type { Db, Executor, Tx } from '../db/pool.ts';
 import {
   answerAttempts,
   gameEvents,
@@ -23,6 +24,7 @@ import {
   scoreTransactions,
 } from '../db/schema.ts';
 import { buildGameSnapshot } from '../question-sets/service.ts';
+import { BoundedMap } from './bounded-map.ts';
 import { markNotesUsed, resetNotesOnNewRound } from './notes.ts';
 import { RoomQueue } from './queue.ts';
 
@@ -45,9 +47,11 @@ export interface Committed {
   state: GameState;
   timer: TimerIntent;
   events: DomainEvent[];
-  /** null bei serverseitigen Lobby-Änderungen. */
-  command: Command | null;
-  actor: Actor | null;
+  /**
+   * Erfolgreiche Kommandos dieses Commits in Ausführungsreihenfolge (mehrere, wenn gleichzeitig eingetroffene
+   * Kommandos eines Raums gebündelt wurden); leer bei serverseitigen Lobby-Änderungen.
+   */
+  commands: { command: Command; actor: Actor }[];
 }
 
 export type CommitListener = (c: Committed) => void | Promise<void>;
@@ -65,6 +69,26 @@ export interface ActiveGame {
   questionSetVersionId: string | null;
 }
 
+/** Obergrenzen der Zwischenspeicher: Spielstände je Raum, Ergebnisse abgelehnter Kommandos je Spiel und actionId. */
+const STATE_CACHE_MAX = 2_000;
+const FAILURE_CACHE_MAX = 20_000;
+
+interface Step {
+  input: ExecuteInput;
+  before: GameState;
+  after: GameState;
+  events: DomainEvent[];
+  scoreDeltas: ScoreDelta[];
+  timer: TimerIntent;
+  now: number;
+}
+
+function roomStatusFor(state: GameState): 'finished' | 'open' | 'playing' {
+  if (state.phase === 'finished') return 'finished';
+  if (state.phase === 'aborted' || state.phase === 'lobby') return 'open';
+  return 'playing';
+}
+
 function storedResult(r: ExecuteResult): ExecuteResult {
   return r.ok
     ? { ok: true, version: r.version }
@@ -79,6 +103,12 @@ export class GameService {
   readonly queue = new RoomQueue();
   readonly #deps: GameServiceDeps;
   readonly #listeners: CommitListener[] = [];
+  readonly #states = new BoundedMap<string, ActiveGame>(STATE_CACHE_MAX);
+  /**
+   * Abgelehnte Kommandos ändern nichts und werden nicht in `game_events` geschrieben. Für idempotente
+   * Wiederholungen mit derselben actionId merkt sich der Prozess ihr Ergebnis begrenzt im Speicher.
+   */
+  readonly #failures = new BoundedMap<string, ExecuteResult>(FAILURE_CACHE_MAX);
 
   constructor(deps: GameServiceDeps) {
     this.#deps = deps;
@@ -88,13 +118,36 @@ export class GameService {
     this.#listeners.push(fn);
   }
 
+  /**
+   * Aktives Spiel des Raums. Der zurückgegebene Zustand kann aus dem Zwischenspeicher stammen und darf nicht
+   * verändert werden.
+   */
   async active(roomId: string, db: Executor = this.#deps.db): Promise<ActiveGame | null> {
-    const [g] = await db
-      .select({ id: gameSessions.id, state: gameSessions.state, v: gameSessions.questionSetVersionId })
-      .from(gameSessions)
-      .where(and(eq(gameSessions.roomId, roomId), eq(gameSessions.status, 'active')))
-      .limit(1);
-    return g ? { id: g.id, state: g.state as GameState, questionSetVersionId: g.v } : null;
+    return this.#read(db, roomId, false);
+  }
+
+  /**
+   * Liest das aktive Spiel. Stimmen Spiel-ID und Version mit dem Zwischenspeicher überein, liefert PostgreSQL
+   * den (großen) JSON-Zustand nicht erneut: Jede Zustandsänderung erhöht die Version, der gespeicherte Zustand
+   * ist dann also identisch. Mit `lock` wird die Zeile gesperrt (`FOR UPDATE`).
+   */
+  async #read(db: Executor, roomId: string, lock: boolean): Promise<ActiveGame | null> {
+    const cached = this.#states.get(roomId);
+    const r = await db.execute<{ id: string; version: number; v: string | null; state: GameState | null }>(
+      sql`select id, version, question_set_version_id as v,
+            case when id = ${cached?.id ?? null}::uuid and version = ${cached?.state.version ?? null}::int
+              then null else state end as state
+          from ${gameSessions} where room_id = ${roomId} and status = 'active'${lock ? sql` for update` : sql``}`,
+    );
+    const g = r.rows[0];
+    if (!g) {
+      this.#states.delete(roomId);
+      return null;
+    }
+    if (g.state === null && cached) return { ...cached, questionSetVersionId: g.v };
+    const game: ActiveGame = { id: g.id, state: g.state as GameState, questionSetVersionId: g.v };
+    this.#states.set(roomId, game);
+    return game;
   }
 
   /** Legt ein neues Spiel in der Lobby an; optional mit bereits bekannten Spielern. */
@@ -150,8 +203,7 @@ export class GameService {
         state: committed.state,
         timer: { kind: 'none' },
         events: [],
-        command: null,
-        actor: null,
+        commands: [],
       });
     }
     return committed?.state ?? null;
@@ -164,11 +216,13 @@ export class GameService {
       game: ActiveGame,
     ) => Promise<{ state: GameState; questionSetVersionId?: string } | null>,
   ) {
-    return this.#deps.db.transaction(async (tx) => {
-      const game = await this.#lock(tx, roomId);
+    return this.#commitAndCache(roomId, async (tx) => {
+      const game = await this.#read(tx, roomId, true);
       if (!game) return null;
       const next = await mutate(tx, game);
       if (!next) return null;
+      // Der Zwischenspeicher erkennt Änderungen an der Version.
+      if (next.state.version <= game.state.version) throw new Error('replaceLobby muss die Version erhöhen');
       await tx
         .update(gameSessions)
         .set({
@@ -178,8 +232,32 @@ export class GameService {
           ...(next.questionSetVersionId ? { questionSetVersionId: next.questionSetVersionId } : {}),
         })
         .where(eq(gameSessions.id, game.id));
-      return { gameId: game.id, state: next.state };
+      return {
+        gameId: game.id,
+        state: next.state,
+        cache: {
+          id: game.id,
+          state: next.state,
+          questionSetVersionId: next.questionSetVersionId ?? game.questionSetVersionId,
+        },
+      };
     });
+  }
+
+  /** Transaktion; der Zwischenspeicher wird erst nach erfolgreichem COMMIT aktualisiert, bei Fehlern verworfen. */
+  async #commitAndCache<T extends { cache: ActiveGame | null } | null>(
+    roomId: string,
+    fn: (tx: Tx) => Promise<T>,
+  ): Promise<T> {
+    try {
+      const out = await this.#deps.db.transaction(fn);
+      if (out?.cache) this.#states.set(roomId, out.cache);
+      else if (out) this.#states.delete(roomId);
+      return out;
+    } catch (err) {
+      this.#states.delete(roomId);
+      throw err;
+    }
   }
 
   /**
@@ -266,17 +344,8 @@ export class GameService {
       state: game.state,
       timer: { kind: 'clear' },
       events: [],
-      command: null,
-      actor: null,
+      commands: [],
     });
-  }
-
-  async #lock(tx: Executor, roomId: string): Promise<ActiveGame | null> {
-    const r = await tx.execute<{ id: string; state: GameState; v: string | null }>(
-      sql`select id, state, question_set_version_id as v from ${gameSessions} where room_id = ${roomId} and status = 'active' for update`,
-    );
-    const g = r.rows[0];
-    return g ? { id: g.id, state: g.state, questionSetVersionId: g.v } : null;
   }
 
   async execute(input: ExecuteInput): Promise<ExecuteResult> {
@@ -287,86 +356,141 @@ export class GameService {
         message: 'expectedVersion ist für Regie-Aktionen Pflicht',
       };
     }
-    return this.queue.run(input.roomId, async () => {
-      const out: { committed: Committed | null } = { committed: null };
-      let result: ExecuteResult;
-      try {
-        result = await this.#deps.db.transaction(async (tx) => {
-          const game = await this.#lock(tx, input.roomId);
-          if (!game) return { ok: false, error: 'NOT_FOUND' } as const;
-          const [dup] = await tx
-            .select({ result: gameEvents.result })
-            .from(gameEvents)
-            .where(and(eq(gameEvents.gameId, game.id), eq(gameEvents.actionId, input.actionId)))
-            .limit(1);
-          if (dup) return storedResult(dup.result as ExecuteResult);
+    return this.queue.batch(input.roomId, 'execute', input, (items) =>
+      this.#executeBatch(input.roomId, items),
+    );
+  }
 
+  /**
+   * Führt gleichzeitig eingetroffene Kommandos eines Raums in einer Transaktion aus: eine Zeilensperre, eine
+   * Idempotenzabfrage, die Engine je Kommando in Eingangsreihenfolge (jedes sieht den Stand des vorigen), ein
+   * gemeinsames COMMIT und danach ein einziger Broadcast. Die Ergebnisse sind dieselben wie bei einzelner
+   * Ausführung; scheitert die Transaktion, ist keines der Kommandos ausgeführt.
+   */
+  async #executeBatch(roomId: string, inputs: ExecuteInput[]): Promise<ExecuteResult[]> {
+    const results: ExecuteResult[] = inputs.map(() => ({ ok: false, error: 'NOT_FOUND' }));
+    const failed: [string, ExecuteResult][] = [];
+    let out: { committed: Committed | null; cache: ActiveGame | null } | null;
+    try {
+      out = await this.#commitAndCache(roomId, async (tx) => {
+        const game = await this.#read(tx, roomId, true);
+        if (!game) return null;
+        const actionIds = [...new Set(inputs.map((i) => i.actionId))];
+        const prior = await tx
+          .select({ actionId: gameEvents.actionId, result: gameEvents.result })
+          .from(gameEvents)
+          .where(and(eq(gameEvents.gameId, game.id), inArray(gameEvents.actionId, actionIds)));
+        const known = new Map(prior.map((p) => [p.actionId, storedResult(p.result as ExecuteResult)]));
+        let state = game.state;
+        const steps: Step[] = [];
+        for (const [i, input] of inputs.entries()) {
+          const seen = known.get(input.actionId) ?? this.#failures.get(`${game.id}:${input.actionId}`);
+          if (seen) {
+            results[i] = seen;
+            continue;
+          }
+          // Ein beendetes Spiel ist nicht mehr aktiv; einzeln ausgeführt fänden spätere Kommandos es nicht.
+          if (state.phase === 'finished' || state.phase === 'aborted') continue;
           const now = input.now ?? this.#deps.now();
-          const r = apply(game.state, input.command, {
+          const r = apply(state, input.command, {
             now,
             actor: input.actor,
             random: this.#deps.random,
             newId: randomUUID,
           });
-          const stored: ExecuteResult = r.ok
-            ? { ok: true, version: r.state.version }
-            : { ok: false, error: r.error, ...(r.message ? { message: r.message } : {}) };
-          const [ev] = await tx
-            .insert(gameEvents)
-            .values({
-              gameId: game.id,
-              version: r.ok ? r.state.version : game.state.version,
-              actionId: input.actionId,
-              actorType: input.actor.role,
-              actorId: input.actorRef,
-              commandType: input.command.type.slice(0, 40),
-              payload: input.command,
-              result: { ...stored, ...(r.ok ? { events: r.events } : {}) },
-              createdAt: new Date(now),
-            })
-            .returning({ id: gameEvents.id });
-          if (!r.ok) return stored;
-
-          await this.#persist(tx, input.roomId, game, r.state, now);
-          const deltas = r.scoreDeltas.filter((d) => d.delta !== 0);
-          if (deltas.length > 0) {
-            await tx.insert(scoreTransactions).values(
-              deltas.map((d) => ({
-                gameId: game.id,
-                playerId: d.playerId,
-                delta: d.delta,
-                reason: d.reason,
-                roundIndex: d.roundIndex,
-                attemptId: d.attemptId,
-                eventId: ev?.id ?? null,
-                createdAt: new Date(now),
-              })),
-            );
+          if (!r.ok) {
+            const f: ExecuteResult = {
+              ok: false,
+              error: r.error,
+              ...(r.message ? { message: r.message } : {}),
+            };
+            results[i] = f;
+            known.set(input.actionId, f);
+            failed.push([`${game.id}:${input.actionId}`, f]);
+            continue;
           }
-          await this.#upsertAttempts(tx, game.id, r.state);
-          await markNotesUsed(tx, game.id, game.state, r.state);
-          await resetNotesOnNewRound(tx, game.id, game.state, r.state);
-          out.committed = {
-            roomId: input.roomId,
-            gameId: game.id,
-            state: r.state,
-            timer: r.timer,
+          steps.push({
+            input,
+            before: state,
+            after: r.state,
             events: r.events,
-            command: input.command,
-            actor: input.actor,
-          };
-          return stored;
-        });
-      } catch (err) {
-        this.#deps.log.error(
-          { err, roomId: input.roomId, command: input.command.type },
-          'game command failed',
+            scoreDeltas: r.scoreDeltas,
+            timer: r.timer,
+            now,
+          });
+          state = r.state;
+          const ok: ExecuteResult = { ok: true, version: r.state.version };
+          results[i] = ok;
+          known.set(input.actionId, ok);
+        }
+        const last = steps.at(-1);
+        if (!last) return { committed: null, cache: game };
+
+        const inserted = await tx
+          .insert(gameEvents)
+          .values(
+            steps.map((st) => ({
+              gameId: game.id,
+              version: st.after.version,
+              actionId: st.input.actionId,
+              actorType: st.input.actor.role,
+              actorId: st.input.actorRef,
+              commandType: st.input.command.type.slice(0, 40),
+              payload: st.input.command,
+              result: { ok: true, version: st.after.version, events: st.events },
+              createdAt: new Date(st.now),
+            })),
+          )
+          .returning({ id: gameEvents.id, actionId: gameEvents.actionId });
+        const eventIds = new Map(inserted.map((e) => [e.actionId, e.id]));
+        await this.#persist(tx, roomId, game, state, last.now);
+        const deltas = steps.flatMap((st) =>
+          st.scoreDeltas
+            .filter((d) => d.delta !== 0)
+            .map((d) => ({
+              gameId: game.id,
+              playerId: d.playerId,
+              delta: d.delta,
+              reason: d.reason,
+              roundIndex: d.roundIndex,
+              attemptId: d.attemptId,
+              eventId: eventIds.get(st.input.actionId) ?? null,
+              createdAt: new Date(st.now),
+            })),
         );
-        return { ok: false, error: 'UNAVAILABLE' };
-      }
-      if (out.committed) await this.#notify(out.committed);
-      return result;
-    });
+        if (deltas.length > 0) await tx.insert(scoreTransactions).values(deltas);
+        await this.#upsertAttempts(tx, game.id, steps);
+        for (const st of steps) {
+          await markNotesUsed(tx, game.id, st.before, st.after);
+          await resetNotesOnNewRound(tx, game.id, st.before, st.after);
+        }
+        // Jede Absicht außer `none` ersetzt den Timer; maßgeblich ist also die letzte.
+        const timer = steps.reduce<TimerIntent>((t, st) => (st.timer.kind === 'none' ? t : st.timer), {
+          kind: 'none',
+        });
+        const stillActive = state.phase !== 'finished' && state.phase !== 'aborted';
+        return {
+          committed: {
+            roomId,
+            gameId: game.id,
+            state,
+            timer,
+            events: steps.flatMap((st) => st.events),
+            commands: steps.map((st) => ({ command: st.input.command, actor: st.input.actor })),
+          },
+          cache: stillActive ? { ...game, state } : null,
+        };
+      });
+    } catch (err) {
+      this.#deps.log.error(
+        { err, roomId, commands: inputs.map((i) => i.command.type) },
+        'game command failed',
+      );
+      return inputs.map(() => ({ ok: false, error: 'UNAVAILABLE' }));
+    }
+    for (const [key, f] of failed) this.#failures.set(key, f);
+    if (out?.committed) await this.#notify(out.committed);
+    return results;
   }
 
   async #persist(
@@ -387,18 +511,14 @@ export class GameService {
         ...(status === 'active' ? {} : { finishedAt: new Date(now) }),
       })
       .where(eq(gameSessions.id, game.id));
-    const roomStatus =
-      status === 'finished'
-        ? 'finished'
-        : status === 'aborted'
-          ? 'open'
-          : state.phase === 'lobby'
-            ? 'open'
-            : 'playing';
-    await tx
-      .update(rooms)
-      .set({ status: roomStatus, updatedAt: new Date(now) })
-      .where(and(eq(rooms.id, roomId), sql`${rooms.status} <> 'closed'`));
+    // Der Raumstatus folgt der Phase; geschrieben wird nur, wenn er sich dadurch ändert.
+    const roomStatus = roomStatusFor(state);
+    if (roomStatus !== roomStatusFor(game.state)) {
+      await tx
+        .update(rooms)
+        .set({ status: roomStatus, updatedAt: new Date(now) })
+        .where(and(eq(rooms.id, roomId), sql`${rooms.status} <> 'closed'`));
+    }
     if (status === 'finished') await this.#writeHistory(tx, roomId, game, state, now);
   }
 
@@ -436,13 +556,18 @@ export class GameService {
     }
   }
 
-  async #upsertAttempts(tx: Executor, gameId: string, state: GameState): Promise<void> {
-    const round = state.round;
-    if (!round || round.attempts.length === 0) return;
-    await tx
-      .insert(answerAttempts)
-      .values(
-        round.attempts.map((a) => ({
+  /** Schreibt nur Versuche, die in diesen Schritten neu sind oder deren Wertung sich geändert hat. */
+  async #upsertAttempts(tx: Executor, gameId: string, steps: Step[]): Promise<void> {
+    const changed = new Map<string, typeof answerAttempts.$inferInsert>();
+    for (const st of steps) {
+      const round = st.after.round;
+      if (!round || round.attempts.length === 0) continue;
+      const prev = st.before.round?.index === round.index ? st.before.round.attempts : [];
+      const prevById = new Map(prev.map((a) => [a.id, a]));
+      for (const a of round.attempts) {
+        const p = prevById.get(a.id);
+        if (p?.verdict === a.verdict && p.answerId === a.answerId && p.points === a.points) continue;
+        changed.set(a.id, {
           id: a.id,
           gameId,
           playerId: a.playerId,
@@ -453,8 +578,13 @@ export class GameService {
           answerId: a.answerId,
           points: a.points,
           at: new Date(a.at),
-        })),
-      )
+        });
+      }
+    }
+    if (changed.size === 0) return;
+    await tx
+      .insert(answerAttempts)
+      .values([...changed.values()])
       .onConflictDoUpdate({
         target: answerAttempts.id,
         set: {

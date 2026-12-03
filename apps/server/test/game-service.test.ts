@@ -224,8 +224,149 @@ describe('commands', () => {
     });
     expect(f1.ok).toBe(false);
     expect(f2).toEqual(f1);
+    expect(
+      await rows('SELECT count(*)::int AS n FROM listrix.game_events WHERE action_id = $1', [failId]),
+    ).toEqual([{ n: 0 }]);
   });
 
+  test('a rejected command leaves no trace in the database and does not broadcast', async () => {
+    const tb = await table();
+    const before = await tb.state();
+    const seen = committed.length;
+    const count = async () =>
+      rows('SELECT count(*)::int AS n FROM listrix.game_events WHERE game_id = $1', [before.id]);
+    const events = await count();
+    const r = await tb.player(tb.players[0] ?? '', { type: 'thinking.done', done: true });
+    expect(r).toMatchObject({ ok: false, error: 'INVALID_TRANSITION' });
+    expect(committed.length).toBe(seen);
+    expect((await tb.state()).version).toBe(before.version);
+    expect(await count()).toEqual(events);
+  });
+});
+
+describe('batched execution', () => {
+  test('simultaneous player commands share one transaction and one broadcast', async () => {
+    const tb = await table({}, ['Anna', 'Ben', 'Cem', 'Dua', 'Eli']);
+    const before = await tb.state();
+    const seen = committed.length;
+    const results = await Promise.all(
+      tb.players.map((id) => tb.player(id, { type: 'player.ready', ready: true })),
+    );
+    expect(results.every((r) => r.ok)).toBe(true);
+    const versions = results.map((r) => (r.ok ? r.version : -1));
+    expect(versions).toEqual(tb.players.map((_, i) => before.version + 1 + i));
+    expect(committed.length).toBe(seen + 1);
+    const c = committed.at(-1);
+    expect(c?.commands.map((x) => x.command.type)).toEqual(tb.players.map(() => 'player.ready'));
+    expect(c?.state.version).toBe(before.version + tb.players.length);
+    const after = await tb.state();
+    expect(after.players.every((p) => p.ready)).toBe(true);
+    const events = await rows<{ version: number; actor_id: string }>(
+      'SELECT version, actor_id FROM listrix.game_events WHERE game_id = $1 AND version > $2 ORDER BY version',
+      [before.id, before.version],
+    );
+    expect(events).toEqual(tb.players.map((id, i) => ({ version: before.version + 1 + i, actor_id: id })));
+  });
+
+  test('each command in a batch sees the state of the previous one', async () => {
+    const tb = await table();
+    const s = await tb.state();
+    const ready = (id: string, ready: boolean) =>
+      games.execute({
+        roomId: tb.roomId,
+        actor: { role: 'player', playerId: id },
+        actorRef: id,
+        actionId: randomUUID(),
+        command: { type: 'player.ready', ready },
+      });
+    const [a, b, h] = await Promise.all([
+      ready(tb.players[0] ?? '', true),
+      ready(tb.players[0] ?? '', false),
+      games.execute({
+        roomId: tb.roomId,
+        actor: { role: 'host' },
+        actorRef: hostId,
+        actionId: randomUUID(),
+        command: { type: 'game.start', expectedVersion: s.version },
+      }),
+    ]);
+    expect(a).toEqual({ ok: true, version: s.version + 1 });
+    expect(b).toEqual({ ok: true, version: s.version + 2 });
+    // Der Moderator kannte nur den Stand vor beiden Spieleraktionen.
+    expect(h).toMatchObject({ ok: false, error: 'STALE_VERSION' });
+    expect((await tb.state()).players.find((p) => p.id === tb.players[0])?.ready).toBe(false);
+  });
+
+  test('a repeated action id inside one batch runs once', async () => {
+    const tb = await table();
+    const s = await tb.state();
+    const actionId = randomUUID();
+    const send = () =>
+      games.execute({
+        roomId: tb.roomId,
+        actor: { role: 'player', playerId: tb.players[0] ?? '' },
+        actorRef: tb.players[0] ?? '',
+        actionId,
+        command: { type: 'player.ready', ready: true },
+      });
+    const [a, b] = await Promise.all([send(), send()]);
+    expect(a).toEqual({ ok: true, version: s.version + 1 });
+    expect(b).toEqual(a);
+    expect((await tb.state()).version).toBe(s.version + 1);
+    expect(
+      await rows('SELECT count(*)::int AS n FROM listrix.game_events WHERE action_id = $1', [actionId]),
+    ).toEqual([{ n: 1 }]);
+  });
+
+  test('commands queued behind the end of a game find no active game', async () => {
+    const tb = await table({ rounds: 1 });
+    await toAnswering(tb);
+    const s = await tb.state();
+    const end = games.execute({
+      roomId: tb.roomId,
+      actor: { role: 'host' },
+      actorRef: hostId,
+      actionId: randomUUID(),
+      command: { type: 'game.end', expectedVersion: s.version },
+    });
+    const late = games.execute({
+      roomId: tb.roomId,
+      actor: { role: 'host' },
+      actorRef: hostId,
+      actionId: randomUUID(),
+      command: {
+        type: 'score.adjust',
+        playerId: tb.players[0] ?? '',
+        delta: 1,
+        reason: 'x',
+        expectedVersion: s.version + 1,
+      },
+    });
+    expect(await end).toMatchObject({ ok: true });
+    expect(await late).toEqual({ ok: false, error: 'NOT_FOUND' });
+    expect(
+      await rows('SELECT count(*)::int AS n FROM listrix.score_transactions WHERE game_id = $1', [s.id]),
+    ).toEqual([{ n: 0 }]);
+  });
+
+  test('a state written by someone else is read again although the game is cached', async () => {
+    const tb = await table();
+    const s = await tb.state();
+    await tb.player(tb.players[0] ?? '', { type: 'player.ready', ready: true });
+    const cached = await games.active(tb.roomId);
+    const changed = { ...cached?.state, version: s.version + 5, players: [] };
+    await t.db.pool.query('UPDATE listrix.game_sessions SET state = $1, version = $2 WHERE id = $3', [
+      JSON.stringify(changed),
+      s.version + 5,
+      s.id,
+    ]);
+    const fresh = await games.active(tb.roomId);
+    expect(fresh?.state.version).toBe(s.version + 5);
+    expect(fresh?.state.players).toEqual([]);
+  });
+});
+
+describe('failure handling', () => {
   test('db failure is not acknowledged', async () => {
     const tb = await table();
     const before = (await tb.state()).version;
@@ -263,13 +404,14 @@ describe('commands', () => {
       return seed / 2 ** 31;
     };
     const pick = <T>(xs: readonly T[]): T => xs[Math.floor(rnd() * xs.length)] as T;
+    let succeeded = 1 + tb.players.length; // Beitritte (player.add) und game.start
     for (let i = 0; i < 250; i++) {
       const s = await tb.state();
       if (s.phase === 'finished') break;
       const q = s.round ? s.questions[s.round.questionIndex] : undefined;
       const answerId = q ? pick(q.answers).id : null;
       const p = pick(tb.players);
-      const options: (() => Promise<unknown>)[] = [
+      const options: (() => Promise<{ ok: boolean }>)[] = [
         () =>
           tb.host({
             type: pick([
@@ -300,7 +442,7 @@ describe('commands', () => {
           }),
         () => tb.host({ type: 'score.adjust', playerId: p, delta: pick([-2, -1, 1, 3]), reason: 'Bonus' }),
       ];
-      await pick(options)();
+      if ((await pick(options)()).ok) succeeded++;
     }
     const s = await tb.state();
     const ledger = await rows<{ player_id: string; total: number }>(
@@ -314,7 +456,18 @@ describe('commands', () => {
       'SELECT count(*)::int AS n FROM listrix.game_events WHERE game_id = $1',
       [s.id],
     );
-    expect(events[0]?.n).toBeGreaterThan(50);
+    // Nur ausgeführte Kommandos stehen im Protokoll; abgelehnte ändern nichts und werden nicht gespeichert.
+    expect(events[0]?.n).toBe(succeeded);
+    expect(succeeded).toBeGreaterThan(20);
+    if (s.round) {
+      const stored = await rows<{ id: string; verdict: string; points: number }>(
+        'SELECT id, verdict, points FROM listrix.answer_attempts WHERE game_id = $1 AND round_index = $2',
+        [s.id, s.round.index],
+      );
+      for (const a of s.round.attempts) {
+        expect(stored.find((r) => r.id === a.id)).toEqual({ id: a.id, verdict: a.verdict, points: a.points });
+      }
+    }
   });
 
   test('finishing a game writes history and updates the room', async () => {

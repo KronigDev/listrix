@@ -177,6 +177,54 @@ describe('revoked host sessions', () => {
   });
 });
 
+describe('host commands re-check session, account and room on every command', () => {
+  async function controlled() {
+    const name = `checked${String(ipn++)}`;
+    const id = await createUser(t, name, 'moderator');
+    const me = await loggedIn(app, name);
+    const own = (await me.post('/api/question-sets/import/json', sampleFile())).json<{ id: string }>().id;
+    await me.post(`/api/question-sets/${own}/publish`);
+    const r = await room(me, own);
+    const h = await open({ kind: 'host', roomId: r.id }, me.cookieHeader());
+    return { id, r, h };
+  }
+  const ready = (h: { first: unknown }) => ({ type: 'game.pause', expectedVersion: version(h.first) });
+  /** Abgelehnte Regie-Sockets werden getrennt; die Bestätigung kommt dann nicht mehr an. */
+  async function refused(h: { socket: Socket; first: unknown }): Promise<void> {
+    const gone = next<unknown>(h.socket, 'disconnect');
+    await expect(command(h.socket, ready(h))).rejects.toThrow(/disconnected/u);
+    await gone;
+  }
+
+  test('a session deleted outside this process is refused', async () => {
+    const { id, h } = await controlled();
+    await t.db.pool.query('DELETE FROM listrix.sessions WHERE user_id = $1', [id]);
+    await refused(h);
+  });
+
+  test('an account disabled directly in the database is refused', async () => {
+    const { id, h } = await controlled();
+    await t.db.pool.query('UPDATE listrix.users SET disabled = true WHERE id = $1', [id]);
+    await refused(h);
+  });
+
+  test('a room that belongs to someone else or is closed is refused', async () => {
+    const a = await controlled();
+    const other = await createUser(t, `other${String(ipn++)}`, 'moderator');
+    await t.db.pool.query('UPDATE listrix.rooms SET host_user_id = $1 WHERE id = $2', [other, a.r.id]);
+    await refused(a.h);
+    const b = await controlled();
+    await t.db.pool.query("UPDATE listrix.rooms SET status = 'closed' WHERE id = $1", [b.r.id]);
+    await refused(b.h);
+  });
+
+  test('a valid host passes the check', async () => {
+    const { h } = await controlled();
+    const ack = await command(h.socket, ready(h));
+    expect(ack.error).not.toBe('FORBIDDEN');
+  });
+});
+
 describe('kicking players', () => {
   test('a kicked player is disconnected, cannot reconnect and stays out after a restart', async () => {
     const r = await room();
