@@ -70,6 +70,7 @@
   "errors": {
     "UNKNOWN": "Unexpected error. Please try again.",
     "NETWORK": "No connection to the server. Check your network.",
+    "TIMEOUT": "The server did not respond in time. Please try again.",
     "BAD_REQUEST": "The request was invalid.",
     "VALIDATION": "Please check the highlighted fields.",
     "UNAUTHORIZED": "Please sign in.",
