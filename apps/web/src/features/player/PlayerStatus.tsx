@@ -67,10 +67,8 @@ export function PlayerHeader({ view, roomName, status, serverOffsetMs, onLeave }
           />
         ) : null}
         {me ? (
-          <p
-            className="grid justify-items-end leading-none"
-            aria-label={`${t('player.score')}: ${String(me.score)}`}
-          >
+          <p className="grid justify-items-end leading-none">
+            <span className="sr-only">{`${t('player.score')}: ${String(me.score)}`}</span>
             <span aria-hidden className="lx-num font-display text-xl font-semibold">
               {me.score}
             </span>

@@ -43,7 +43,7 @@ function RenameDialog({
       closeLabel={t('common.close')}
     >
       <form
-        className="grid gap-4"
+        className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4"
         onSubmit={(e) => {
           e.preventDefault();
           if (!name.trim()) return;
@@ -207,7 +207,7 @@ export function PlayerList({ view, connected, onReorder, onRename, onRemove }: P
   return (
     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
       <SortableContext items={ids} strategy={verticalListSortingStrategy}>
-        <ol className="grid gap-1.5">
+        <ol className="grid grid-cols-[minmax(0,1fr)] gap-1.5">
           {players.map((p, i) => (
             <Row
               key={p.id}

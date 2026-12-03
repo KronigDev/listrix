@@ -86,7 +86,7 @@ export function ApiTokens({
           body={t('settings.tokens.emptyBody')}
         />
       ) : (
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="w-full min-w-[40rem] text-sm">
             <thead>
               <tr>

@@ -53,6 +53,7 @@ export function ControlPlayers({ view, connected, run }: Props) {
                   <span className="truncate">{p.name}</span>
                   {online ? null : (
                     <WifiOff
+                      role="img"
                       aria-label={t('lobby.offline')}
                       className="size-3.5 shrink-0 text-warning"
                       strokeWidth={1.5}
@@ -72,11 +73,9 @@ export function ControlPlayers({ view, connected, run }: Props) {
                   ) : null}
                 </span>
               </span>
-              <span
-                className="lx-num font-display text-xl font-bold"
-                aria-label={t('control.points', { count: p.score })}
-              >
-                {p.score}
+              <span className="lx-num font-display text-xl font-bold">
+                <span className="sr-only">{t('control.points', { count: p.score })}</span>
+                <span aria-hidden>{p.score}</span>
               </span>
               <span className="col-span-3 flex justify-end gap-0.5">
                 {TURN_PHASES.has(phase) && !isActive && !p.sittingOut ? (

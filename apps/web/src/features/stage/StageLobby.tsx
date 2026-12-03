@@ -21,6 +21,7 @@ function JoinInfo({ code, joinUrl, qrSrc }: { code: string; joinUrl: string; qrS
       <div className={cx('grid', display ? 'gap-6' : 'gap-3')}>
         <p className={cx('font-semibold', display ? 'text-[34px]' : 'text-lg')}>{t('stage.join.title')}</p>
         <p
+          role="img"
           aria-label={t('stage.join.code', { code })}
           className={cx('flex font-mono font-bold text-ink', display ? 'gap-3' : 'gap-1.5')}
         >

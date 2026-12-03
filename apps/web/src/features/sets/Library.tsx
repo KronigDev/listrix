@@ -139,7 +139,7 @@ function SetsTable({ sets, lang }: { sets: SetListItem[]; lang: string }) {
   const { t } = useTranslation();
   const th = 'h-9 px-3 text-left text-xs font-medium text-muted';
   return (
-    <div className="overflow-x-auto rounded-md border border-line bg-surface">
+    <div className="relative overflow-x-auto rounded-md border border-line bg-surface">
       <table className="w-full min-w-[46rem] border-collapse text-sm">
         <caption className="sr-only">{t('sets.tableCaption')}</caption>
         <thead className="border-b border-line">

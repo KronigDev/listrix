@@ -60,7 +60,7 @@ describe('app shell', () => {
     stubApi({ '/api/instance': [200, INSTANCE] });
     renderApp('/gibt-es-nicht');
     await screen.findByRole('heading', { name: 'Seite nicht gefunden' });
-    await user.click(screen.getByRole('button', { name: 'English' }));
+    await user.click(screen.getByRole('button', { name: /English/u }));
     expect(await screen.findByRole('heading', { name: 'Page not found' })).toBeTruthy();
     expect(localStorage.getItem('listrix.lang')).toBe('en');
     expect(document.documentElement.lang).toBe('en');

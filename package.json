@@ -23,6 +23,7 @@
     "load": "node scripts/load/load-test.ts"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@eslint/js": "10.0.1",
     "@fontsource/unbounded": "5.3.0",
     "@playwright/test": "1.65.2",

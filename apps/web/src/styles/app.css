@@ -45,6 +45,12 @@
 }
 
 @layer base {
+  /* Einspaltige Grids ohne eigene Spalten dürfen nicht mit langem Inhalt (Namen, Links, Tabellen) über den Viewport
+     wachsen: die implizite auto-Spalte wird wie minmax(0, 1fr) begrenzt. */
+  .grid:not([class*='grid-cols-'], [class*='grid-flow-col']) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   html {
     background: var(--lx-bg);
     color: var(--lx-text);
@@ -91,9 +97,10 @@
     --lx-text: var(--lx-board-ink);
     --lx-text-muted: var(--lx-board-muted);
     --lx-text-faint: var(--lx-board-muted);
-    --lx-surface: rgb(255 255 255 / 0.1);
-    --lx-surface-2: rgb(255 255 255 / 0.2);
-    --lx-plate: rgb(255 255 255 / 0.1);
+    /* Dunkle Überlagerungen: Weiß bzw. board-muted darauf bleiben ≥ 4,5:1. */
+    --lx-surface: rgb(0 0 0 / 0.14);
+    --lx-surface-2: rgb(0 0 0 / 0.3);
+    --lx-plate: rgb(0 0 0 / 0.14);
     --lx-border: rgb(255 255 255 / 0.3);
     --lx-border-strong: rgb(255 255 255 / 0.55);
     --lx-accent-ink: var(--lx-board-ink);

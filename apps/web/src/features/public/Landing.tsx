@@ -140,14 +140,16 @@ export function Landing() {
         <span>{t('landing.footer')}</span>
         {instance ? (
           <span className="flex items-center gap-3">
-            <a
-              href={instance.repositoryUrl}
-              rel="noreferrer noopener"
-              target="_blank"
-              className="underline hover:text-ink"
-            >
-              {instance.repositoryUrl.replace(/^https?:\/\//u, '')}
-            </a>
+            {instance.repositoryUrl ? (
+              <a
+                href={instance.repositoryUrl}
+                rel="noreferrer noopener"
+                target="_blank"
+                className="underline hover:text-ink"
+              >
+                {instance.repositoryUrl.replace(/^https?:\/\//u, '')}
+              </a>
+            ) : null}
             <span className="lx-num font-mono">v{instance.version}</span>
           </span>
         ) : null}

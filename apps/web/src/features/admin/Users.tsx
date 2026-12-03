@@ -109,7 +109,7 @@ export function Users() {
       ) : users.data.length === 0 ? (
         <EmptyState icon={<UsersIcon strokeWidth={1.5} />} title={t('admin.users.create')} />
       ) : (
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="w-full min-w-[44rem] text-sm">
             <thead>
               <tr>

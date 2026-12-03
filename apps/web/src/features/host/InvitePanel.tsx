@@ -131,12 +131,12 @@ export function InvitePanel({ room }: { room: RoomInfo }) {
   });
 
   return (
-    <div className="grid gap-6">
+    <div className="grid min-w-0 gap-6">
       <section aria-labelledby="invite-h" className="grid gap-4">
         <h2 id="invite-h" className="text-sm font-semibold">
           {t('lobby.invite')}
         </h2>
-        <div className="grid grid-cols-[1fr_auto] items-center gap-4 rounded-md bg-board p-4 text-board-ink">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 rounded-md bg-board p-4 text-board-ink">
           <div className="grid gap-1">
             <span className="text-xs text-board-muted">{t('lobby.code')}</span>
             <span className="lx-num font-mono text-4xl font-bold tracking-[0.18em]">{room.code}</span>

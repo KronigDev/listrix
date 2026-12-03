@@ -27,14 +27,18 @@ export function AboutDialog() {
         ],
         [
           t('about.repository'),
-          <a
-            href={d.repositoryUrl}
-            rel="noreferrer noopener"
-            target="_blank"
-            className="break-all text-accent-ink underline"
-          >
-            {d.repositoryUrl.replace(/^https?:\/\//u, '')}
-          </a>,
+          d.repositoryUrl ? (
+            <a
+              href={d.repositoryUrl}
+              rel="noreferrer noopener"
+              target="_blank"
+              className="break-all text-accent-ink underline"
+            >
+              {d.repositoryUrl.replace(/^https?:\/\//u, '')}
+            </a>
+          ) : (
+            '—'
+          ),
         ],
         [t('about.license'), t('about.licenseValue')],
       ]

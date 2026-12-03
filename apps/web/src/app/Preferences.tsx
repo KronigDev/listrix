@@ -27,7 +27,7 @@ export function Preferences({ compact = false }: { compact?: boolean }) {
           <button
             key={l}
             type="button"
-            aria-label={t(`lang.${l}`)}
+            aria-label={`${l.toUpperCase()} – ${t(`lang.${l}`)}`}
             aria-pressed={i18n.language === l}
             lang={l}
             onClick={() => {

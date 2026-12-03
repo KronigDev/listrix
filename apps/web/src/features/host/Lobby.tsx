@@ -23,8 +23,11 @@ export function Lobby({ room, view, presence, cmd }: Props) {
   const enough = players.length >= view.config.minPlayers;
   const run = (c: Command, key?: string) => cmd.run(c, key);
   return (
-    <div className="mx-auto grid max-w-6xl gap-8 px-4 py-6 sm:px-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-10">
-      <section aria-labelledby="players-h" className="grid content-start gap-4">
+    <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-8 px-4 py-6 sm:px-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-10">
+      <section
+        aria-labelledby="players-h"
+        className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-4"
+      >
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="players-h" className="text-lg font-semibold">
             {t('lobby.players')}{' '}

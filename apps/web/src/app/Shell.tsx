@@ -102,6 +102,7 @@ export function Shell() {
               <>
                 <span
                   className="ml-2 hidden items-center gap-2 text-sm text-muted lg:inline-flex"
+                  role="group"
                   aria-label={t('nav.account', { name: me.username })}
                 >
                   <Avatar seed={me.id} name={me.username} size={24} />
@@ -120,7 +121,7 @@ export function Shell() {
         <nav
           aria-label={t('nav.main')}
           className={cx(
-            'scroll-px-4 overflow-x-auto border-t border-line md:hidden',
+            'relative scroll-px-4 overflow-x-auto border-t border-line md:hidden',
             '[mask-image:linear-gradient(to_right,#000_85%,transparent)]',
             inRoom && 'hidden',
           )}

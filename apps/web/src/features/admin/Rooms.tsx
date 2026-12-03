@@ -68,7 +68,7 @@ export function Rooms() {
     );
   }
   return (
-    <div className="overflow-x-auto">
+    <div className="relative overflow-x-auto">
       <table className="w-full min-w-[52rem] text-sm">
         <thead>
           <tr>

@@ -35,7 +35,7 @@ export function Dashboard() {
     </Button>
   );
   return (
-    <div className="mx-auto grid max-w-6xl gap-6 px-4 py-8 sm:px-6">
+    <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-6 px-4 py-8 sm:px-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <h1 className="font-display text-2xl font-bold tracking-tight">{t('dashboard.rooms')}</h1>
         <CreateRoomDialog trigger={createBtn} />
@@ -43,7 +43,7 @@ export function Dashboard() {
       {rooms.isPending ? (
         <Skeleton className="h-40" />
       ) : rooms.data && rooms.data.length > 0 ? (
-        <div className="overflow-x-auto rounded-md border border-line bg-surface">
+        <div className="relative overflow-x-auto rounded-md border border-line bg-surface">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-line text-xs text-muted">
               <tr>
