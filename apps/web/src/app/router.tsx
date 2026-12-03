@@ -2,6 +2,8 @@ import { createBrowserRouter, type RouteObject } from 'react-router';
 import { ErrorPage } from '../features/system/ErrorPage.tsx';
 import { NotFound } from '../features/system/NotFound.tsx';
 import { Pending } from '../features/system/Pending.tsx';
+import { Dashboard } from '../features/host/Dashboard.tsx';
+import { RoomPage } from '../features/host/RoomPage.tsx';
 import { Join } from '../features/public/Join.tsx';
 import { Landing } from '../features/public/Landing.tsx';
 import { Login } from '../features/public/Login.tsx';
@@ -35,8 +37,8 @@ export const routes: RouteObject[] = [
           </RequireAuth>
         ),
         children: [
-          { index: true, element: <Pending name="Dashboard" /> },
-          { path: 'rooms/:id', element: <Pending name="Room" /> },
+          { index: true, element: <Dashboard /> },
+          { path: 'rooms/:id', element: <RoomPage /> },
           { path: 'sets', element: <Pending name="Sets" /> },
           { path: 'sets/:id', element: <Pending name="Set" /> },
           { path: 'sets/:id/edit', element: <Pending name="Edit set" /> },

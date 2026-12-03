@@ -4,16 +4,22 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { vi } from 'vitest';
 import { Providers } from '../src/app/providers.tsx';
 import { routes } from '../src/app/router.tsx';
+import { SocketFactoryProvider } from '../src/lib/socket-context.tsx';
+import type { SocketFactory } from '../src/lib/socket.ts';
+import { FakeSocket } from './fake-socket.ts';
 
 /** Rendert die ganze App an einer Route; jeder Test bekommt einen frischen Query-Cache. */
 export function renderApp(
   path: string,
+  socket: SocketFactory = () => new FakeSocket(),
 ): RenderResult & { router: ReturnType<typeof createMemoryRouter>; client: QueryClient } {
   const router = createMemoryRouter(routes, { initialEntries: [path] });
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
   const utils = render(
     <Providers client={client}>
-      <RouterProvider router={router} />
+      <SocketFactoryProvider factory={socket}>
+        <RouterProvider router={router} />
+      </SocketFactoryProvider>
     </Providers>,
   );
   return { ...utils, router, client };

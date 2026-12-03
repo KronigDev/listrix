@@ -36,3 +36,12 @@ afterEach(() => {
   void i18n.changeLanguage('de');
   vi.useRealTimers();
 });
+
+// jsdom kennt ResizeObserver nicht (Radix/dnd-kit messen damit).
+if (!('ResizeObserver' in globalThis)) {
+  globalThis.ResizeObserver = class {
+    observe(): void {}
+    unobserve(): void {}
+    disconnect(): void {}
+  };
+}

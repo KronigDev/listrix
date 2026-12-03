@@ -64,7 +64,16 @@ function handshake(auth: GameAuth): HandshakeAuth {
  * Verbindung zu einem Spielraum. Hält den zuletzt bestätigten Zustand (geordnet nach `version`, neues Spiel setzt zurück),
  * Präsenz, Ereignisse und den Uhrversatz. Kommandos werden mit stabiler `actionId` bis zu zweimal wiederholt.
  */
-export class GameClient<V extends { version: number; gameId: string }> {
+/** Spieler-/Publikumsansichten tragen `gameId`, die Host-Ansicht (Engine-Zustand) `id`. */
+export interface VersionedView {
+  version: number;
+  gameId?: string;
+  id?: string;
+}
+
+const gameKey = (v: VersionedView) => v.gameId ?? v.id;
+
+export class GameClient<V extends VersionedView> {
   readonly #auth: GameAuth;
   readonly #factory: SocketFactory;
   #socket: SocketLike | null = null;
@@ -138,7 +147,7 @@ export class GameClient<V extends { version: number; gameId: string }> {
     s.on(SERVER_EVENTS.state, (payload: { view: V; serverNow: number }) => {
       const cur = this.#snap.view;
       const v = payload.view;
-      if (cur && cur.gameId === v.gameId && v.version < cur.version) return;
+      if (cur && gameKey(cur) === gameKey(v) && v.version < cur.version) return;
       this.#set({ view: v });
     });
     s.on(SERVER_EVENTS.events, (events: GameEvent[]) => {
@@ -231,7 +240,7 @@ export interface GameSocketApi<V> extends GameSnapshot<V> {
 }
 
 /** React-Hook um GameClient; baut die Verbindung beim Mount auf und schließt sie beim Unmount. */
-export function useGameSocket<V extends { version: number; gameId: string }>(
+export function useGameSocket<V extends VersionedView>(
   auth: GameAuth,
   opts: ClientOptions = {},
 ): GameSocketApi<V> {
