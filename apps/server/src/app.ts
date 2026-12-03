@@ -14,6 +14,9 @@ import { registerAdmin } from './admin/routes.ts';
 import { registerApiV1 } from './api-v1/routes.ts';
 import { registerAuth } from './auth/routes.ts';
 import { registerQuestionSets } from './question-sets/routes.ts';
+import { GameService } from './game/service.ts';
+import { registerRooms } from './rooms/routes.ts';
+import { RoomService } from './rooms/service.ts';
 
 export interface Pingable {
   ping(): Promise<void>;
@@ -26,7 +29,20 @@ export interface AppDeps {
   logger?: FastifyBaseLogger;
   clock?: () => number;
   stats?: () => { connectedSockets: number };
-  onRoomClosed?: (roomId: string, actorUserId: string) => Promise<void>;
+  random?: () => number;
+  /** Wird nach dem Schließen eines Raums aufgerufen (z. B. Sockets trennen). */
+  onRoomClosed?: (roomId: string) => void | Promise<void>;
+}
+
+export interface Services {
+  games: GameService;
+  rooms: RoomService;
+}
+
+declare module 'fastify' {
+  interface FastifyInstance {
+    listrix: Services | null;
+  }
 }
 
 export const BODY_LIMIT = 1024 * 1024;
@@ -115,17 +131,32 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     return { token };
   });
 
+  app.decorate('listrix', null);
   if (deps.database) {
-    registerAuth(app, { db: deps.database.db, config, now: deps.clock ?? Date.now });
+    const db = deps.database.db;
+    const now = deps.clock ?? Date.now;
+    const random = deps.random ?? Math.random;
+    const games = new GameService({ db, now, random, log: app.log });
+    const rooms = new RoomService({
+      db,
+      config,
+      games,
+      now,
+      random,
+      ...(deps.onRoomClosed ? { onRoomClosed: deps.onRoomClosed } : {}),
+    });
+    app.listrix = { games, rooms };
+    registerAuth(app, { db, config, now });
     registerAdmin(app, {
       db: deps.database.db,
       config,
       now: deps.clock ?? Date.now,
       stats: deps.stats ?? (() => ({ connectedSockets: 0 })),
-      onRoomClosed: deps.onRoomClosed ?? (() => Promise.resolve()),
+      onRoomClosed: (roomId) => rooms.afterClose(roomId),
     });
     registerQuestionSets(app, deps.database.db);
-    registerApiV1(app, { db: deps.database.db, config, now: deps.clock ?? Date.now });
+    registerApiV1(app, { db, config, now });
+    registerRooms(app, rooms, config);
   }
 
   const webRoot = resolve(config.webDistDir);

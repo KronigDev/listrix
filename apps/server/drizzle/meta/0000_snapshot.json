@@ -1,5 +1,5 @@
 {
-  "id": "6e38dc44-a670-4cd5-b185-449cddd1dda5",
+  "id": "129219c7-f95d-467e-b8a8-9320ad1f4cbc",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -1402,103 +1402,6 @@
           "value": "\"listrix\".\"questions\".\"answer_seconds\" is null or \"listrix\".\"questions\".\"answer_seconds\" between 5 and 300"
         }
       },
-      "isRLSEnabled": false
-    },
-    "listrix.room_invitations": {
-      "name": "room_invitations",
-      "schema": "listrix",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "room_id": {
-          "name": "room_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "code": {
-          "name": "code",
-          "type": "varchar(12)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "expires_at": {
-          "name": "expires_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "revoked_at": {
-          "name": "revoked_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "room_invitations_code_key": {
-          "name": "room_invitations_code_key",
-          "columns": [
-            {
-              "expression": "code",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "room_invitations_room_idx": {
-          "name": "room_invitations_room_idx",
-          "columns": [
-            {
-              "expression": "room_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "room_invitations_room_id_rooms_id_fk": {
-          "name": "room_invitations_room_id_rooms_id_fk",
-          "tableFrom": "room_invitations",
-          "tableTo": "rooms",
-          "schemaTo": "listrix",
-          "columnsFrom": [
-            "room_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
       "isRLSEnabled": false
     },
     "listrix.room_participants": {

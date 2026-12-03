@@ -107,4 +107,13 @@ describe('lobby', () => {
     const s = step(lobby(), { type: 'player.remove', playerId: 'B' });
     expect(s.players.map((p) => p.id)).toEqual(['A', 'C']);
   });
+
+  test('the server (system) may remove a player who leaves on their own', () => {
+    const s = step(lobby(), { type: 'player.remove', playerId: 'B' }, sys());
+    expect(s.players.map((p) => p.id)).toEqual(['A', 'C']);
+  });
+
+  test('a player cannot remove anyone', () => {
+    expectError(apply(lobby(), { type: 'player.remove', playerId: 'B' }, as('A')), 'FORBIDDEN');
+  });
 });

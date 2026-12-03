@@ -31,7 +31,7 @@ const HOST: Role[] = ['host'];
 /** Übergangstabelle: welches Kommando in welcher Phase von welcher Rolle ausgelöst werden darf. */
 export const TRANSITIONS: Record<CommandType, TransitionRule> = {
   'player.add': rule(NOT_TERMINAL, ['system']),
-  'player.remove': rule(NOT_TERMINAL, HOST),
+  'player.remove': rule(NOT_TERMINAL, [...HOST, 'system']),
   'player.rename': rule(NOT_TERMINAL, HOST),
   'player.reorder': rule(NOT_TERMINAL, HOST),
   'player.sitOut': rule(NOT_TERMINAL, HOST, true),

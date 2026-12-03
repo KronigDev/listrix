@@ -243,24 +243,6 @@ export const rooms = listrix.table(
   ],
 );
 
-export const roomInvitations = listrix.table(
-  'room_invitations',
-  {
-    id: id(),
-    roomId: uuid('room_id')
-      .notNull()
-      .references(() => rooms.id, { onDelete: 'cascade' }),
-    code: varchar('code', { length: 12 }).notNull(),
-    expiresAt: ts('expires_at'),
-    revokedAt: ts('revoked_at'),
-    createdAt: created(),
-  },
-  (t) => [
-    uniqueIndex('room_invitations_code_key').on(t.code),
-    index('room_invitations_room_idx').on(t.roomId),
-  ],
-);
-
 export const roomParticipants = listrix.table(
   'room_participants',
   {

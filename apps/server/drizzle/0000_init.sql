@@ -157,15 +157,6 @@ CREATE TABLE "listrix"."questions" (
 	CONSTRAINT "questions_answer_check" CHECK ("listrix"."questions"."answer_seconds" is null or "listrix"."questions"."answer_seconds" between 5 and 300)
 );
 --> statement-breakpoint
-CREATE TABLE "listrix"."room_invitations" (
-	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
-	"room_id" uuid NOT NULL,
-	"code" varchar(12) NOT NULL,
-	"expires_at" timestamp with time zone,
-	"revoked_at" timestamp with time zone,
-	"created_at" timestamp with time zone DEFAULT now() NOT NULL
-);
---> statement-breakpoint
 CREATE TABLE "listrix"."room_participants" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"room_id" uuid NOT NULL,
@@ -256,7 +247,6 @@ ALTER TABLE "listrix"."private_notes" ADD CONSTRAINT "private_notes_game_id_game
 ALTER TABLE "listrix"."question_set_versions" ADD CONSTRAINT "question_set_versions_set_id_question_sets_id_fk" FOREIGN KEY ("set_id") REFERENCES "listrix"."question_sets"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "listrix"."question_sets" ADD CONSTRAINT "question_sets_owner_id_users_id_fk" FOREIGN KEY ("owner_id") REFERENCES "listrix"."users"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "listrix"."questions" ADD CONSTRAINT "questions_set_id_question_sets_id_fk" FOREIGN KEY ("set_id") REFERENCES "listrix"."question_sets"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "listrix"."room_invitations" ADD CONSTRAINT "room_invitations_room_id_rooms_id_fk" FOREIGN KEY ("room_id") REFERENCES "listrix"."rooms"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "listrix"."room_participants" ADD CONSTRAINT "room_participants_room_id_rooms_id_fk" FOREIGN KEY ("room_id") REFERENCES "listrix"."rooms"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "listrix"."rooms" ADD CONSTRAINT "rooms_host_user_id_users_id_fk" FOREIGN KEY ("host_user_id") REFERENCES "listrix"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "listrix"."rooms" ADD CONSTRAINT "rooms_question_set_id_question_sets_id_fk" FOREIGN KEY ("question_set_id") REFERENCES "listrix"."question_sets"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
@@ -280,8 +270,6 @@ CREATE UNIQUE INDEX "question_set_versions_set_version_key" ON "listrix"."questi
 CREATE INDEX "question_sets_owner_idx" ON "listrix"."question_sets" USING btree ("owner_id");--> statement-breakpoint
 CREATE UNIQUE INDEX "question_sets_seed_key" ON "listrix"."question_sets" USING btree ("seed_key");--> statement-breakpoint
 CREATE UNIQUE INDEX "questions_set_position_key" ON "listrix"."questions" USING btree ("set_id","position");--> statement-breakpoint
-CREATE UNIQUE INDEX "room_invitations_code_key" ON "listrix"."room_invitations" USING btree ("code");--> statement-breakpoint
-CREATE INDEX "room_invitations_room_idx" ON "listrix"."room_invitations" USING btree ("room_id");--> statement-breakpoint
 CREATE UNIQUE INDEX "room_participants_token_key" ON "listrix"."room_participants" USING btree ("token_hash");--> statement-breakpoint
 CREATE UNIQUE INDEX "room_participants_name_key" ON "listrix"."room_participants" USING btree ("room_id",lower("display_name")) WHERE "listrix"."room_participants"."kicked_at" is null;--> statement-breakpoint
 CREATE INDEX "room_participants_room_idx" ON "listrix"."room_participants" USING btree ("room_id");--> statement-breakpoint
