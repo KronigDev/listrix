@@ -78,7 +78,7 @@ export const turnHandlers: Handlers = {
     }
     round(s).assignedAnswerId = cmd.answerId;
     s.phase = 'answer_review';
-    out.event('answer.assigned', { answerId: cmd.answerId });
+    out.event('answer.assigned', { answerId: cmd.answerId }, 'host');
   },
 
   'answer.pass'(s, _cmd, ctx, out) {

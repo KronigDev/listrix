@@ -18,8 +18,8 @@ export class Out {
   constructor(now: number) {
     this.now = now;
   }
-  event(type: string, data: Record<string, unknown> = {}): void {
-    this.events.push({ type, at: this.now, data });
+  event(type: string, data: Record<string, unknown> = {}, audience: 'host' | 'public' = 'public'): void {
+    this.events.push({ type, audience, at: this.now, data });
   }
 }
 

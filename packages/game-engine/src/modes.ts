@@ -17,7 +17,9 @@ const MODES: Record<GameMode, ModeStrategy> = {
     pointsFor(q, answerId, cfg) {
       const rank = q.answers.find((a) => a.id === answerId)?.rank ?? null;
       if (!q.ordered || rank === null || cfg.rankScoring === 'flat') return basePoints(q, answerId, cfg);
-      return cfg.rankScoring === 'ascending' ? rank : q.answers.length - rank + 1;
+      if (cfg.rankScoring === 'ascending') return rank;
+      const maxRank = Math.max(...q.answers.map((a) => a.rank ?? 0));
+      return Math.max(1, maxRank - rank + 1);
     },
   },
 };

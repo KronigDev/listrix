@@ -56,7 +56,7 @@ export const judgeHandlers: Handlers = {
 
     Object.assign(attempt, { verdict: 'duplicate', answerId, points: 0 });
     p.stats.duplicates++;
-    out.event('answer.duplicate', { attemptId: attempt.id, playerId: p.id, answerId });
+    out.event('answer.duplicate', { attemptId: attempt.id, playerId: p.id, answerId }, 'host');
     if (s.config.duplicateBehavior === 'retry') {
       if (!checkRoundEnd(s, out)) giveTurn(s, p.id, ctx, out);
     } else {

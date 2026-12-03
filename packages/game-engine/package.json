@@ -8,6 +8,7 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@listrix/shared": "workspace:*"
+    "@listrix/shared": "workspace:*",
+    "zod": "4.6.7"
   }
 }

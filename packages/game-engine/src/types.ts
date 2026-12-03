@@ -1,4 +1,6 @@
 import type { ErrorCode, GameConfig, Question } from '@listrix/shared';
+import type { z } from 'zod';
+import type { CommandSchema } from './command-schema.ts';
 
 export type Phase =
   | 'lobby'
@@ -131,54 +133,17 @@ export interface GameState {
   createdAt: number;
 }
 
+export type UndoSnapshot = Omit<GameState, 'undoStack' | 'questions' | 'config'>;
+
 export interface UndoEntry {
   command: Command['type'];
   /** Serverzeit, zu der der Snapshot entstand. */
   at: number;
-  state: Omit<GameState, 'undoStack'>;
+  /** Ohne unveränderliche Felder (`questions`, `config`), damit Snapshots klein bleiben. */
+  state: UndoSnapshot;
 }
 
-type C<T extends string, P = object> = { type: T; expectedVersion?: number } & P;
-
-export type Command =
-  | C<'player.add', { playerId: string; name: string; avatarSeed: string }>
-  | C<'player.remove', { playerId: string }>
-  | C<'player.rename', { playerId: string; name: string }>
-  | C<'player.reorder', { order: string[] }>
-  | C<'player.sitOut', { playerId: string; sittingOut: boolean }>
-  | C<'player.ready', { ready: boolean }>
-  | C<'game.start'>
-  | C<'round.intro'>
-  | C<'round.skip'>
-  | C<'thinking.start'>
-  | C<'thinking.done', { done: boolean }>
-  | C<'thinking.end'>
-  | C<'timer.pause'>
-  | C<'timer.resume'>
-  | C<'timer.adjust', { deltaMs: number }>
-  | C<'timer.reset'>
-  | C<'timer.expire'>
-  | C<'turns.open'>
-  | C<'turn.start', { playerId: string }>
-  | C<'turn.switch', { playerId: string }>
-  | C<'turn.skip'>
-  | C<'answer.submit', { text: string; noteItemId: string | null }>
-  | C<'answer.record', { text: string }>
-  | C<'answer.assign', { answerId: string | null }>
-  | C<'answer.judge', { verdict: 'correct' | 'wrong' | 'duplicate'; answerId: string | null }>
-  | C<'answer.pass'>
-  | C<'round.end'>
-  | C<'reveal.one', { answerId: string }>
-  | C<'reveal.all'>
-  | C<'standings.show'>
-  | C<'round.next'>
-  | C<'round.repeat'>
-  | C<'score.adjust', { playerId: string; delta: number; reason: string }>
-  | C<'game.pause'>
-  | C<'game.resume'>
-  | C<'game.end'>
-  | C<'game.abort'>
-  | C<'undo'>;
+export type Command = z.infer<typeof CommandSchema>;
 
 export type CommandType = Command['type'];
 export type CommandOf<T extends CommandType> = Extract<Command, { type: T }>;
@@ -198,6 +163,8 @@ export type TimerIntent =
 
 export interface DomainEvent {
   type: string;
+  /** `host`: nur für die Regie (kann Hinweise auf verdeckte Lösungen enthalten). */
+  audience: 'host' | 'public';
   at: number;
   data: Record<string, unknown>;
 }

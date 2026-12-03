@@ -46,6 +46,8 @@ export function endRound(s: GameState, reason: RoundEndReason, out: Out): void {
 
 /** Prüft die Rundenende-Bedingungen und beendet die Runde gegebenenfalls. */
 export function checkRoundEnd(s: GameState, out: Out): boolean {
+  // Eine noch unbewertete Antwort hält die Runde offen.
+  if (pendingAttempt(s)) return false;
   const r = round(s);
   const q = currentQuestion(s);
   if (r.reveals.length >= q.answers.length) {
@@ -138,8 +140,9 @@ export function afterPlayerLeft(s: GameState, playerId: string, ctx: Ctx, out: O
       s.phase = 'thinking_done';
       s.timer = null;
     }
-  } else if (s.phase === 'player_select' && r.activePlayerId === playerId) {
-    r.activePlayerId = nextEligiblePlayer(s, playerId);
+  } else if (s.phase === 'player_select') {
+    if (r.activePlayerId === playerId) r.activePlayerId = nextEligiblePlayer(s, playerId);
+    if (eligible(s).length === 0) endRound(s, 'all_failed', out);
   } else if (TURN_PHASES.includes(s.phase)) {
     if (r.activePlayerId === playerId) {
       dropPendingAttempt(s);

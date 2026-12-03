@@ -2,6 +2,7 @@ import type { Handlers } from './registry.ts';
 import { freeze, unfreeze } from '../timer.ts';
 import type { PlayerState } from '../types.ts';
 import { addScore, fail, player } from '../util.ts';
+import { afterPlayerLeft } from './turn-effects.ts';
 
 export const controlHandlers: Handlers = {
   'game.pause'(s, _cmd, ctx, out) {
@@ -27,7 +28,11 @@ export const controlHandlers: Handlers = {
     }
     const p = player(s, cmd.playerId);
     addScore(s, out, p.id, cmd.delta, 'adjust');
-    out.event('score.adjusted', { playerId: p.id, delta: cmd.delta, reason: cmd.reason.slice(0, 200) });
+    out.event(
+      'score.adjusted',
+      { playerId: p.id, delta: cmd.delta, reason: cmd.reason.slice(0, 200) },
+      'host',
+    );
   },
 
   undo(s, _cmd, ctx, out) {
@@ -43,13 +48,26 @@ export const controlHandlers: Handlers = {
     });
     for (const cp of s.players) if (!players.some((p) => p.id === cp.id)) players.push(cp);
 
+    // Ein Snapshot aus einer inzwischen beendeten Pause wird ohne Pause wiederhergestellt.
+    if (restored.phase === 'paused' && restored.paused) {
+      const { resumePhase, timerWasRunning } = restored.paused;
+      restored.phase = resumePhase;
+      restored.paused = null;
+      if (restored.timer && timerWasRunning) unfreeze(restored.timer, entry.at);
+    }
+
     // Laufende Timer behalten die Restzeit vom Zeitpunkt des Snapshots.
     const t = restored.timer;
     if (t?.running && t.deadlineAt !== null) t.deadlineAt = ctx.now + Math.max(0, t.deadlineAt - entry.at);
 
     const before = new Map(s.players.map((p) => [p.id, p.score]));
     const roundIndex = s.round?.index ?? null;
+    const removedSince = restored.players
+      .filter((rp) => !rp.removed && current.get(rp.id)?.removed)
+      .map((p) => p.id);
     Object.assign(s, restored, { players, undoStack: s.undoStack.slice(0, -1) });
+    // Spieler, die nach dem Snapshot entfernt wurden, dürfen nicht wieder am Zug sein.
+    for (const id of removedSince) afterPlayerLeft(s, id, ctx, out);
     for (const p of s.players) {
       const delta = p.score - (before.get(p.id) ?? p.score);
       if (delta !== 0)

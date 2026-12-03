@@ -10,6 +10,8 @@ export interface ResultRow {
   wrong: number;
   successRate: number;
   perRound: number[];
+  /** Manuelle Korrekturen außerhalb der Rundenwertung: score = Σ perRound + adjustments. */
+  adjustments: number;
 }
 
 export interface Results {
@@ -34,12 +36,14 @@ export function computeResults(s: GameState): Results {
           wrong: p.stats.wrong,
           successRate: judged === 0 ? 0 : p.stats.correct / judged,
           perRound: s.roundScores.map((r) => r.scores[p.id] ?? 0),
+          adjustments: 0,
         },
       };
     })
     .sort((a, b) => b.row.score - a.row.score || a.i - b.i)
     .map(({ row }) => row);
 
+  for (const row of rows) row.adjustments = row.score - row.perRound.reduce((a, b) => a + b, 0);
   rows.forEach((row, idx) => {
     const prev = rows[idx - 1];
     row.place = prev && prev.score === row.score ? prev.place : idx + 1;

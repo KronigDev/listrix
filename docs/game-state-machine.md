@@ -159,14 +159,40 @@ Heartbeat-Zeit berechnet (siehe Server-Dokumentation). Punkte, Aufdeckungen und 
 
 ## Undo
 
-Reversible Kommandos (Spalte „Undo“) legen vor ihrer Ausführung einen Snapshot an (höchstens 50). `undo` stellt den
-letzten Snapshot wieder her, bucht die Punktedifferenz als kompensierende `undo`-Buchungen und plant laufende Timer
-mit der damaligen Restzeit neu.
+Reversible Kommandos (Spalte „Undo“) legen vor ihrer Ausführung einen Snapshot des Spielzustands an (höchstens 50;
+ohne die unveränderlichen Felder `questions` und `config`). `undo` stellt den letzten Snapshot wieder her, bucht
+die Punktedifferenz je Spieler als kompensierende `undo`-Buchungen und plant laufende Timer mit der Restzeit vom
+Zeitpunkt des Snapshots neu.
 
-Grenzen:
+Was ein Undo zurücknimmt: alles, was seit dem Snapshot im Spielzustand passiert ist – also die reversible Aktion
+selbst und alle späteren nicht reversiblen Aktionen derselben Phase (z. B. eine danach eingereichte Antwort).
 
-- `round.next`, `round.repeat`, `game.end` und `game.abort` leeren den Stapel; über Rundengrenzen gibt es kein Undo.
-- Nicht reversibel sind Beitritte, Entfernen und Umbenennen von Spielern, Bereitschaft, eingereichte Antworten,
-  Timer-Bedienung und Pausen. Ein Undo behält diese Änderungen bei (z. B. bleibt ein später beigetretener Spieler).
-- Nach dem Rückgängigmachen einer Bewertung ist die Antwort wieder offen und kann neu bewertet werden.
-- Es gibt kein Redo.
+Undo-Grenzen – sie leeren den Stapel, davor liegende Aktionen sind nicht mehr rückgängig zu machen:
+`game.start`, `round.intro`, `round.skip`, `thinking.start`, `round.next`, `round.repeat`, `game.end`,
+`game.abort`. Phasenfortschritt bis zur Überlegungsphase und Rundenwechsel sind damit nie Gegenstand eines Undo.
+
+Was ein Undo immer beibehält:
+
+- die Teilnehmerschaft: später beigetretene Spieler bleiben, entfernte Spieler bleiben entfernt, Umbenennungen
+  bleiben. War ein inzwischen entfernter Spieler im Snapshot am Zug, geht der Zug wie beim Entfernen weiter;
+- eine inzwischen beendete Pause: ein während der Pause angelegter Snapshot wird ohne Pause wiederhergestellt.
+
+Weitere Regeln: Während einer Pause ist kein Undo möglich. Nach dem Rückgängigmachen einer Bewertung ist die Antwort
+wieder offen und kann neu bewertet werden. Es gibt kein Redo.
+
+## Ereignisse
+
+Jedes Kommando liefert Domänenereignisse mit `audience`: `public` darf an alle Rollen gehen, `host` nur an die
+Regie (z. B. `answer.assigned` und `answer.duplicate`, die auf noch verdeckte Lösungen verweisen können, sowie
+`score.adjusted` mit dem Freitext-Grund). Antwort-IDs in Spiel-Snapshots sind opake UUIDs, die der Server beim
+Erzeugen des Snapshots vergibt; IDs aus Importdateien erreichen nie einen Client.
+
+## Eingaben
+
+`apply` validiert jedes Kommando zuerst gegen `CommandSchema` (strikte Zod-Objekte, Längenlimits). Unbekannte
+Kommandos, fehlende oder zusätzliche Felder und falsche Typen ergeben `INVALID_PAYLOAD`.
+
+## Hinweise zu Zeitüberschreitungen
+
+Mit `timeoutBehavior: manual` wird bei Ablauf nur `timer.expired` gesetzt. Der Spieler kann weiterhin eine Antwort
+einreichen; der Moderator entscheidet, ob er sie wertet, oder beendet den Zug mit `answer.pass`/`turn.skip`.
