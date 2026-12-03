@@ -179,32 +179,34 @@ Die Datenbankpasswörter werden beim allerersten Start in das Datenbank-Volume �
 ### Variablen der App (`apps/server/src/config.ts`)
 
 Ungültige Werte verhindern den Start; die Fehlermeldung nennt nur den Variablennamen, nie den Wert. Die mit
-„Compose“ markierten Werte setzt `compose.yaml` bzw. das Image selbst; die übrigen lassen sich in `.env` setzen.
+„Compose“ oder „Image“ markierten Werte setzt `compose.yaml` bzw. das Image selbst – in `.env` bleiben sie wirkungslos; die
+übrigen lassen sich in `.env` setzen. Beim Betrieb mit Compose heißen die Stellschrauben in `.env`
+`LISTRIX_PUBLIC_ORIGIN` (wird zu `PUBLIC_ORIGIN`), `LISTRIX_PORT` (Host-Port) und `LISTRIX_BIND` (Host-Adresse).
 
-| Variable                 | Standard                            | Bedeutung                                                                                                                                               |
-| ------------------------ | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `PUBLIC_ORIGIN`          | – (Pflicht)                         | Origin ohne Pfad, unter der Browser Listrix aufrufen. Grundlage der Origin-, CSRF- und WebSocket-Prüfung; `https://` aktiviert Secure-Cookies und HSTS. |
-| `DATABASE_URL`           | – (Pflicht, Compose)                | Verbindung der App mit dem Runtime-Benutzer `listrix_app`.                                                                                              |
-| `MIGRATION_DATABASE_URL` | – (nur Migration, Compose)          | Owner-Verbindung für `node src/migrate-cli.ts`.                                                                                                         |
-| `DB_RUNTIME_ROLE`        | `listrix_app`                       | Rolle, der die Migration DML-Rechte gibt.                                                                                                               |
-| `PORT`                   | `8080`                              | Port des Servers (im Container). Den Host-Port ändert `LISTRIX_PORT`.                                                                                   |
-| `HOST`                   | `0.0.0.0`                           | Bind-Adresse des Servers.                                                                                                                               |
-| `TRUST_PROXY`            | `false`                             | `X-Forwarded-*` auswerten: `false`, Anzahl Hops (z. B. `1`) oder kommagetrennte IPs/CIDRs. Nur hinter einem Reverse Proxy setzen.                       |
-| `LOG_LEVEL`              | `info`                              | `fatal`, `error`, `warn`, `info`, `debug`, `trace`, `silent`. Cookies, Authorization-Header, Passwörter, Tokens und PINs werden geschwärzt.             |
-| `DATA_DIR`               | `./data` (Image: `/data`)           | Ablage der Setup-Token-Datei.                                                                                                                           |
-| `WEB_DIST_DIR`           | `apps/web/dist` im Checkout         | Gebautes Frontend, das der Server ausliefert.                                                                                                           |
-| `CONTENT_DIR`            | `content/question-sets` im Checkout | Mitgelieferte Fragensets.                                                                                                                               |
-| `SEED_CONTENT`           | `true`                              | Mitgelieferte Fragensets beim Start importieren (bereits importierte werden nicht dupliziert).                                                          |
-| `SESSION_IDLE_HOURS`     | `12`                                | Sitzung endet nach so vielen Stunden Inaktivität (1–720).                                                                                               |
-| `SESSION_ABSOLUTE_DAYS`  | `14`                                | Maximale Sitzungsdauer in Tagen (1–365).                                                                                                                |
-| `NOTES_RETENTION_HOURS`  | `1`                                 | Private Spielernotizen werden so viele Stunden nach Spielende gelöscht (0–8760, 0 = beim nächsten Lauf).                                                |
-| `HISTORY_RETENTION_DAYS` | `365`                               | Spielergebnisse in der Historie werden danach gelöscht (1–3650).                                                                                        |
-| `EVENTS_RETENTION_DAYS`  | `30`                                | Spiel-Ereignisprotokolle werden danach gelöscht (1–3650).                                                                                               |
-| `MAX_ROOMS`              | `50`                                | Höchstzahl gleichzeitig offener Räume (1–10000).                                                                                                        |
-| `MAX_PLAYERS_PER_ROOM`   | `12`                                | Höchstzahl Spieler je Raum (2–64).                                                                                                                      |
-| `AUTHOR_NAME`            | leer                                | Autorangabe im Dialog „Über Listrix“.                                                                                                                   |
-| `AUTHOR_URL`             | leer                                | Link der Autorangabe.                                                                                                                                   |
-| `REPOSITORY_URL`         | leer                                | Link zum Quellcode im Dialog „Über Listrix“.                                                                                                            |
+| Variable                 | Standard                                          | Bedeutung                                                                                                                                               |
+| ------------------------ | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PUBLIC_ORIGIN`          | – (Pflicht; Compose: aus `LISTRIX_PUBLIC_ORIGIN`) | Origin ohne Pfad, unter der Browser Listrix aufrufen. Grundlage der Origin-, CSRF- und WebSocket-Prüfung; `https://` aktiviert Secure-Cookies und HSTS. |
+| `DATABASE_URL`           | – (Pflicht, Compose)                              | Verbindung der App mit dem Runtime-Benutzer `listrix_app`.                                                                                              |
+| `MIGRATION_DATABASE_URL` | – (nur Migration, Compose)                        | Owner-Verbindung für `node src/migrate-cli.ts`.                                                                                                         |
+| `DB_RUNTIME_ROLE`        | `listrix_app` (Compose)                           | Rolle, der die Migration DML-Rechte gibt.                                                                                                               |
+| `PORT`                   | `8080` (Image)                                    | Port des Servers (im Container). Den Host-Port ändert `LISTRIX_PORT`.                                                                                   |
+| `HOST`                   | `0.0.0.0` (Image)                                 | Bind-Adresse des Servers im Container. Auf dem Host bestimmt `LISTRIX_BIND` die Adresse.                                                                |
+| `TRUST_PROXY`            | `false`                                           | `X-Forwarded-*` auswerten: `false`, Anzahl Hops (z. B. `1`) oder kommagetrennte IPs/CIDRs. Nur hinter einem Reverse Proxy setzen.                       |
+| `LOG_LEVEL`              | `info`                                            | `fatal`, `error`, `warn`, `info`, `debug`, `trace`, `silent`. Cookies, Authorization-Header, Passwörter, Tokens und PINs werden geschwärzt.             |
+| `DATA_DIR`               | `./data` (Image: `/data`)                         | Ablage der Setup-Token-Datei.                                                                                                                           |
+| `WEB_DIST_DIR`           | `apps/web/dist` im Checkout (Image)               | Gebautes Frontend, das der Server ausliefert.                                                                                                           |
+| `CONTENT_DIR`            | `content/question-sets` im Checkout (Image)       | Mitgelieferte Fragensets.                                                                                                                               |
+| `SEED_CONTENT`           | `true`                                            | Mitgelieferte Fragensets beim Start importieren (bereits importierte werden nicht dupliziert).                                                          |
+| `SESSION_IDLE_HOURS`     | `12`                                              | Sitzung endet nach so vielen Stunden Inaktivität (1–720).                                                                                               |
+| `SESSION_ABSOLUTE_DAYS`  | `14`                                              | Maximale Sitzungsdauer in Tagen (1–365).                                                                                                                |
+| `NOTES_RETENTION_HOURS`  | `1`                                               | Private Spielernotizen werden so viele Stunden nach Spielende gelöscht (0–8760, 0 = beim nächsten Lauf).                                                |
+| `HISTORY_RETENTION_DAYS` | `365`                                             | Spielergebnisse in der Historie werden danach gelöscht (1–3650).                                                                                        |
+| `EVENTS_RETENTION_DAYS`  | `30`                                              | Spiel-Ereignisprotokolle werden danach gelöscht (1–3650).                                                                                               |
+| `MAX_ROOMS`              | `50`                                              | Höchstzahl gleichzeitig offener Räume (1–10000).                                                                                                        |
+| `MAX_PLAYERS_PER_ROOM`   | `12`                                              | Höchstzahl Spieler je Raum (2–64).                                                                                                                      |
+| `AUTHOR_NAME`            | leer                                              | Autorangabe im Dialog „Über Listrix“.                                                                                                                   |
+| `AUTHOR_URL`             | leer                                              | Link der Autorangabe.                                                                                                                                   |
+| `REPOSITORY_URL`         | leer                                              | Link zum Quellcode im Dialog „Über Listrix“.                                                                                                            |
 
 Fristen und Limits lassen sich zur Laufzeit zusätzlich unter **Verwaltung → Instanz** überschreiben; die
 Umgebungsvariablen sind die Standardwerte.
