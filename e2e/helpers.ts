@@ -142,3 +142,18 @@ export function recordTraffic(page: Page): { all: () => string } {
   });
   return { all: () => chunks.join('\n') };
 }
+
+/** Regie-Kommando über einen Socket-Client: mit aktueller Version, wartet auf den neuen Stand. */
+export async function hostCommand(
+  c: {
+    view: { version: number } | null;
+    command: (cmd: Record<string, unknown>) => Promise<{ ok: boolean; version?: number; error?: string }>;
+    waitVersion: (v: number) => Promise<number>;
+  },
+  command: Record<string, unknown>,
+): Promise<{ ok: boolean; version?: number; error?: string }> {
+  if (!c.view) await c.waitVersion(0);
+  const r = await c.command({ ...command, expectedVersion: c.view?.version ?? 0 });
+  if (r.ok && typeof r.version === 'number') await c.waitVersion(r.version);
+  return r;
+}

@@ -1,5 +1,5 @@
 {
   "extends": "../tsconfig.base.json",
   "compilerOptions": { "rootDir": "..", "outDir": "../.tsbuild/e2e", "types": ["node"] },
-  "include": ["*.ts", "../apps/web/scripts/stack.ts"]
+  "include": ["*.ts", "../apps/web/scripts/stack.ts", "../scripts/load/client.ts"]
 }
