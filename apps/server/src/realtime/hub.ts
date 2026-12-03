@@ -35,7 +35,7 @@ import { hasPollutionKeys } from './guard.ts';
 import { SlidingWindow } from './rate.ts';
 
 type Conn =
-  | { kind: 'host'; roomId: string; userId: string }
+  | { kind: 'host'; roomId: string; userId: string; sessionToken: string }
   | { kind: 'player'; roomId: string; participantId: string }
   | { kind: 'spectator' | 'display'; roomId: string };
 
@@ -52,6 +52,7 @@ interface ServerToClient {
   'room:presence': (p: PresencePayload) => void;
   'room:closed': () => void;
   'session:replaced': () => void;
+  'room:kicked': () => void;
 }
 
 interface ClientToServer {
@@ -72,6 +73,8 @@ export interface RealtimeDeps {
   notes: NotesService;
   now: () => number;
   disconnectGraceMs?: number;
+  hostRevalidateMs?: number;
+  log: { error(obj: unknown, msg: string): void };
 }
 
 const PLAYER_ALLOWED = new Set<string>(PLAYER_COMMANDS);
@@ -81,6 +84,11 @@ const ROOM = {
   participant: (id: string) => `participant:${id}`,
   public: (id: string) => `public:${id}`,
 };
+
+/** DB- oder andere Fehler außerhalb von execute: der Client bekommt eine klare Absage. */
+function unavailable(): { ok: false; error: 'UNAVAILABLE' } {
+  return { ok: false, error: 'UNAVAILABLE' };
+}
 
 function ack(cb: unknown): (payload: unknown) => void {
   return typeof cb === 'function' ? (cb as (p: unknown) => void) : () => undefined;
@@ -94,6 +102,7 @@ export class RealtimeHub {
   readonly io: LxServer;
   readonly #d: RealtimeDeps;
   readonly #grace = new Map<string, NodeJS.Timeout>();
+  readonly #revalidate: NodeJS.Timeout;
 
   constructor(deps: RealtimeDeps) {
     this.#d = deps;
@@ -116,10 +125,48 @@ export class RealtimeHub {
       );
     });
     this.io.on('connection', (socket) => {
-      void this.#onConnection(socket);
+      this.#guard(this.#onConnection(socket), 'socket connection setup failed');
     });
     deps.games.onCommit((c) => this.#broadcast(c));
     deps.rooms.onClosed((roomId) => this.#closeRoom(roomId));
+    deps.rooms.onLinkRevoked((roomId, kind) => this.#dropLink(roomId, kind));
+    // Sitzungen können auch außerhalb dieses Prozesses widerrufen werden (CLI); regelmäßig nachprüfen.
+    this.#revalidate = setInterval(() => {
+      this.#guard(this.revalidateHosts(), 'host revalidation failed');
+    }, deps.hostRevalidateMs ?? 30_000);
+    this.#revalidate.unref();
+  }
+
+  /** Fehler außerhalb von execute dürfen den Prozess nie beenden. */
+  #guard(p: Promise<unknown>, msg: string): void {
+    p.catch((err: unknown) => {
+      this.#d.log.error({ err }, msg);
+    });
+  }
+
+  /** Trennt Regie-Sockets, deren Sitzung widerrufen, abgelaufen oder deren Konto gesperrt ist. */
+  async revalidateHosts(): Promise<void> {
+    const hosts = (await this.io.fetchSockets()).filter((s) => s.data.conn.kind === 'host');
+    for (const socket of hosts) {
+      const { conn } = socket.data;
+      if (conn.kind !== 'host') continue;
+      if (!(await this.#hostStillValid(conn))) socket.disconnect(true);
+    }
+  }
+
+  async #hostStillValid(conn: Extract<Conn, { kind: 'host' }>): Promise<boolean> {
+    const session = await resolveSession(
+      this.#d.db,
+      sessionPolicy(this.#d.config, this.#d.now),
+      conn.sessionToken,
+    );
+    if (session?.user.id !== conn.userId) return false;
+    try {
+      await this.#d.rooms.hostRoom({ id: session.user.id, role: session.user.role }, conn.roomId);
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   get connectedSockets(): number {
@@ -127,6 +174,7 @@ export class RealtimeHub {
   }
 
   async close(): Promise<void> {
+    clearInterval(this.#revalidate);
     for (const t of this.#grace.values()) clearTimeout(t);
     this.#grace.clear();
     await this.io.close();
@@ -141,14 +189,15 @@ export class RealtimeHub {
     let conn: Conn;
     if (auth.kind === 'host') {
       if (!auth.roomId) throw new Error('roomId');
+      const sessionToken = cookies[SESSION_COOKIE] ?? '';
       const session = await resolveSession(
         this.#d.db,
         sessionPolicy(this.#d.config, this.#d.now),
-        cookies[SESSION_COOKIE],
+        sessionToken,
       );
       if (!session) throw new Error('session');
       await rooms.hostRoom({ id: session.user.id, role: session.user.role }, auth.roomId);
-      conn = { kind: 'host', roomId: auth.roomId, userId: session.user.id };
+      conn = { kind: 'host', roomId: auth.roomId, userId: session.user.id, sessionToken };
     } else if (auth.kind === 'player') {
       if (!auth.roomId) throw new Error('roomId');
       const p = await rooms.participant(auth.roomId, cookies[participantCookie(auth.roomId)]);
@@ -187,16 +236,16 @@ export class RealtimeHub {
     }
 
     socket.on(CLIENT_EVENTS.command, (payload: unknown, cb: unknown) => {
-      void this.#onCommand(socket, payload).then(ack(cb));
+      this.#guard(this.#onCommand(socket, payload).catch(unavailable).then(ack(cb)), 'command ack failed');
     });
     socket.on(CLIENT_EVENTS.notes, (payload: unknown, cb: unknown) => {
-      void this.#onNotes(socket, payload).then(ack(cb));
+      this.#guard(this.#onNotes(socket, payload).catch(unavailable).then(ack(cb)), 'notes ack failed');
     });
     socket.on(CLIENT_EVENTS.timeSync, (cb: unknown) => {
       ack(cb)({ serverNow: this.#d.now() });
     });
     socket.on('disconnect', () => {
-      void this.#onDisconnect(conn);
+      this.#guard(this.#onDisconnect(conn), 'socket disconnect handling failed');
     });
 
     const game = await this.#d.games.active(conn.roomId);
@@ -225,6 +274,10 @@ export class RealtimeHub {
     let actor: Actor;
     let actorRef: string;
     if (conn.kind === 'host') {
+      if (!(await this.#hostStillValid(conn))) {
+        socket.disconnect(true);
+        return { ok: false, error: 'FORBIDDEN' };
+      }
       actor = { role: 'host' };
       actorRef = conn.userId;
     } else if (conn.kind === 'player') {
@@ -237,6 +290,15 @@ export class RealtimeHub {
     const command = CommandSchema.safeParse(parsed.data.command);
     if (!command.success)
       return { ok: false, error: 'INVALID_PAYLOAD', message: command.error.issues[0]?.message ?? '' };
+    if (command.data.type === 'game.start' && conn.kind === 'host') {
+      // Start immer über startGame: spielt die neueste veröffentlichte Version des Sets.
+      return this.#d.games.startGame(conn.roomId, actorRef, {
+        actionId: parsed.data.actionId,
+        ...(command.data.expectedVersion === undefined
+          ? {}
+          : { expectedVersion: command.data.expectedVersion }),
+      });
+    }
     return this.#d.games.execute({
       roomId: conn.roomId,
       actor,
@@ -279,6 +341,12 @@ export class RealtimeHub {
     if (publicEvents.length > 0) {
       this.io.to([ROOM.public(roomId), ROOM.players(roomId)]).emit(SERVER_EVENTS.events, publicEvents);
     }
+    const cmd = c.command;
+    if (cmd?.type === 'player.remove' && !state.players.some((p) => p.id === cmd.playerId)) {
+      const target = ROOM.participant(cmd.playerId);
+      this.io.to(target).emit(SERVER_EVENTS.kicked);
+      this.io.in(target).disconnectSockets(true);
+    }
     if (c.command?.type === 'answer.judge') await this.#pushNotesAfterJudge(state);
     this.#checkActiveDisconnected(roomId, state);
   }
@@ -319,18 +387,19 @@ export class RealtimeHub {
     const active = state.round?.activePlayerId;
     if (!active || state.config.disconnectBehavior !== 'skip' || this.#grace.has(active)) return;
     if (state.phase !== 'answering') return;
-    void this.io
+    const pending = this.io
       .in(ROOM.participant(active))
       .fetchSockets()
       .then((sockets) => {
         if (sockets.length > 0 || this.#grace.has(active)) return;
         const timer = setTimeout(() => {
           this.#grace.delete(active);
-          void this.#skipIfStillGone(roomId, active);
+          this.#guard(this.#skipIfStillGone(roomId, active), 'disconnect skip failed');
         }, this.#d.disconnectGraceMs ?? SOCKET_LIMITS.disconnectGraceMs);
         timer.unref();
         this.#grace.set(active, timer);
       });
+    this.#guard(pending, 'disconnect check failed');
   }
 
   async #skipIfStillGone(roomId: string, playerId: string): Promise<void> {
@@ -346,6 +415,12 @@ export class RealtimeHub {
       actionId: crypto.randomUUID(),
       command,
     });
+  }
+
+  async #dropLink(roomId: string, kind: 'spectate' | 'display'): Promise<void> {
+    const wanted = kind === 'spectate' ? 'spectator' : 'display';
+    const sockets = await this.io.in(ROOM.public(roomId)).fetchSockets();
+    for (const socket of sockets) if (socket.data.conn.kind === wanted) socket.disconnect(true);
   }
 
   async #closeRoom(roomId: string): Promise<void> {

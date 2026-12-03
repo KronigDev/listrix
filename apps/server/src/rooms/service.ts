@@ -87,18 +87,60 @@ export interface RoomServiceDeps {
   onRoomClosed?: (roomId: string) => void | Promise<void>;
 }
 
+export type LinkKind = 'spectate' | 'display';
+
 export class RoomService {
   readonly #d: RoomServiceDeps;
   readonly pinLimiter: FailureLimiter;
   readonly #closedListeners: ((roomId: string) => void | Promise<void>)[] = [];
+  readonly #linkListeners: ((roomId: string, kind: LinkKind) => void | Promise<void>)[] = [];
 
   constructor(deps: RoomServiceDeps) {
     this.#d = deps;
     this.pinLimiter = new FailureLimiter(10, 15 * 60_000, deps.now);
+    // Ein Rauswurf ist dauerhaft: Teilnehmer-Cookie und Name werden ungültig, auch über Neustarts hinweg.
+    deps.games.onCommit(async (c) => {
+      if (c.command?.type !== 'player.remove') return;
+      const removed = c.command.playerId;
+      if (c.state.players.some((p) => p.id === removed)) return;
+      await this.#d.db
+        .update(roomParticipants)
+        .set({ kickedAt: new Date(this.#d.now()) })
+        .where(
+          and(
+            eq(roomParticipants.id, removed),
+            eq(roomParticipants.roomId, c.roomId),
+            isNull(roomParticipants.kickedAt),
+          ),
+        );
+    });
   }
 
   onClosed(fn: (roomId: string) => void | Promise<void>): void {
     this.#closedListeners.push(fn);
+  }
+
+  /** Wird aufgerufen, wenn ein Zuschauer- oder Display-Link ungültig wird (rotiert oder Zuschauer deaktiviert). */
+  onLinkRevoked(fn: (roomId: string, kind: LinkKind) => void | Promise<void>): void {
+    this.#linkListeners.push(fn);
+  }
+
+  async #linkRevoked(roomId: string, kind: LinkKind): Promise<void> {
+    for (const fn of this.#linkListeners) await fn(roomId, kind);
+  }
+
+  async rotateLink(actor: Actor, id: string, kind: LinkKind): Promise<string> {
+    const room = await this.hostRoom(actor, id);
+    const token = linkToken();
+    await this.#d.db
+      .update(rooms)
+      .set({
+        ...(kind === 'spectate' ? { spectatorToken: token } : { displayToken: token }),
+        updatedAt: new Date(this.#d.now()),
+      })
+      .where(eq(rooms.id, room.id));
+    await this.#linkRevoked(room.id, kind);
+    return token;
   }
 
   joinUrl(code: string): string {
@@ -262,6 +304,7 @@ export class RoomService {
         updatedAt: new Date(this.#d.now()),
       })
       .where(eq(rooms.id, room.id));
+    if (patch.spectatorsEnabled === false) await this.#linkRevoked(room.id, 'spectate');
   }
 
   async rotateInvitation(actor: Actor, id: string): Promise<string> {
@@ -347,6 +390,7 @@ export class RoomService {
           .where(eq(rooms.id, room.id));
       }),
     );
+    await this.#d.games.publishCurrent(room.id);
   }
 
   async qrSvg(actor: Actor, id: string): Promise<string> {

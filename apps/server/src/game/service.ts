@@ -186,9 +186,37 @@ export class GameService {
    * Startet das Spiel. Liegt inzwischen eine neuere veröffentlichte Version des Sets vor,
    * wird der Lobby-Snapshot vorher aktualisiert (Spieler bleiben erhalten).
    */
-  async startGame(roomId: string, actorRef: string | null = null): Promise<ExecuteResult> {
+  async startGame(
+    roomId: string,
+    actorRef: string | null = null,
+    opts: { actionId?: string; expectedVersion?: number } = {},
+  ): Promise<ExecuteResult> {
+    const before = await this.active(roomId);
+    if (!before) return { ok: false, error: 'NOT_FOUND' };
+    // Wiederholungen bereits ausgeführter Aktionen und Starts außerhalb der Lobby gehen direkt an execute.
+    const inLobby = before.state.phase === 'lobby';
+    if (inLobby && opts.expectedVersion !== undefined && opts.expectedVersion !== before.state.version) {
+      const replay = await this.execute({
+        roomId,
+        actor: { role: 'host' },
+        actorRef,
+        actionId: opts.actionId ?? randomUUID(),
+        command: { type: 'game.start', expectedVersion: opts.expectedVersion },
+      });
+      return replay;
+    }
+    if (!inLobby) {
+      return this.execute({
+        roomId,
+        actor: { role: 'host' },
+        actorRef,
+        actionId: opts.actionId ?? randomUUID(),
+        command: { type: 'game.start', expectedVersion: opts.expectedVersion ?? before.state.version },
+      });
+    }
     await this.replaceLobby(roomId, async (tx, game) => {
       if (game.state.phase !== 'lobby' || !game.questionSetVersionId) return null;
+      if (game.state.version !== before.state.version) return null;
       const [current] = await tx
         .select({ setId: questionSetVersions.setId, no: questionSetVersions.versionNo })
         .from(questionSetVersions)
@@ -215,12 +243,31 @@ export class GameService {
     });
     const game = await this.active(roomId);
     if (!game) return { ok: false, error: 'NOT_FOUND' };
+    // Eine Snapshot-Auffrischung erhöht die Version um genau 1; das gilt nicht als veraltete Ansicht.
+    const refreshed = game.state.version === before.state.version + 1;
+    const expected =
+      opts.expectedVersion === undefined || refreshed ? game.state.version : opts.expectedVersion;
     return this.execute({
       roomId,
       actor: { role: 'host' },
       actorRef,
-      actionId: randomUUID(),
-      command: { type: 'game.start', expectedVersion: game.state.version },
+      actionId: opts.actionId ?? randomUUID(),
+      command: { type: 'game.start', expectedVersion: expected },
+    });
+  }
+
+  /** Sendet den aktuellen Zustand erneut an alle Listener (z. B. nach einem Neustart des Spiels) und räumt Timer ab. */
+  async publishCurrent(roomId: string): Promise<void> {
+    const game = await this.active(roomId);
+    if (!game) return;
+    await this.#notify({
+      roomId,
+      gameId: game.id,
+      state: game.state,
+      timer: { kind: 'clear' },
+      events: [],
+      command: null,
+      actor: null,
     });
   }
 

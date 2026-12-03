@@ -121,6 +121,16 @@ describe('undo', () => {
     expect(r.state.players[0]?.stats.correct).toBe(0);
   });
 
+  test('the public undo event names only the command type, never host-only details', () => {
+    const s = step(answering(), { type: 'score.adjust', playerId: 'A', delta: 3, reason: 'Schummeln' });
+    const r = apply(s, { type: 'undo' }, host(T0 + 1000));
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    const ev = r.events.find((e) => e.type === 'action.undone');
+    expect(ev?.data).toEqual({ command: 'score.adjust' });
+    expect(JSON.stringify(r.events.filter((e) => e.audience === 'public'))).not.toContain('Schummeln');
+  });
+
   test('two undos revert two actions', () => {
     const base = submit(answering(), 'A', 'Bayern');
     let s = ok(judge(base, 'correct', 'by'));

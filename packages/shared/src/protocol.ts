@@ -49,6 +49,7 @@ export const SERVER_EVENTS = {
   presence: 'room:presence',
   closed: 'room:closed',
   replaced: 'session:replaced',
+  kicked: 'room:kicked',
 } as const;
 
 /** Ereignisnamen Client → Server. */

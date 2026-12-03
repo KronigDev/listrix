@@ -13,6 +13,8 @@ import {
   UpdateRoomSchema,
 } from './service.ts';
 
+const RotateLinkSchema = z.strictObject({ kind: z.enum(['spectate', 'display']) });
+
 type IdParams = { Params: { id: string } };
 type CodeParams = { Params: { code: string } };
 type RoomParams = { Params: { roomId: string } };
@@ -43,6 +45,10 @@ export function registerRooms(app: FastifyInstance, rooms: RoomService, config: 
     s.post<IdParams>('/api/rooms/:id/invitation/rotate', async (req) => ({
       code: await rooms.rotateInvitation(actorOf(req), req.params.id),
     }));
+    s.post<IdParams>('/api/rooms/:id/links/rotate', async (req) => {
+      const body = parseBody(RotateLinkSchema, req.body);
+      return { token: await rooms.rotateLink(actorOf(req), req.params.id, body.kind) };
+    });
     s.post<IdParams>('/api/rooms/:id/lock', async (req) => {
       const { locked } = parseBody(LockBody, req.body);
       await rooms.setLocked(actorOf(req), req.params.id, locked);

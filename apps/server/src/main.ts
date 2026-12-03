@@ -29,6 +29,11 @@ async function main(): Promise<void> {
   await heartbeat.beat();
   const stopRetention = new RetentionService({ db: database.db, config }).schedule(now, app.log);
 
+  // Letzte Absicherung: ein unbehandelter Fehler wird protokolliert, beendet aber nicht alle laufenden Spiele.
+  process.on('unhandledRejection', (err: unknown) => {
+    app.log.error({ err }, 'unhandled rejection');
+  });
+
   await app.listen({ port: config.port, host: config.host });
 
   let stopping = false;

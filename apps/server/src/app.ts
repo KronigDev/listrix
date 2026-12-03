@@ -165,12 +165,20 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       rooms,
       notes,
       now,
+      log: app.log,
       ...(deps.realtime?.disconnectGraceMs === undefined
         ? {}
         : { disconnectGraceMs: deps.realtime.disconnectGraceMs }),
     });
     app.addHook('preClose', async () => {
       await realtime.close();
+    });
+    // Abmelden, Passwortwechsel, Sperren, Rollenwechsel, Sitzungswiderruf: Regie-Sockets sofort neu prüfen.
+    app.addHook('onResponse', async (req) => {
+      if (req.method === 'GET' || !/^\/api\/(auth|admin\/users)\b/u.test(req.url)) return;
+      await realtime.revalidateHosts().catch((err: unknown) => {
+        app.log.error({ err }, 'host revalidation failed');
+      });
     });
     app.addHook('onClose', async () => {
       timers.clearAll();
