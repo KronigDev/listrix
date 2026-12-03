@@ -469,6 +469,20 @@ describe('private notes', () => {
     });
   });
 
+  test('a new round starts with an empty list', async () => {
+    const notes = new NotesService({ db: t.db.db, games });
+    const tb = await table({ rounds: 2 });
+    const me = tb.players[0] ?? '';
+    await games.startGame(tb.roomId);
+    await tb.host({ type: 'round.intro' });
+    await notes.update(tb.roomId, me, [item('Runde 1')]);
+    await tb.host({ type: 'round.skip' });
+    expect((await tb.state()).phase).toBe('round_prep');
+    expect(await notes.get(tb.roomId, me)).toHaveLength(1);
+    await tb.host({ type: 'round.intro' });
+    expect(await notes.get(tb.roomId, me)).toEqual([]);
+  });
+
   test('notes are not editable in the lobby and are per player', async () => {
     const notes = new NotesService({ db: t.db.db, games });
     const tb = await table();

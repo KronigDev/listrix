@@ -531,6 +531,24 @@ export class RoomService {
     kind: 'spectate' | 'display',
     token: string,
   ): Promise<{ roomId: string; roomName: string }> {
+    const room = await this.#linkRoom(kind, token);
+    return { roomId: room.id, roomName: room.name };
+  }
+
+  /** Präsentationslink: zeigt in der Lobby, wie man beitritt (Code, Adresse, QR). Zuschauerlinks bekommen das nicht. */
+  async displayInfo(
+    token: string,
+  ): Promise<{ roomId: string; roomName: string; code: string; joinUrl: string }> {
+    const room = await this.#linkRoom('display', token);
+    return { roomId: room.id, roomName: room.name, code: room.code, joinUrl: this.joinUrl(room.code) };
+  }
+
+  async displayQrSvg(token: string): Promise<string> {
+    const room = await this.#linkRoom('display', token);
+    return QRCode.toString(this.joinUrl(room.code), { type: 'svg', margin: 1, errorCorrectionLevel: 'M' });
+  }
+
+  async #linkRoom(kind: 'spectate' | 'display', token: string): Promise<RoomRow> {
     const valid = /^[\w-]{20,64}$/u.test(token);
     const col = kind === 'spectate' ? rooms.spectatorToken : rooms.displayToken;
     const [room] = valid
@@ -542,6 +560,6 @@ export class RoomService {
       : [];
     if (!room || (kind === 'spectate' && !room.spectatorsEnabled))
       throw new AppError('NOT_FOUND', 404, 'Link ungültig');
-    return { roomId: room.id, roomName: room.name };
+    return room;
   }
 }

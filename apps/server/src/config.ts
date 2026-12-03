@@ -1,4 +1,8 @@
+import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
+
+/** Pfade relativ zu diesem Checkout, unabhängig vom Arbeitsverzeichnis. */
+const fromRepo = (p: string) => fileURLToPath(new URL(`../../../${p}`, import.meta.url));
 
 const bool = z.enum(['true', 'false']).transform((v) => v === 'true');
 const int = (def: number, min: number, max: number) => z.coerce.number().int().min(min).max(max).default(def);
@@ -23,8 +27,8 @@ const EnvSchema = z.object({
   TRUST_PROXY: z.string().default('false'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
   DATA_DIR: z.string().default('./data'),
-  WEB_DIST_DIR: z.string().default('./dist/web'),
-  CONTENT_DIR: z.string().default('./content/question-sets'),
+  WEB_DIST_DIR: z.string().default(fromRepo('apps/web/dist')),
+  CONTENT_DIR: z.string().default(fromRepo('content/question-sets')),
   SESSION_IDLE_HOURS: int(12, 1, 24 * 30),
   SESSION_ABSOLUTE_DAYS: int(14, 1, 365),
   NOTES_RETENTION_HOURS: int(1, 0, 24 * 365),

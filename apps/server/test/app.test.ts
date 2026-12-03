@@ -161,6 +161,12 @@ describe('bearer requests', () => {
 });
 
 describe('single page app', () => {
+  test('defaults point at the web build and shipped content of this checkout', () => {
+    const c = loadConfig({ PUBLIC_ORIGIN: 'http://localhost:8080', DATABASE_URL: 'postgres://x' });
+    expect(c.webDistDir.replaceAll('\\', '/')).toMatch(/apps\/web\/dist$/u);
+    expect(c.contentDir.replaceAll('\\', '/')).toMatch(/content\/question-sets$/u);
+  });
+
   test('serves index.html for client routes and caches hashed assets', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'listrix-web-'));
     mkdirSync(join(dir, 'assets'));
@@ -171,6 +177,7 @@ describe('single page app', () => {
     expect(page.statusCode).toBe(200);
     expect(page.body).toContain('<title>Listrix</title>');
     expect(page.headers['cache-control']).toBe('no-store');
+    expect(page.headers['content-security-policy']).toContain("script-src 'self'");
     const asset = await app.inject('/assets/app-abc123.js');
     expect(asset.headers['cache-control']).toContain('immutable');
     expect((await app.inject('/api/missing')).statusCode).toBe(404);
