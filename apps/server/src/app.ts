@@ -1,0 +1,129 @@
+import { randomBytes, randomUUID } from 'node:crypto';
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+import cookie from '@fastify/cookie';
+import helmet from '@fastify/helmet';
+import rateLimit from '@fastify/rate-limit';
+import fastifyStatic from '@fastify/static';
+import Fastify, { type FastifyBaseLogger, type FastifyInstance, type FastifyServerOptions } from 'fastify';
+import type { Config } from './config.ts';
+import { AppError, codeForStatus, type ErrorBody } from './http/errors.ts';
+import { CSP_DIRECTIVES, CSRF_COOKIE, csrfGuard } from './http/security.ts';
+
+export interface Pingable {
+  ping(): Promise<void>;
+}
+
+export interface AppDeps {
+  config: Config;
+  db: Pingable;
+  logger?: FastifyBaseLogger;
+  clock?: () => number;
+}
+
+export const BODY_LIMIT = 1024 * 1024;
+
+export const LOG_REDACT = [
+  'req.headers.cookie',
+  'req.headers.authorization',
+  'req.headers["x-listrix-csrf"]',
+  'res.headers["set-cookie"]',
+  '*.password',
+  '*.token',
+  '*.pin',
+];
+
+function trustProxyOption(config: Config): FastifyServerOptions['trustProxy'] {
+  const tp = config.trustProxy;
+  if (typeof tp === 'number') return (_addr: string, hop: number) => hop < tp;
+  return tp;
+}
+
+export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
+  const { config } = deps;
+  const base: FastifyServerOptions = {
+    bodyLimit: BODY_LIMIT,
+    trustProxy: trustProxyOption(config),
+    genReqId: () => randomUUID(),
+    requestIdHeader: false,
+  };
+  const app: FastifyInstance = deps.logger
+    ? Fastify({ ...base, loggerInstance: deps.logger })
+    : Fastify({ ...base, logger: { level: config.logLevel, redact: LOG_REDACT } });
+
+  app.addHook('onRequest', async (req, reply) => {
+    void reply.header('x-request-id', req.id);
+    await Promise.resolve();
+  });
+
+  await app.register(cookie);
+  await app.register(helmet, {
+    contentSecurityPolicy: { useDefaults: false, directives: CSP_DIRECTIVES },
+    crossOriginEmbedderPolicy: false,
+    hsts: config.secureCookies ? { maxAge: 15552000 } : false,
+  });
+  await app.register(rateLimit, { global: false });
+  app.addHook('preHandler', csrfGuard(config.publicOrigin));
+
+  app.setErrorHandler((err: Error & { statusCode?: number; code?: string }, req, reply) => {
+    const status = err instanceof AppError ? err.status : (err.statusCode ?? 500);
+    const code = err instanceof AppError ? err.code : codeForStatus(status);
+    if (status >= 500) req.log.error({ err }, 'request failed');
+    const body: ErrorBody = {
+      error: {
+        code,
+        message: status >= 500 ? 'Interner Fehler' : err.message,
+        requestId: req.id,
+        ...(err instanceof AppError && err.details !== undefined ? { details: err.details } : {}),
+      },
+    };
+    return reply.status(status).send(body);
+  });
+
+  app.get('/api/health', () => ({ status: 'ok' }));
+  app.get('/api/ready', async (_req, reply) => {
+    try {
+      await deps.db.ping();
+      return { status: 'ready' };
+    } catch {
+      return reply.status(503).send({ status: 'unavailable' });
+    }
+  });
+  app.get('/api/session/csrf', (req, reply) => {
+    const existing = req.cookies[CSRF_COOKIE];
+    const token =
+      existing && /^[\w-]{43}$/u.test(existing) ? existing : randomBytes(32).toString('base64url');
+    void reply.setCookie(CSRF_COOKIE, token, {
+      path: '/',
+      sameSite: 'strict',
+      secure: config.secureCookies,
+      httpOnly: false,
+    });
+    return { token };
+  });
+
+  const webRoot = resolve(config.webDistDir);
+  const hasWeb = existsSync(resolve(webRoot, 'index.html'));
+  if (hasWeb) {
+    await app.register(fastifyStatic, {
+      root: webRoot,
+      wildcard: false,
+      setHeaders(res, path) {
+        void res.header(
+          'cache-control',
+          /[\\/]assets[\\/]/u.test(path) ? 'public, max-age=31536000, immutable' : 'no-store',
+        );
+      },
+    });
+  }
+
+  app.setNotFoundHandler((req, reply) => {
+    if (!req.url.startsWith('/api/') && !req.url.startsWith('/socket.io') && hasWeb && req.method === 'GET') {
+      return reply.header('cache-control', 'no-store').sendFile('index.html');
+    }
+    const body: ErrorBody = { error: { code: 'NOT_FOUND', message: 'Nicht gefunden', requestId: req.id } };
+    return reply.status(404).send(body);
+  });
+
+  return app;
+}

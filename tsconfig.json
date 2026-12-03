@@ -1,4 +1,9 @@
 {
   "files": [],
-  "references": [{ "path": "packages/shared" }, { "path": "packages/game-engine" }, { "path": "scripts" }]
+  "references": [
+    { "path": "packages/shared" },
+    { "path": "packages/game-engine" },
+    { "path": "scripts" },
+    { "path": "apps/server" }
+  ]
 }
