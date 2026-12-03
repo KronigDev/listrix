@@ -64,6 +64,7 @@ docs/game-state-machine.md
 **Files:** Wurzeldateien wie oben; `packages/shared` und `packages/game-engine` mit `package.json`, `tsconfig.json`, `src/index.ts`, je ein Smoke-Test.
 
 **Interfaces:**
+
 - Produces: Skripte `pnpm typecheck` (tsc -b), `pnpm lint`, `pnpm format:check`, `pnpm test` (vitest run, alle Projekte). Pakete exportieren Quellcode direkt (`"exports": {".": "./src/index.ts"}`) – Build erfolgt in Plan 2/4 über den Server-Bundler.
 
 - [ ] **Step 1:** Wurzel-`package.json` (`"packageManager": "pnpm@12.26.0"`, `"engines": {"node": ">=24.11"}`, exakte devDependency-Versionen aus der Spec), `pnpm-workspace.yaml` (`apps/*`, `packages/*`), `.npmrc` (`save-exact=true`), `tsconfig.base.json` (Constraints oben, `target ES2024`, `module/moduleResolution NodeNext` bzw. `Bundler` für web später), `eslint.config.js` (typescript-eslint `strictTypeChecked`, `projectService`), `.prettierrc.json` (`printWidth 110`, `singleQuote`), `.gitignore`, `.gitattributes` (`* text=auto eol=lf`), `.editorconfig`.
@@ -74,6 +75,7 @@ docs/game-state-machine.md
 ### Task 2: Antworterkennung (`@listrix/shared/matching`)
 
 **Interfaces:**
+
 - Produces:
   - `normalize(input: string): string` – NFKC, `toLocaleLowerCase('de')`, Satzzeichen/Bindestriche → Leerzeichen, Whitespace zusammenfassen, trimmen.
   - `fold(input: string): string` – `normalize` + ä→ae, ö→oe, ü→ue, ß→ss, sonstige Diakritika entfernen (NFD + `\p{M}` entfernen), Leerzeichen entfernen.
@@ -98,6 +100,7 @@ docs/game-state-machine.md
 ### Task 3: Schemas für Konfiguration und Fragen
 
 **Interfaces:**
+
 - Produces (`@listrix/shared`):
   - `GameConfigSchema` (Zod, `.strict()`), `type GameConfig = z.infer<…>`, `DEFAULT_GAME_CONFIG: GameConfig`. Felder und Standards:
     `mode: 'classic'|'round_robin'|'ranking'='classic'`, `rounds: int 1–50 = 5`, `thinkingSeconds: int 10–600 | null = 60`,
@@ -120,34 +123,115 @@ docs/game-state-machine.md
 ### Task 4: Engine-Typen, `createGame`, Lobby-Kommandos
 
 **Interfaces:**
+
 - Consumes: `GameConfig`, `Question` aus `@listrix/shared`.
 - Produces (`src/types.ts`):
   ```ts
-  type Phase = 'lobby'|'round_prep'|'round_intro'|'thinking'|'thinking_done'|'player_select'|'answering'
-    |'answer_submitted'|'answer_review'|'round_resolution'|'standings'|'finished'|'paused'|'aborted';
+  type Phase =
+    | 'lobby'
+    | 'round_prep'
+    | 'round_intro'
+    | 'thinking'
+    | 'thinking_done'
+    | 'player_select'
+    | 'answering'
+    | 'answer_submitted'
+    | 'answer_review'
+    | 'round_resolution'
+    | 'standings'
+    | 'finished'
+    | 'paused'
+    | 'aborted';
   type Actor = { role: 'host' } | { role: 'player'; playerId: string } | { role: 'system' };
-  interface PlayerState { id: string; name: string; avatarSeed: string; joinOrder: number; ready: boolean;
-    thinkingDone: boolean; sittingOut: boolean; removed: boolean; score: number;
-    stats: { correct: number; wrong: number; duplicates: number; passes: number; timeouts: number } }
-  interface TimerState { kind: 'thinking'|'answer'; durationMs: number|null; deadlineAt: number|null;
-    remainingMs: number|null; running: boolean; expired: boolean }
-  interface Attempt { id: string; playerId: string; text: string; source: 'player'|'host'; noteItemId: string|null;
-    verdict: 'pending'|'correct'|'wrong'|'duplicate'|'pass'|'timeout'; answerId: string|null; points: number; at: number }
-  interface Reveal { answerId: string; byPlayerId: string|null; points: number; at: number }
-  interface RoundState { index: number; questionIndex: number; tiebreak: boolean; order: string[]; activePlayerId: string|null;
-    failedSinceCorrect: string[]; wrongThisTurn: number; attempts: Attempt[]; reveals: Reveal[];
-    assignedAnswerId: string|null; endReason: 'all_found'|'all_failed'|'attempt_limit'|'host'|null }
-  interface GameState { id: string; version: number; config: GameConfig; questions: Question[]; players: PlayerState[];
-    phase: Phase; round: RoundState|null; roundsPlayed: number; timer: TimerState|null;
-    paused: { resumePhase: Phase } | null; roundScores: { roundIndex: number; scores: Record<string, number> }[];
-    undoStack: UndoEntry[]; tiebreakPlayerIds: string[] | null; createdAt: number }
-  interface UndoEntry { command: Command['type']; state: Omit<GameState,'undoStack'> }
-  type ScoreDelta = { playerId: string; delta: number; reason: 'correct'|'penalty'|'adjust'|'undo'|'round_repeat'; roundIndex: number|null; attemptId: string|null }
-  type TimerIntent = { kind: 'none' } | { kind: 'clear' } | { kind: 'set'; deadlineAt: number; version: number };
+  interface PlayerState {
+    id: string;
+    name: string;
+    avatarSeed: string;
+    joinOrder: number;
+    ready: boolean;
+    thinkingDone: boolean;
+    sittingOut: boolean;
+    removed: boolean;
+    score: number;
+    stats: { correct: number; wrong: number; duplicates: number; passes: number; timeouts: number };
+  }
+  interface TimerState {
+    kind: 'thinking' | 'answer';
+    durationMs: number | null;
+    deadlineAt: number | null;
+    remainingMs: number | null;
+    running: boolean;
+    expired: boolean;
+  }
+  interface Attempt {
+    id: string;
+    playerId: string;
+    text: string;
+    source: 'player' | 'host';
+    noteItemId: string | null;
+    verdict: 'pending' | 'correct' | 'wrong' | 'duplicate' | 'pass' | 'timeout';
+    answerId: string | null;
+    points: number;
+    at: number;
+  }
+  interface Reveal {
+    answerId: string;
+    byPlayerId: string | null;
+    points: number;
+    at: number;
+  }
+  interface RoundState {
+    index: number;
+    questionIndex: number;
+    tiebreak: boolean;
+    order: string[];
+    activePlayerId: string | null;
+    failedSinceCorrect: string[];
+    wrongThisTurn: number;
+    attempts: Attempt[];
+    reveals: Reveal[];
+    assignedAnswerId: string | null;
+    endReason: 'all_found' | 'all_failed' | 'attempt_limit' | 'host' | null;
+  }
+  interface GameState {
+    id: string;
+    version: number;
+    config: GameConfig;
+    questions: Question[];
+    players: PlayerState[];
+    phase: Phase;
+    round: RoundState | null;
+    roundsPlayed: number;
+    timer: TimerState | null;
+    paused: { resumePhase: Phase } | null;
+    roundScores: { roundIndex: number; scores: Record<string, number> }[];
+    undoStack: UndoEntry[];
+    tiebreakPlayerIds: string[] | null;
+    createdAt: number;
+  }
+  interface UndoEntry {
+    command: Command['type'];
+    state: Omit<GameState, 'undoStack'>;
+  }
+  type ScoreDelta = {
+    playerId: string;
+    delta: number;
+    reason: 'correct' | 'penalty' | 'adjust' | 'undo' | 'round_repeat';
+    roundIndex: number | null;
+    attemptId: string | null;
+  };
+  type TimerIntent =
+    { kind: 'none' } | { kind: 'clear' } | { kind: 'set'; deadlineAt: number; version: number };
   type DomainEvent = { type: string; at: number; data: Record<string, unknown> };
-  type ApplyResult = { ok: true; state: GameState; events: DomainEvent[]; scoreDeltas: ScoreDelta[]; timer: TimerIntent }
-                   | { ok: false; error: ErrorCode; message?: string };
-  interface Ctx { now: number; actor: Actor; random: () => number; newId: () => string }
+  type ApplyResult =
+    | { ok: true; state: GameState; events: DomainEvent[]; scoreDeltas: ScoreDelta[]; timer: TimerIntent }
+    | { ok: false; error: ErrorCode; message?: string };
+  interface Ctx {
+    now: number;
+    actor: Actor;
+    random: () => number;
+    newId: () => string;
+  }
   ```
   `Command` = diskriminierte Union mit optionalem `expectedVersion?: number` auf jedem Kommando:
   `player.add {playerId,name,avatarSeed}` (system) · `player.remove {playerId}` · `player.rename {playerId,name}` · `player.reorder {order: string[]}` · `player.sitOut {playerId, sittingOut}` · `player.ready {ready}` (player) · `game.start` · `round.intro` · `round.skip` · `thinking.start` · `thinking.done {done}` (player) · `thinking.end` · `timer.pause` · `timer.resume` · `timer.adjust {deltaMs}` · `timer.reset` · `timer.expire {expectedVersion}` (system) · `turns.open` · `turn.start {playerId}` · `turn.switch {playerId}` · `turn.skip` · `answer.submit {text, noteItemId|null}` (player) · `answer.record {text}` · `answer.assign {answerId|null}` · `answer.judge {verdict:'correct'|'wrong'|'duplicate', answerId|null}` · `answer.pass` (aktiver player oder host) · `round.end` · `reveal.one {answerId}` · `reveal.all` · `standings.show` · `round.next` · `round.repeat` · `score.adjust {playerId, delta, reason}` · `game.pause` · `game.resume` · `game.end` · `game.abort` · `undo`.
@@ -163,6 +247,7 @@ docs/game-state-machine.md
 ### Task 5: Rundenstart, Überlegungsphase, Timer
 
 **Interfaces:**
+
 - Produces: Handler `round.intro` (round_prep → round_intro), `round.skip` (round_prep|round_intro → nächste Frage `round_prep`, oder `finished`, wenn keine weitere Runde; zählt nicht als gespielt), `thinking.start` (round_intro → thinking, Timer `thinking` mit `durationMs = (question.thinkingSeconds ?? config.thinkingSeconds) * 1000` oder unbegrenzt), `thinking.done` (player, thinking), `thinking.end` (thinking → thinking_done, Timer `clear`), `timer.pause|resume|adjust|reset`, `timer.expire`.
 - Helfer `notesEditable(state: GameState): boolean` – true in `round_intro` und `thinking` sowie (wenn `!lockNotesAfterThinking`) in allen Rundenphasen bis `round_resolution`; exportiert für den Server.
 - Timer-Regeln: `adjust` verschiebt `deadlineAt` bzw. `remainingMs`, Untergrenze 0 → bei 0 sofort wie `expire`; `reset` setzt auf `durationMs` und läuft; unbegrenzter Timer: pause/adjust/reset → `INVALID_TRANSITION`. Jede Timeränderung liefert `TimerIntent.set` mit neuer `version`. `timer.expire` mit `expectedVersion ≠ version` → `STALE_VERSION` (Server verwirft still). Ablauf in `thinking`: Phase `thinking_done`. `autoEndThinking` und alle nicht aussetzenden Spieler `thinkingDone` → automatisch `thinking_done`.
@@ -174,6 +259,7 @@ docs/game-state-machine.md
 ### Task 6: Züge, Antworten, Bewertung, Spielmodi, Rundenende
 
 **Interfaces:**
+
 - Produces:
   - `order.ts`: `computeTurnOrder(state: GameState, ctx: Ctx): string[]` (manual/join: Basisreihenfolge `players` nach Array-Reihenfolge bzw. joinOrder; random: Fisher-Yates mit `ctx.random`; rotate: Basis um `round.index` rotiert; score: aufsteigend nach `score`, Gleichstand nach Basis) – nur Spieler `!removed && !sittingOut`, im Stechen nur `tiebreakPlayerIds`. `nextEligiblePlayer(state: GameState, fromId: string|null): string|null` zyklisch, überspringt entfernte/aussetzende, `null` wenn keiner.
   - `modes.ts`: `interface ModeStrategy { pointsFor(q: Question, answerId: string, cfg: GameConfig): number; staysActiveAfterCorrect: boolean }`; classic: `answer.points ?? cfg.pointsPerAnswer`, bleibt aktiv; round_robin: gleiche Punkte, wechselt; ranking: bei `q.ordered` und `rankScoring` ascending → `rank`, descending → `answers.length − rank + 1`, flat/ungeordnet → `points ?? pointsPerAnswer`; Wechsel nach jeder Antwort. `getMode(mode): ModeStrategy`.
@@ -209,6 +295,7 @@ docs/game-state-machine.md
 ### Task 7: Auflösung, Zwischenstand, Folgerunden, Spielende, Stechen
 
 **Interfaces:**
+
 - Produces: `round.end` (thinking … answer_review → round_resolution, `endReason 'host'`); `reveal.one`/`reveal.all` (round_resolution; Reveals mit `byPlayerId null`, 0 Punkte; bereits aufgedeckt → `ALREADY_REVEALED`); `standings.show` (round_resolution → standings, schreibt `roundScores` der Runde); `round.next` (standings → round_prep der nächsten Frage oder `finished`, wenn `roundsPlayed === min(config.rounds, questions.length)`; bei `tieBreak 'tiebreak_round'`, Gleichstand an Platz 1 und unbenutzter Reservefrage → Stechrunde mit `tiebreak: true` und `tiebreakPlayerIds`; ohne Reserve → `finished` mit geteiltem Sieg); `round.repeat` (round_resolution|standings → round_prep gleicher Frage, kompensierende ScoreDeltas `round_repeat` für alle Punkte dieser Runde, Spielerstatistiken der Runde zurückgesetzt); `game.end` (beliebige Nicht-Endphase → finished); `game.abort` (→ aborted). `undoStack` wird bei `round.next`, `game.end`, `game.abort` geleert.
 - `results.ts`: `computeResults(state: GameState): { ranking: { playerId: string; name: string; score: number; place: number; correct: number; wrong: number; successRate: number; perRound: number[] }[]; winners: string[] }` – Platz nach Score absteigend, Gleichstand = gleicher Platz (Standard-Wettkampf-Rangfolge 1,1,3), `successRate = correct / (correct + wrong + duplicates)` oder 0, entfernte Spieler ausgeschlossen.
 
@@ -219,6 +306,7 @@ docs/game-state-machine.md
 ### Task 8: Pause, Punktekorrektur, Undo
 
 **Interfaces:**
+
 - Produces: `game.pause` (alle Phasen außer lobby/finished/aborted/paused; Timer läuft → pausiert, `paused.resumePhase`); `game.resume` (paused → resumePhase, Timer läuft weiter mit Restzeit, Intent `set`); während `paused` sind nur `game.resume`, `game.end`, `game.abort`, `score.adjust`, `player.*` (außer ready) und `timer.adjust` erlaubt – in `TRANSITIONS` kodiert. `score.adjust {playerId, delta: int −1000…1000 ≠ 0, reason ≤200}` → ScoreDelta `adjust`. `undo`: nimmt obersten Eintrag, stellt State wieder her (Version = aktuelle + 1, nicht die alte!), liefert ScoreDeltas `undo` = Differenz der Scores je Spieler, Timer-Intent passend zur wiederhergestellten Phase (laufender Timer → neu berechnete `deadlineAt = now + verbleibende Zeit zum Snapshot-Zeitpunkt`), leerer Stapel → `NOTHING_TO_UNDO`. Reversibel: `turn.*`, `answer.*` (außer submit), `round.end`, `reveal.*`, `thinking.end`, `turns.open`, `score.adjust`, `player.sitOut`, `standings.show`.
 - `computeResumeRemaining`: Snapshot speichert `timer.remainingMs` zum Zeitpunkt des Kommandos (bei laufendem Timer `deadlineAt − ctx.now`).
 
@@ -229,6 +317,7 @@ docs/game-state-machine.md
 ### Task 9: Projektionen, Leak-Schutz, Fuzz-Invarianten, State-Machine-Doku
 
 **Interfaces:**
+
 - Produces (`projection.ts`):
   - `projectHost(state): HostView` – alles außer `undoStack` (stattdessen `undoAvailable: number` und `lastUndoable: Command['type']|null`), plus `pendingMatch: MatchResult|null` für den offenen Versuch (via `matchAnswer` mit `config.fuzzyThreshold`).
   - `projectPlayer(state, playerId): PlayerView` und `projectPublic(state): PublicView` mit identischer Basis `PublicView = { gameId, version, phase, pausedFrom: Phase|null, config: Pick<GameConfig,'mode'|'rounds'|'showAnswerCount'|'answerSeconds'|'thinkingSeconds'>, roundNumber, totalRounds, question: { prompt, category, description, hints, source, asOf, ordered, answerCount: number|null, mediaRef } | null, slots: ({ index, rank: number|null, revealed: { text, byPlayerId, points } | null })[] | null, players: { id, name, avatarSeed, score, ready, thinkingDone, sittingOut, isActive }[], activePlayerId, timer: TimerState|null, lastAttempt: { playerId, verdict, text: string|null, answerText: string|null } | null, roundEndReason, results: ReturnType<typeof computeResults> | null }`; `PlayerView` ergänzt `me: { playerId, canAnswer: boolean, notesEditable: boolean }`.

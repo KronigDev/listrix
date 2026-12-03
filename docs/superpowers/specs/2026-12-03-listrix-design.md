@@ -15,7 +15,7 @@ zeigt nur Öffentliches. Qualitätsmaßstab: fühlt sich an wie ein ausgereiftes
 **Ziele:** vollständig spielbare Show mit drei Modi, autoritativer Server, nichts Geheimes beim Client, PostgreSQL als
 einzige Persistenz, `docker compose up -d --build` unter Linux, echte Tests.
 
-**Nicht-Ziele:** horizontale Skalierung, Konten für Spieler, Medien-Uploads in v1 (nur optionale Medien-*Referenzen*
+**Nicht-Ziele:** horizontale Skalierung, Konten für Spieler, Medien-Uploads in v1 (nur optionale Medien-_Referenzen_
 als Text/URL ohne serverseitigen Abruf → kein SSRF-Risiko), Mandantenfähigkeit.
 
 **Anti-Ziele:** generische KI-Optik; Lösungen, die per DevTools sichtbar sind; Spielzustände, die nach einem Fehler
@@ -23,32 +23,32 @@ dauerhaft kaputt sind; erfundene Testergebnisse, Statistiken oder Quellen.
 
 ## 2. Versionen (neueste stabile, geprüft am 2026-12-03)
 
-| Komponente | Version | Anmerkung |
-|---|---|---|
-| Node.js | 26 LTS (Image `node:26.14.0-alpine`) | Lokal läuft Node 24.11; Code bleibt kompatibel zu `>=24.11`, Container und CI nutzen 26 |
-| pnpm | 12.26.0 | über `packageManager` gepinnt |
-| PostgreSQL | 19.0 (`postgres:19.0-alpine`) | offizielles Image |
-| TypeScript | 6.0.3 | **Abweichung:** TS 7.0.2 ist aktuell, hat aber keine stabile Compiler-API; `typescript-eslint` 8.74 verlangt `<6.1`. Upgrade, sobald typescript-eslint TS 7 unterstützt |
-| React / React DOM | 19.3.1 | |
-| Vite / @vitejs/plugin-react | 8.4.1 / 6.3.1 | |
-| Tailwind CSS | 4.3.5 (`@tailwindcss/vite`) | |
-| radix-ui | 1.8.1 | Primitive für Dialog, Popover, Dropdown, Tabs, Tooltip, Switch, Select |
-| motion | 14.14.0 | |
-| react-router | 8.5.3 | |
-| @tanstack/react-query | 5.108.4 | nur HTTP-Daten (Bibliothek, Admin); Spielzustand kommt über Socket |
-| @dnd-kit/core / sortable | 6.3.1 / 10.0.0 | |
-| i18next / react-i18next | 27.2.10 / 18.0.3 | de (Standard) + en |
-| Fastify | 5.12.8 + @fastify/cookie, helmet, rate-limit, static | |
-| Socket.IO | 4.8.4 | |
-| Zod | 4.6.7 | gemeinsame Schemas |
-| Drizzle ORM / Kit | 0.45.4 / 0.31.11 | 1.0 ist erst RC → stabile 0.45 |
-| pg | 8.23.1 | Pool |
-| @node-rs/argon2 | 2.2.2 | Argon2id, Prebuilds für musl/arm64 |
-| pino | 10.4.0 | strukturierte Logs (Fastify-Logger) |
-| Vitest | 5.1.2 | |
-| Playwright | 1.65.2 | |
-| @testcontainers/postgresql | 12.2.2 | echtes PostgreSQL 19 in Integrationstests |
-| ESLint / typescript-eslint / Prettier | 10.16.0 / 8.74.0 / 3.10.2 | |
+| Komponente                            | Version                                              | Anmerkung                                                                                                                                                               |
+| ------------------------------------- | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Node.js                               | 26 LTS (Image `node:26.14.0-alpine`)                 | Lokal läuft Node 24.11; Code bleibt kompatibel zu `>=24.11`, Container und CI nutzen 26                                                                                 |
+| pnpm                                  | 12.26.0                                              | über `packageManager` gepinnt                                                                                                                                           |
+| PostgreSQL                            | 19.0 (`postgres:19.0-alpine`)                        | offizielles Image                                                                                                                                                       |
+| TypeScript                            | 6.0.3                                                | **Abweichung:** TS 7.0.2 ist aktuell, hat aber keine stabile Compiler-API; `typescript-eslint` 8.74 verlangt `<6.1`. Upgrade, sobald typescript-eslint TS 7 unterstützt |
+| React / React DOM                     | 19.3.1                                               |                                                                                                                                                                         |
+| Vite / @vitejs/plugin-react           | 8.4.1 / 6.3.1                                        |                                                                                                                                                                         |
+| Tailwind CSS                          | 4.3.5 (`@tailwindcss/vite`)                          |                                                                                                                                                                         |
+| radix-ui                              | 1.8.1                                                | Primitive für Dialog, Popover, Dropdown, Tabs, Tooltip, Switch, Select                                                                                                  |
+| motion                                | 14.14.0                                              |                                                                                                                                                                         |
+| react-router                          | 8.5.3                                                |                                                                                                                                                                         |
+| @tanstack/react-query                 | 5.108.4                                              | nur HTTP-Daten (Bibliothek, Admin); Spielzustand kommt über Socket                                                                                                      |
+| @dnd-kit/core / sortable              | 6.3.1 / 10.0.0                                       |                                                                                                                                                                         |
+| i18next / react-i18next               | 27.2.10 / 18.0.3                                     | de (Standard) + en                                                                                                                                                      |
+| Fastify                               | 5.12.8 + @fastify/cookie, helmet, rate-limit, static |                                                                                                                                                                         |
+| Socket.IO                             | 4.8.4                                                |                                                                                                                                                                         |
+| Zod                                   | 4.6.7                                                | gemeinsame Schemas                                                                                                                                                      |
+| Drizzle ORM / Kit                     | 0.45.4 / 0.31.11                                     | 1.0 ist erst RC → stabile 0.45                                                                                                                                          |
+| pg                                    | 8.23.1                                               | Pool                                                                                                                                                                    |
+| @node-rs/argon2                       | 2.2.2                                                | Argon2id, Prebuilds für musl/arm64                                                                                                                                      |
+| pino                                  | 10.4.0                                               | strukturierte Logs (Fastify-Logger)                                                                                                                                     |
+| Vitest                                | 5.1.2                                                |                                                                                                                                                                         |
+| Playwright                            | 1.65.2                                               |                                                                                                                                                                         |
+| @testcontainers/postgresql            | 12.2.2                                               | echtes PostgreSQL 19 in Integrationstests                                                                                                                               |
+| ESLint / typescript-eslint / Prettier | 10.16.0 / 8.74.0 / 3.10.2                            |                                                                                                                                                                         |
 
 ## 3. Struktur
 
@@ -84,7 +84,7 @@ apply(state: GameState, cmd: Command, ctx: { now: number; actor: Actor; random: 
   richtiger Antwort, Timer (`deadlineAt` oder `remainingMs` bei Pause), Pausenstapel (`resumePhase`), Undo-Stapel,
   Punktestände (abgeleitet aus Buchungen im State), Version.
 - **Phasen:** `lobby, round_prep, round_intro, thinking, thinking_done, player_select, answering, answer_submitted,
-  answer_review, round_resolution, standings, finished, paused, aborted`. Übergangstabelle mit Rollenrecht je Kommando;
+answer_review, round_resolution, standings, finished, paused, aborted`. Übergangstabelle mit Rollenrecht je Kommando;
   alles andere → `INVALID_TRANSITION` / `FORBIDDEN`.
 - **Modi** sind Strategien (`classic`, `round_robin`, `ranking`) mit Hooks: `afterCorrect`, `afterWrong`,
   `pointsFor(answer)`. Eine Engine, keine Duplikate.
@@ -105,10 +105,10 @@ apply(state: GameState, cmd: Command, ctx: { now: number; actor: Actor; random: 
 
 - PostgreSQL 19, Drizzle-Schema + generierte SQL-Migrationen (versioniert im Repo).
 - Tabellen (Auswahl): `users, sessions, setup_tokens, question_sets, question_set_versions (unveränderlicher JSONB-
-  Snapshot), questions, answers, answer_aliases, rooms, room_invitations, room_participants, game_sessions (state
-  JSONB, version int, status), score_transactions, answer_attempts, game_events (action_id UNIQUE pro Raum,
-  payload, state_before für Undo-Audit), private_notes (participant_id, round_index, items JSONB), game_history,
-  instance_settings, audit_log`. Rollen als Enum-Spalte `role` (admin|moderator) mit CHECK; eine eigene
+Snapshot), questions, answers, answer_aliases, rooms, room_invitations, room_participants, game_sessions (state
+JSONB, version int, status), score_transactions, answer_attempts, game_events (action_id UNIQUE pro Raum,
+payload, state_before für Undo-Audit), private_notes (participant_id, round_index, items JSONB), game_history,
+instance_settings, audit_log`. Rollen als Enum-Spalte `role` (admin|moderator) mit CHECK; eine eigene
   Rollentabelle wäre bei zwei festen Rollen Überbau – dokumentierte Abweichung.
 - **Jede Spielaktion:** In-Prozess-Warteschlange pro Raum (Reihenfolge) → Transaktion → `SELECT … FOR UPDATE` auf
   `game_sessions` → Versionsprüfung → `apply` → State, Events, Buchungen, Versuche schreiben → COMMIT → erst dann
