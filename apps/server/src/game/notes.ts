@@ -66,6 +66,17 @@ export async function markNotesUsed(
   }
 }
 
+/** Neue Runde = neue Frage: private Listen des Spiels werden beim Rundenstart geleert (in derselben Transaktion). */
+export async function resetNotesOnNewRound(
+  tx: Executor,
+  gameId: string,
+  before: GameState,
+  after: GameState,
+): Promise<void> {
+  if (after.phase !== 'round_intro' || before.phase === 'round_intro') return;
+  await tx.delete(privateNotes).where(eq(privateNotes.gameId, gameId));
+}
+
 export class NotesService {
   readonly #db: Db;
   readonly #games: GameService;

@@ -1,6 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import de from '../src/locales/de.json';
-import en from '../src/locales/en.json';
+import { de, en } from '../src/lib/locales.ts';
 
 function flatten(obj: unknown, prefix = ''): Map<string, unknown> {
   const out = new Map<string, unknown>();

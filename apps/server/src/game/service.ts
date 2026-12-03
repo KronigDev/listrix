@@ -23,7 +23,7 @@ import {
   scoreTransactions,
 } from '../db/schema.ts';
 import { buildGameSnapshot } from '../question-sets/service.ts';
-import { markNotesUsed } from './notes.ts';
+import { markNotesUsed, resetNotesOnNewRound } from './notes.ts';
 import { RoomQueue } from './queue.ts';
 
 export type ExecuteError = ErrorCode | 'UNAVAILABLE' | 'DUPLICATE_ACTION';
@@ -345,6 +345,7 @@ export class GameService {
           }
           await this.#upsertAttempts(tx, game.id, r.state);
           await markNotesUsed(tx, game.id, game.state, r.state);
+          await resetNotesOnNewRound(tx, game.id, game.state, r.state);
           out.committed = {
             roomId: input.roomId,
             gameId: game.id,
