@@ -31,6 +31,7 @@ import type { Db } from '../db/pool.ts';
 import type { NoteItem, NotesService } from '../game/notes.ts';
 import type { Committed, GameService } from '../game/service.ts';
 import { participantCookie, type RoomService } from '../rooms/service.ts';
+import { hasPollutionKeys } from './guard.ts';
 import { SlidingWindow } from './rate.ts';
 
 type Conn =
@@ -218,6 +219,7 @@ export class RealtimeHub {
   async #onCommand(socket: LxSocket, payload: unknown): Promise<CommandAck> {
     const { conn } = socket.data;
     if (!socket.data.commands.hit(this.#d.now())) return { ok: false, error: 'RATE_LIMITED' };
+    if (hasPollutionKeys(payload)) return { ok: false, error: 'INVALID_PAYLOAD' };
     const parsed = GameCommandPayloadSchema.safeParse(payload);
     if (!parsed.success) return { ok: false, error: 'INVALID_PAYLOAD' };
     let actor: Actor;
@@ -248,6 +250,7 @@ export class RealtimeHub {
     const { conn } = socket.data;
     if (conn.kind !== 'player') return { ok: false, error: 'FORBIDDEN' };
     if (!socket.data.notes.hit(this.#d.now())) return { ok: false, error: 'RATE_LIMITED' };
+    if (hasPollutionKeys(payload)) return { ok: false, error: 'INVALID_PAYLOAD' };
     const parsed = NotesUpdatePayloadSchema.safeParse(payload);
     if (!parsed.success) return { ok: false, error: 'INVALID_PAYLOAD' };
     const r = await this.#d.notes.update(conn.roomId, conn.participantId, parsed.data.items);
