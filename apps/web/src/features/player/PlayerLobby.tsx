@@ -5,20 +5,18 @@ import { Avatar, Button, cx } from '../../ui/index.ts';
 
 interface LobbyProps {
   view: PlayerView;
-  roomName: string;
   onReady: (ready: boolean) => void;
   busy: boolean;
 }
 
 /** Lobby: Raum, eigene Plakette, Bereit-Schalter und wer schon da ist. */
-export function PlayerLobby({ view, roomName, onReady, busy }: LobbyProps) {
+export function PlayerLobby({ view, onReady, busy }: LobbyProps) {
   const { t } = useTranslation();
   const me = view.players.find((p) => p.id === view.me.playerId);
   const ready = me?.ready ?? false;
   return (
     <div className="grid gap-6">
       <section className="grid gap-2">
-        <p className="text-sm text-muted">{roomName}</p>
         <h1 className="font-display text-2xl font-semibold">{t('player.lobby.title')}</h1>
         <p className="text-muted">{t('player.lobby.body')}</p>
       </section>

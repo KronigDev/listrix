@@ -60,7 +60,7 @@ export function Board({ view }: { view: PlayerView }) {
           {t('player.board.empty')}
         </p>
       ) : (
-        <ol className="grid gap-1.5 xs:grid-cols-2">
+        <ol className="grid grid-cols-2 gap-1.5">
           {slots.map((slot) => (
             <SlotPlate
               key={slot.index}
@@ -81,8 +81,8 @@ function SlotPlate({ slot, by, duplicate }: { slot: Slot; by: string | null; dup
   const r: RevealedAnswer | null = slot.revealed;
   if (!r) {
     return (
-      <li className="flex min-h-11 items-center gap-3 rounded-sm border border-dashed border-board-muted/60 px-3 text-board-muted">
-        <span className="lx-num w-6 text-sm font-semibold">{number}</span>
+      <li className="flex min-h-11 items-center gap-2 rounded-sm border border-dashed border-board-muted/60 px-2.5 text-board-muted">
+        <span className="lx-num text-sm font-semibold">{number}</span>
         <span className="sr-only">{t('player.board.hidden')}</span>
       </li>
     );
@@ -90,23 +90,22 @@ function SlotPlate({ slot, by, duplicate }: { slot: Slot; by: string | null; dup
   return (
     <li
       className={cx(
-        'lx-plate flex min-h-11 items-center gap-3 px-3 py-1.5 text-ink',
+        'lx-plate flex min-h-11 items-center gap-2 px-2.5 py-1.5 text-ink',
         duplicate && 'lx-state-conflict border-warning',
       )}
     >
-      <span className="lx-num w-6 text-sm font-semibold text-muted">{number}</span>
+      <span className="lx-num self-start pt-0.5 text-sm font-semibold text-muted">{number}</span>
       <span className="min-w-0 flex-1">
         <span className="block font-medium break-words">{r.text}</span>
-        {by ? (
-          <span className="block text-xs text-muted">{t('player.board.foundBy', { name: by })}</span>
+        {duplicate ? (
+          <span className="flex items-center gap-1 text-xs font-medium text-warning">
+            <Repeat2 aria-hidden strokeWidth={1.5} className="size-3.5 shrink-0" />
+            {t('player.board.duplicate')}
+          </span>
+        ) : by ? (
+          <span className="block truncate text-xs text-muted">{t('player.board.foundBy', { name: by })}</span>
         ) : null}
       </span>
-      {duplicate ? (
-        <span className="inline-flex items-center gap-1 text-xs font-medium text-warning">
-          <Repeat2 aria-hidden strokeWidth={1.5} className="size-3.5" />
-          {t('player.board.duplicate')}
-        </span>
-      ) : null}
     </li>
   );
 }

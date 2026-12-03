@@ -109,6 +109,7 @@ function PlayerGame({ roomId, roomName }: { roomId: string; roomName: string }) 
       {game.view ? (
         <PlayerHeader
           view={game.view}
+          roomName={roomName}
           status={game.status}
           serverOffsetMs={game.serverOffsetMs}
           onLeave={() => {
@@ -120,7 +121,6 @@ function PlayerGame({ roomId, roomName }: { roomId: string; roomName: string }) 
       {game.view ? (
         <GameBody
           roomId={roomId}
-          roomName={roomName}
           view={game.view}
           send={game.send}
           notesIn={game.notesIn}
@@ -153,7 +153,6 @@ function PlayerGame({ roomId, roomName }: { roomId: string; roomName: string }) 
 
 interface BodyProps {
   roomId: string;
-  roomName: string;
   view: PlayerView;
   send: (c: Command) => Promise<{ ok: true; version: number } | { ok: false; error: string }>;
   notesIn: NoteItem[] | null;
@@ -166,7 +165,7 @@ type Busy = 'ready' | 'done' | 'submit' | 'pass' | null;
  * Inhalt je Phase. Bleibt über Broadcasts hinweg gemountet; Eingaben (Antwortentwurf, Notizfeld) liegen in
  * stabilen Komponenten und werden durch neue Ansichten nie zurückgesetzt.
  */
-function GameBody({ roomId, roomName, view, send, notesIn, saveNotes }: BodyProps) {
+function GameBody({ roomId, view, send, notesIn, saveNotes }: BodyProps) {
   const { t } = useTranslation();
   const phase = effectivePhase(view);
   const meId = view.me.playerId;
@@ -232,7 +231,6 @@ function GameBody({ roomId, roomName, view, send, notesIn, saveNotes }: BodyProp
         {phase === 'lobby' ? (
           <PlayerLobby
             view={view}
-            roomName={roomName}
             busy={busy === 'ready'}
             onReady={(ready) => void run('ready', { type: 'player.ready', ready })}
           />

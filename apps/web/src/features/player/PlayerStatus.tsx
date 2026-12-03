@@ -25,13 +25,14 @@ export function effectivePhase(view: PlayerView): Phase {
 
 interface HeaderProps {
   view: PlayerView;
+  roomName: string;
   status: ConnStatus;
   serverOffsetMs: number;
   onLeave: () => void;
 }
 
 /** Kopf: Runde, Phase, Timer, eigene Punkte, Verbindung, Verlassen. Bleibt oben haften. */
-export function PlayerHeader({ view, status, serverOffsetMs, onLeave }: HeaderProps) {
+export function PlayerHeader({ view, roomName, status, serverOffsetMs, onLeave }: HeaderProps) {
   const { t } = useTranslation();
   const me = view.players.find((p) => p.id === view.me.playerId);
   const live = status === 'live';
@@ -42,7 +43,7 @@ export function PlayerHeader({ view, status, serverOffsetMs, onLeave }: HeaderPr
           <p className="truncate text-sm font-semibold">
             {view.roundNumber !== null
               ? t('player.round', { n: view.roundNumber, total: view.totalRounds })
-              : t('player.phase.lobby')}
+              : roomName}
             {view.tiebreak ? <span className="font-normal text-muted"> · {t('player.tiebreak')}</span> : null}
           </p>
           <p className="truncate text-xs text-muted">
