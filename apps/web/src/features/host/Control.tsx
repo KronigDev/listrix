@@ -70,8 +70,11 @@ export function Control({ view, socket, cmd }: Props) {
   const perform = async (a: ControlAction): Promise<boolean> => {
     if (a.group === 'judge') {
       const attempt = pendingAttempt(view);
-      if (!attempt || judged.current === attempt.id) return false;
-      judged.current = attempt.id;
+      if (!attempt) return false;
+      // Sperre je Versuch und Version: Doppeldruck bleibt wirkungslos, nach „Rückgängig“ (neue Version) wieder frei.
+      const key = `${attempt.id}@${String(view.version)}`;
+      if (judged.current === key) return false;
+      judged.current = key;
       const ok = await cmd.run(a.command, 'judge');
       if (!ok) judged.current = null;
       return ok;

@@ -12,6 +12,7 @@ import { io } from 'socket.io-client';
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import { offsetFromSamples, type ClockSample } from './clock.ts';
 import type { NoteItem } from './notes.ts';
+import { uuid } from './uuid.ts';
 
 /** Minimaler Socket-Vertrag – Socket.IO im Browser, ein Fake in Tests. */
 export interface SocketLike {
@@ -201,7 +202,7 @@ export class GameClient<V extends VersionedView> {
       this.#auth.kind === 'host' && command.expectedVersion === undefined && view
         ? { ...command, expectedVersion: view.version }
         : command;
-    const payload = { actionId: crypto.randomUUID(), command: cmd };
+    const payload = { actionId: uuid(), command: cmd };
     for (let attempt = 0; attempt < 3; attempt++) {
       const r = await this.#ask<CommandAck>(CLIENT_EVENTS.command, payload);
       if (r !== TIMEOUT) return r;
@@ -210,6 +211,9 @@ export class GameClient<V extends VersionedView> {
   }
 
   async saveNotes(items: NoteItem[]): Promise<NotesAck> {
+    // Offline nicht puffern: sonst kommen alle Stände auf einmal und laufen ins Ratenlimit.
+    // Nach der Wiederverbindung schickt der Server seine Liste; useNotes speichert dann den lokalen Stand.
+    if (this.#snap.status !== 'live') return { ok: false, error: 'TIMEOUT' };
     const r = await this.#ask<NotesAck>(CLIENT_EVENTS.notes, { items });
     return r === TIMEOUT ? { ok: false, error: 'TIMEOUT' } : r;
   }

@@ -93,6 +93,25 @@ describe('live control desk', () => {
     ]);
   });
 
+  test('after undo the same attempt can be judged again', async () => {
+    const user = userEvent.setup();
+    const view = hostView(['Anna', 'Ben'], SUBMITTED);
+    const { sock, commands } = await openControl(view);
+    await user.keyboard('{Enter}');
+    await waitFor(() => {
+      expect(commands().filter((c) => c.type === 'answer.judge')).toHaveLength(1);
+    });
+    // Undo stellt denselben Versuch mit neuer Version wieder her.
+    act(() => {
+      sock.fire(SERVER_EVENTS.state, { view: { ...view, version: view.version + 2 }, serverNow: 1_000_000 });
+    });
+    await new Promise((r) => setTimeout(r, 30));
+    await user.keyboard('f');
+    await waitFor(() => {
+      expect(commands().filter((c) => c.type === 'answer.judge')).toHaveLength(2);
+    });
+  });
+
   test('space does not toggle timer while typing in the manual answer field', async () => {
     const user = userEvent.setup();
     const { commands } = await openControl(hostView(['Anna', 'Ben'], TURN));

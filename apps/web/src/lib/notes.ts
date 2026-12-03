@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { NotesAck } from '@listrix/shared';
+import { uuid } from './uuid.ts';
 
 export interface NoteItem {
   id: string;
@@ -26,9 +27,12 @@ export function parseLines(text: string, existing: NoteItem[]): string[] {
   return out;
 }
 
-/** Lokal ist Quelle der Wahrheit; der Server ersetzt nur eine leere Liste und liefert sonst nur `used`-Markierungen. */
-export function mergeServerNotes(local: NoteItem[], server: NoteItem[]): NoteItem[] {
-  if (local.length === 0) return server;
+/**
+ * Lokal ist Quelle der Wahrheit; der Server ersetzt nur eine leere, unberührte Liste und liefert sonst nur
+ * `used`-Markierungen. `touched`: der Spieler hat die Liste dieser Runde schon geändert (auch geleert).
+ */
+export function mergeServerNotes(local: NoteItem[], server: NoteItem[], touched = false): NoteItem[] {
+  if (local.length === 0 && !touched) return server;
   const used = new Set(server.filter((i) => i.used).map((i) => i.id));
   return local.map((i) => (used.has(i.id) && !i.used ? { ...i, used: true } : i));
 }
@@ -36,23 +40,30 @@ export function mergeServerNotes(local: NoteItem[], server: NoteItem[]): NoteIte
 interface Stored {
   scope: string;
   items: NoteItem[];
+  touched?: boolean;
 }
+
+const sameList = (a: NoteItem[], b: NoteItem[]) =>
+  a.length === b.length &&
+  a.every((x, i) => x.id === b[i]?.id && x.text === b[i].text && x.used === b[i].used);
 
 const keyOf = (roomId: string) => `listrix.notes.${roomId}`;
 
-function load(roomId: string, scope: string): NoteItem[] {
+function load(roomId: string, scope: string): { items: NoteItem[]; touched: boolean } {
   try {
     const raw = sessionStorage.getItem(keyOf(roomId));
     const s = raw ? (JSON.parse(raw) as Stored) : null;
-    return s && s.scope === scope && Array.isArray(s.items) ? s.items : [];
+    return s && s.scope === scope && Array.isArray(s.items)
+      ? { items: s.items, touched: s.touched === true }
+      : { items: [], touched: false };
   } catch {
-    return [];
+    return { items: [], touched: false };
   }
 }
 
-function store(roomId: string, scope: string, items: NoteItem[]): void {
+function store(roomId: string, scope: string, items: NoteItem[], touched: boolean): void {
   try {
-    sessionStorage.setItem(keyOf(roomId), JSON.stringify({ scope, items } satisfies Stored));
+    sessionStorage.setItem(keyOf(roomId), JSON.stringify({ scope, items, touched } satisfies Stored));
   } catch {
     /* Speicher voll oder gesperrt: Server bleibt Sicherung */
   }
@@ -71,8 +82,10 @@ export function useNotes(roomId: string, src: NotesSource) {
   const { notesIn, saveNotes, editable, scope } = src;
   const [state, setState] = useState(() => ({
     scope,
-    items: load(roomId, scope),
+    ...load(roomId, scope),
     lastIn: null as NoteItem[] | null,
+    /** Server kennt den lokalen Stand nicht (z. B. nach Wiederverbindung): einmal speichern. */
+    resync: false,
   }));
   const [saving, setSaving] = useState(false);
   const [lock, setLock] = useState({ server: false, editable });
@@ -83,23 +96,27 @@ export function useNotes(roomId: string, src: NotesSource) {
   }, [saveNotes]);
 
   // Abgeleiteter Zustand während des Renderns (statt Effekte): neue Runde, neuer Server-Stand, Sperre aufgehoben.
-  if (state.scope !== scope) setState({ scope, items: load(roomId, scope), lastIn: null });
-  else if (notesIn && notesIn !== state.lastIn)
-    setState({ ...state, items: mergeServerNotes(state.items, notesIn), lastIn: notesIn });
+  // Bei Rundenwechsel gilt eine noch anliegende Serverliste als verbraucht – sie gehört zur alten Runde.
+  if (state.scope !== scope) setState({ scope, ...load(roomId, scope), lastIn: notesIn, resync: false });
+  else if (notesIn && notesIn !== state.lastIn) {
+    const merged = mergeServerNotes(state.items, notesIn, state.touched);
+    setState({ ...state, items: merged, lastIn: notesIn, resync: !sameList(merged, notesIn) });
+  }
   if (lock.editable !== editable) setLock({ server: editable ? false : lock.server, editable });
   const items = state.scope === scope ? state.items : [];
   const serverLocked = lock.server;
 
   useEffect(() => {
-    store(roomId, state.scope, state.items);
-  }, [roomId, state.scope, state.items]);
+    store(roomId, state.scope, state.items, state.touched);
+  }, [roomId, state.scope, state.items, state.touched]);
 
   const locked = !editable || serverLocked;
 
   useEffect(() => {
-    if (!dirty.current) return;
+    if (!dirty.current && !state.resync) return;
     const timer = setTimeout(() => {
       dirty.current = false;
+      if (state.resync) setState((st) => ({ ...st, resync: false }));
       setSaving(true);
       void saveRef.current(state.items).then((ack) => {
         setSaving(false);
@@ -109,7 +126,7 @@ export function useNotes(roomId: string, src: NotesSource) {
     return () => {
       clearTimeout(timer);
     };
-  }, [state.items]);
+  }, [state.items, state.resync]);
 
   const change = useCallback(
     (fn: (items: NoteItem[]) => NoteItem[], allowWhenLocked = false) => {
@@ -118,7 +135,7 @@ export function useNotes(roomId: string, src: NotesSource) {
         const next = fn(s.items);
         if (next === s.items) return s;
         dirty.current = true;
-        return { ...s, items: next };
+        return { ...s, items: next, touched: true };
       });
     },
     [locked],
@@ -131,17 +148,13 @@ export function useNotes(roomId: string, src: NotesSource) {
     add: (text: string) => {
       change((cur) => {
         const [t] = parseLines(text.replace(/[\r\n\t]+/gu, ' '), cur);
-        return t && cur.length < NOTES_MAX
-          ? [...cur, { id: crypto.randomUUID(), text: t, used: false }]
-          : cur;
+        return t && cur.length < NOTES_MAX ? [...cur, { id: uuid(), text: t, used: false }] : cur;
       });
     },
     addMany: (text: string) => {
       change((cur) => {
         const lines = parseLines(text, cur).slice(0, NOTES_MAX - cur.length);
-        return lines.length
-          ? [...cur, ...lines.map((t) => ({ id: crypto.randomUUID(), text: t, used: false }))]
-          : cur;
+        return lines.length ? [...cur, ...lines.map((t) => ({ id: uuid(), text: t, used: false }))] : cur;
       });
     },
     update: (id: string, text: string) => {

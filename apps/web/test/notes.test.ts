@@ -102,6 +102,42 @@ describe('private notes', () => {
     expect(saveNotes).toHaveBeenCalledTimes(1);
   });
 
+  test("a new round does not adopt the previous round's server notes", () => {
+    const old = [item('Rom')];
+    const h = setup({ notesIn: old, scope: 'g1:1' });
+    expect(h.result.current.items.map((i) => i.text)).toEqual(['Rom']);
+    h.rerender({ notesIn: old, editable: true, scope: 'g1:2' });
+    expect(h.result.current.items).toEqual([]);
+  });
+
+  test('after reconnect local notes the server lacks are saved again', async () => {
+    vi.useFakeTimers();
+    const h = setup({ scope: 'g1:7' });
+    act(() => {
+      h.result.current.add('Offline-Eintrag');
+    });
+    await act(() => vi.advanceTimersByTimeAsync(1000));
+    const before = h.saves.length;
+    h.rerender({ notesIn: [], editable: true, scope: 'g1:7' });
+    await act(() => vi.advanceTimersByTimeAsync(1000));
+    expect(h.saves.length).toBe(before + 1);
+    expect(h.saves.at(-1)?.map((i) => i.text)).toEqual(['Offline-Eintrag']);
+    vi.useRealTimers();
+  });
+
+  test('a list emptied by the player is not refilled from the server', () => {
+    const h = setup({ scope: 'g1:8' });
+    act(() => {
+      h.result.current.add('Alt');
+    });
+    const id = h.result.current.items[0]?.id ?? '';
+    act(() => {
+      h.result.current.remove(id);
+    });
+    h.rerender({ notesIn: [item('Alt')], editable: true, scope: 'g1:8' });
+    expect(h.result.current.items).toEqual([]);
+  });
+
   test('reorder, update and remove', () => {
     const { result } = setup();
     act(() => {
