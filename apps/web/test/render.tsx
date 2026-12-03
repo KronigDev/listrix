@@ -53,7 +53,7 @@ export const INSTANCE = {
   version: '1.0.0',
   authorName: 'Jane Doe',
   authorUrl: 'https://example.org',
-  repositoryUrl: 'https://github.com/OWNER/listrix',
+  repositoryUrl: 'https://github.com/KronigDev/listrix',
 };
 export const UNAUTH: [number, unknown] = [
   401,

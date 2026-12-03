@@ -48,7 +48,10 @@ offline event.
 ## Enforcement
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be reported to the community leaders
-responsible for enforcement at [INSERT CONTACT METHOD]. All complaints will be reviewed and investigated promptly and
+responsible for enforcement by contacting the maintainers of the
+[KronigDev organization on GitHub](https://github.com/KronigDev) privately, or through GitHub's
+["Report abuse" function](https://docs.github.com/en/communities/maintaining-your-safety-on-github/reporting-abuse-or-spam).
+All complaints will be reviewed and investigated promptly and
 fairly.
 
 All community leaders are obligated to respect the privacy and security of the reporter of any incident.

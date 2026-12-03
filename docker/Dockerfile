@@ -29,7 +29,7 @@ COPY packages/game-engine/package.json packages/game-engine/
 # Web-Frontend bauen (Vite). Typprüfung, Lint und Tests laufen in der CI, nicht im Image-Build.
 FROM manifests AS build
 RUN --mount=type=cache,id=listrix-pnpm-store,target=/pnpm/store \
-    pnpm install --frozen-lockfile --store-dir /pnpm/store --config.strict-dep-builds=false
+    pnpm install --frozen-lockfile --store-dir /pnpm/store
 COPY . .
 RUN pnpm --filter @listrix/web build
 
@@ -37,7 +37,7 @@ RUN pnpm --filter @listrix/web build
 # Ausschließlich die Produktionsabhängigkeiten des Servers (und seiner Workspace-Pakete).
 FROM manifests AS prod-deps
 RUN --mount=type=cache,id=listrix-pnpm-store,target=/pnpm/store \
-    pnpm install --prod --frozen-lockfile --store-dir /pnpm/store --config.strict-dep-builds=false \
+    pnpm install --prod --frozen-lockfile --store-dir /pnpm/store \
       --filter "@listrix/server..."
 
 # ---------------------------------------------------------------------------------------------------------------

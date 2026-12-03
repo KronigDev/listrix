@@ -42,5 +42,5 @@ Erste Version.
 - **Projekt:** CI- und Release-Workflows (Multi-Arch-Image für die GitHub Container Registry mit SBOM und
   Provenance), CodeQL, Dependabot, Issue- und PR-Vorlagen, Dokumentation, Lizenz- und Drittanbieterhinweise.
 
-[Unreleased]: https://github.com/OWNER/listrix/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/OWNER/listrix/releases/tag/v0.1.0
+[Unreleased]: https://github.com/KronigDev/listrix/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/KronigDev/listrix/releases/tag/v0.1.0

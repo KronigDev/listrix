@@ -5,9 +5,7 @@
 Bitte melde Sicherheitslücken **vertraulich** und nicht als öffentliches Issue, Pull Request oder in einer
 Diskussion. Nutze dafür die private Meldefunktion von GitHub (Security Advisories) des Repositorys:
 
-<https://github.com/OWNER/listrix/security/advisories/new>
-
-(`OWNER` ist ein Platzhalter, bis das Repository veröffentlicht ist.)
+<https://github.com/KronigDev/listrix/security/advisories/new>
 
 Hilfreich sind:
 

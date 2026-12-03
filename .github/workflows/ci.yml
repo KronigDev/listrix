@@ -40,7 +40,7 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: pnpm
       # Build-Skripte von Abhängigkeiten sind nicht freigegeben; pnpm 12 bricht sonst mit ERR_PNPM_IGNORED_BUILDS ab.
-      - run: pnpm install --frozen-lockfile --config.strict-dep-builds=false
+      - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm format:check

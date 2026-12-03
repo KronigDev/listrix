@@ -129,7 +129,7 @@ Docker für PostgreSQL in Tests.
 ## Installation mit Docker
 
 ```sh
-git clone https://github.com/OWNER/listrix.git listrix && cd listrix
+git clone https://github.com/KronigDev/listrix.git listrix && cd listrix
 cp .env.example .env && chmod 600 .env
 # Datenbankpasswörter erzeugen (nur Hex-Zeichen, sie stehen in Datenbank-URLs):
 sed -i "s/^LISTRIX_DB_OWNER_PASSWORD=$/LISTRIX_DB_OWNER_PASSWORD=$(openssl rand -hex 32)/" .env
@@ -139,7 +139,7 @@ sed -i "s/^LISTRIX_DB_APP_PASSWORD=$/LISTRIX_DB_APP_PASSWORD=$(openssl rand -hex
 docker compose up -d --build
 ```
 
-`OWNER` ist ein Platzhalter für den Ort des Repositorys. Kontrolle:
+Kontrolle:
 
 ```sh
 docker compose ps                            # listrix-app und listrix-db: healthy, listrix-migrate: exited (0)
@@ -151,7 +151,7 @@ Der Stack besteht aus drei Diensten: `listrix-db` (PostgreSQL ohne Host-Port im 
 Ausführlich, inklusive Härtung und Datenbankrollen: [docs/operations.md](docs/operations.md).
 
 Statt lokal zu bauen kann ein veröffentlichtes Image verwendet werden: in `.env`
-`LISTRIX_IMAGE=ghcr.io/OWNER/listrix:<version>` setzen, dann `docker compose pull listrix-app` und
+`LISTRIX_IMAGE=ghcr.io/kronigdev/listrix:<version>` setzen, dann `docker compose pull listrix-app` und
 `docker compose up -d --no-build`. Der Release-Workflow (`.github/workflows/release.yml`) baut bei einem Tag
 `v*.*.*` ein Multi-Arch-Image (amd64, arm64) mit SBOM und Provenance-Attestierung.
 
@@ -389,7 +389,7 @@ Sicherheitslücken bitte vertraulich melden, wie in [SECURITY.md](SECURITY.md) b
 ## Entwicklung
 
 ```sh
-npx -y pnpm@12.26.0 install --config.strict-dep-builds=false   # oder pnpm install mit pnpm 12.26.0
+npx -y pnpm@12.26.0 install   # oder pnpm install mit pnpm 12.26.0
 ```
 
 Für einen lokalen Server wird ein PostgreSQL mit den Rollen `listrix_owner` und `listrix_app` benötigt, z. B. als

@@ -18,7 +18,7 @@ const INSTANCE = {
   version: '1.0.0',
   authorName: 'Jane Doe',
   authorUrl: 'https://example.org',
-  repositoryUrl: 'https://github.com/OWNER/listrix',
+  repositoryUrl: 'https://github.com/KronigDev/listrix',
 };
 
 describe('app shell', () => {
@@ -49,8 +49,8 @@ describe('app shell', () => {
     const d = within(dialog);
     expect(d.getByText('1.0.0')).toBeTruthy();
     expect(d.getByRole('link', { name: 'Jane Doe' }).getAttribute('href')).toBe('https://example.org');
-    expect(d.getByRole('link', { name: /github\.com\/OWNER\/listrix/u }).getAttribute('href')).toBe(
-      'https://github.com/OWNER/listrix',
+    expect(d.getByRole('link', { name: /github\.com\/KronigDev\/listrix/u }).getAttribute('href')).toBe(
+      'https://github.com/KronigDev/listrix',
     );
     expect(d.getByText(/MIT/u)).toBeTruthy();
   });
