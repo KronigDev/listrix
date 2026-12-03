@@ -13,12 +13,13 @@ const filter = process.argv[2] ?? '';
 const VIEWPORTS = {
   desktop: { width: 1440, height: 900 },
   tablet: { width: 768, height: 1024 },
-  mobile: { width: 390, height: 844 },
+  mobile: { width: 375, height: 812 },
+  laptop: { width: 1280, height: 800 },
   stage: { width: 1920, height: 1080 },
   stage720: { width: 1280, height: 720 },
 } as const;
 type Vp = keyof typeof VIEWPORTS;
-const APP: Vp[] = ['desktop', 'tablet', 'mobile'];
+const APP: Vp[] = ['desktop', 'laptop', 'tablet', 'mobile'];
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 async function shoot(

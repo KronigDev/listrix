@@ -50,3 +50,22 @@ Befunde des unabhängigen Reviewers (Screenshots + Quellcode gegen DESIGN.md/Sur
 
 Nicht übernommen außerdem: einheitlicher Seitencontainer für alle Bereiche (bewusst unterschiedliche Breiten für
 Lesen, Bearbeiten, Steuern). Nach den Änderungen wurden alle Screenshots neu erzeugt und erneut gesichtet.
+
+## Runde 3 – automatisierte Prüfung (axe, 375 px, Tastatur)
+
+`e2e/a11y.spec.ts` prüft gegen einen echten Stack mit Grenzfällen (12 Spieler, darunter 30 Zeichen lange Namen,
+eine 170 Zeichen lange Frage, 30 Listeneinträge): axe mit den Regeln WCAG 2.0/2.1/2.2 A und AA auf allen
+Hauptansichten in hellem und dunklem Theme sowie während einer laufenden Runde (Steuerpult 1280 px, Spieler 375 px,
+Präsentation 1920 px), horizontalen Überlauf bei 375 px und den Weg vom Start bis zur Spielerliste nur mit der
+Tastatur bei sichtbarem Fokus. Die Screenshots wurden zusätzlich bei 1280 px (Laptop) und 375 px neu erzeugt.
+
+| #   | Befund                                                                         | Entscheidung                                                                                       |
+| --- | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
+| 1   | Sprachknöpfe: sichtbarer Text „DE“ fehlt im zugänglichen Namen (WCAG 2.5.3)    | Name jetzt „DE – Deutsch“                                                                          |
+| 2   | Leerer Repository-Link, wenn `REPOSITORY_URL` nicht gesetzt ist                | Link entfällt, im Info-Dialog steht „—“                                                            |
+| 3   | Sprach-/Theme-Umschalter in der blauen Leiste unter 4,5:1                      | Flächen auf der Leiste dunkel statt hell überlagert                                                |
+| 4   | `aria-label` auf Elementen ohne benennbare Rolle (Punktestand, Raumcode u. a.) | Text für Screenreader als `sr-only`, bzw. `role="img"`/`group` wo es ein Bild bzw. eine Gruppe ist |
+| 5   | Überlauf bei 375 px: einspaltige Grids wuchsen mit langen Namen und Links      | systemisch: einspaltige Grids sind auf `minmax(0, 1fr)` begrenzt                                   |
+| 6   | Überlauf bei 375 px: `sr-only`-Tabellenkopf entkam dem Scroll-Container        | Scroll-Container sind jetzt Bezugsrahmen (`relative`)                                              |
+
+Ergebnis nach den Änderungen: keine axe-Verstöße, kein Überlauf, Tastaturweg vollständig.
