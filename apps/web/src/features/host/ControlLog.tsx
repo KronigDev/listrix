@@ -36,7 +36,10 @@ export function ControlLog({ events, view }: { events: GameEvent[]; view: HostVi
                   {t(`control.ev.${e.type.replaceAll('.', '_')}`, {
                     defaultValue: e.type,
                     name: name(data.playerId),
-                    text: typeof data.text === 'string' ? data.text : '',
+                    text:
+                      typeof data.text === 'string'
+                        ? data.text
+                        : (view.round?.attempts.find((a) => a.id === data.attemptId)?.text ?? '…'),
                     points: typeof data.points === 'number' ? data.points : '',
                     delta,
                     type: e.type,

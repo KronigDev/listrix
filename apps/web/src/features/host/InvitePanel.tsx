@@ -66,15 +66,14 @@ function CopyField({
           className="size-9"
         />
         {onRotate ? (
-          <Button
-            size="sm"
+          <IconButton
+            label={t('lobby.rotate')}
             icon={<RefreshCw strokeWidth={1.5} />}
-            busy={rotating}
+            size="sm"
+            disabled={rotating}
             onClick={onRotate}
-            className="h-9"
-          >
-            {t('lobby.rotate')}
-          </Button>
+            className="size-9"
+          />
         ) : null}
       </div>
     </div>

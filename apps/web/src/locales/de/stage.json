@@ -55,6 +55,7 @@
     "sound": {
       "enable": "Ton aktivieren",
       "disable": "Ton aus"
-    }
+    },
+    "score_one": "{{count}} Punkt"
   }
 }

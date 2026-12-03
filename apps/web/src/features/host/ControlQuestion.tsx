@@ -21,7 +21,7 @@ function RecordForm({ run }: { run: Props['run'] }) {
   const [text, setText] = useState('');
   return (
     <form
-      className="flex items-end gap-2"
+      className="grid gap-1.5"
       onSubmit={(e) => {
         e.preventDefault();
         const v = text.trim();
@@ -31,19 +31,22 @@ function RecordForm({ run }: { run: Props['run'] }) {
         });
       }}
     >
-      <Field label={t('control.record')} hint={t('control.recordHint')} className="grid flex-1 gap-1.5">
-        <Input
-          value={text}
-          maxLength={200}
-          autoComplete="off"
-          onChange={(e) => {
-            setText(e.target.value);
-          }}
-        />
-      </Field>
-      <Button type="submit" disabled={!text.trim()}>
-        {t('control.recordSubmit')}
-      </Button>
+      <div className="flex items-end gap-2">
+        <Field label={t('control.record')} className="grid flex-1 gap-1.5">
+          <Input
+            value={text}
+            maxLength={200}
+            autoComplete="off"
+            onChange={(e) => {
+              setText(e.target.value);
+            }}
+          />
+        </Field>
+        <Button type="submit" disabled={!text.trim()}>
+          {t('control.recordSubmit')}
+        </Button>
+      </div>
+      <p className="text-[0.8125rem] text-muted">{t('control.recordHint')}</p>
     </form>
   );
 }

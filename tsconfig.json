@@ -5,6 +5,7 @@
     { "path": "packages/game-engine" },
     { "path": "scripts" },
     { "path": "apps/server" },
-    { "path": "apps/web" }
+    { "path": "apps/web" },
+    { "path": "apps/web/scripts" }
   ]
 }

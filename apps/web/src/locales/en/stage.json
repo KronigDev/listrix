@@ -55,6 +55,7 @@
     "sound": {
       "enable": "Enable sound",
       "disable": "Sound off"
-    }
+    },
+    "score_one": "{{count}} point"
   }
 }

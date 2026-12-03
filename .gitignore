@@ -13,3 +13,6 @@ backups/
 node_modules/
 .tsbuild/
 .claude/worktrees/
+
+# Screenshots der visuellen Abnahme
+apps/web/screens/

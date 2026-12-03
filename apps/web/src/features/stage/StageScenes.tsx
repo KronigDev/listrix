@@ -74,7 +74,9 @@ function Prompt({ view, size }: { view: PublicView; size: 'hero' | 'compact' }) 
               ? 'text-[72px] leading-[1.08]'
               : 'text-2xl leading-tight md:text-4xl'
             : display
-              ? 'line-clamp-2 text-[44px] leading-[1.12]'
+              ? q.prompt.length > 70
+                ? 'line-clamp-3 text-[36px] leading-[1.12]'
+                : 'line-clamp-2 text-[44px] leading-[1.12]'
               : 'text-xl leading-tight md:text-2xl',
         )}
       >

@@ -7,7 +7,7 @@ import { api } from '../../lib/api.ts';
 import { errorMessage } from '../../lib/errors.ts';
 import { useSocketFactory } from '../../lib/socket-context.tsx';
 import { useGameSocket } from '../../lib/socket.ts';
-import { Skeleton } from '../../ui/index.ts';
+import { cx, Skeleton } from '../../ui/index.ts';
 import { FormAlert } from '../public/AuthPanel.tsx';
 import { ConnectionBar, ConnectionEnd } from '../system/Reconnect.tsx';
 import type { RoomInfo } from './InvitePanel.tsx';
@@ -44,7 +44,13 @@ function Room({ id }: { id: string }) {
   return (
     <div>
       <ConnectionBar status={socket.status} />
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-1 px-4 pt-5 sm:px-6">
+      <div
+        className={cx(
+          'mx-auto flex flex-wrap',
+          view && view.phase !== 'lobby' ? 'max-w-[100rem]' : 'max-w-6xl',
+          ' items-center gap-x-3 gap-y-1 px-4 pt-5 sm:px-6',
+        )}
+      >
         <Link
           to="/app"
           className="inline-flex items-center gap-1 rounded-sm text-sm text-muted hover:text-ink"

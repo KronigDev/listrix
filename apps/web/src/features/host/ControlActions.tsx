@@ -34,8 +34,14 @@ function ActionButton({
       )}
       aria-keyshortcuts={a.shortcut === 'Space' ? 'Space' : a.shortcut}
     >
-      <span className="truncate">{t(a.labelKey, a.labelArgs ?? {})}</span>
-      {a.shortcut ? <Kbd>{a.shortcut}</Kbd> : null}
+      <span className={cx('truncate', a.shortcut && 'flex-1 text-left')}>
+        {t(a.labelKey, a.labelArgs ?? {})}
+      </span>
+      {a.shortcut ? (
+        <span className="hidden lg:inline-flex">
+          <Kbd>{a.shortcut}</Kbd>
+        </span>
+      ) : null}
     </Button>
   );
 }
@@ -80,7 +86,7 @@ export function ControlActions({ actions, isBusy, onRun }: Props) {
               key={a.id}
               a={a}
               size="sm"
-              className={a.shortcut ? 'col-span-2' : undefined}
+              className={a.id === 'timer.minus' || a.id === 'timer.plus' ? undefined : 'col-span-2'}
               {...props}
             />
           ))}

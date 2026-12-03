@@ -322,6 +322,7 @@
       "player_ready": "{{name}} ist bereit",
       "score_adjusted": "Punkte für {{name}}: {{delta}}",
       "generic": "{{type}}"
-    }
+    },
+    "points_one": "{{count}} Punkt"
   }
 }
