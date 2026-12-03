@@ -226,6 +226,51 @@ describe('commands', () => {
     expect(f2).toEqual(f1);
   });
 
+  test('retrying an action whose COMMIT was ambiguous re-publishes the current state and re-arms the timer', async () => {
+    const tb = await table();
+    await games.startGame(tb.roomId);
+    for (const type of ['round.intro', 'thinking.start', 'thinking.end', 'turns.open'] as const) {
+      expect(await tb.host({ type })).toMatchObject({ ok: true });
+    }
+    // Erster Versuch: COMMIT gelingt, aber die Bestätigung samt Broadcast geht verloren (z. B. Verbindungsabbruch).
+    const lost = new GameService({ db: t.db.db, now: clock.fn, random: Math.random, log: silent });
+    const actionId = randomUUID();
+    const cmd: Command = {
+      type: 'turn.start',
+      playerId: tb.players[0] ?? '',
+      expectedVersion: (await tb.state()).version,
+    };
+    const first = await lost.execute({
+      roomId: tb.roomId,
+      actor: { role: 'host' },
+      actorRef: hostId,
+      actionId,
+      command: cmd,
+    });
+    expect(first).toMatchObject({ ok: true });
+    const current = await tb.state();
+    expect(current.timer?.running).toBe(true);
+    expect(current.timer?.deadlineAt).toEqual(expect.any(Number));
+
+    committed.length = 0;
+    const retry = await games.execute({
+      roomId: tb.roomId,
+      actor: { role: 'host' },
+      actorRef: hostId,
+      actionId,
+      command: cmd,
+    });
+    expect(retry).toEqual(first);
+    expect(committed).toHaveLength(1);
+    expect(committed[0]?.state.version).toBe(current.version);
+    expect(committed[0]?.events).toEqual([]);
+    expect(committed[0]?.timer).toEqual({
+      kind: 'set',
+      deadlineAt: current.timer?.deadlineAt,
+      version: current.version,
+    });
+  });
+
   test('db failure is not acknowledged', async () => {
     const tb = await table();
     const before = (await tb.state()).version;

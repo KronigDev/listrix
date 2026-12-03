@@ -71,6 +71,27 @@ function storedResult(r: ExecuteResult): ExecuteResult {
     : { ok: false, error: r.error, ...(r.message === undefined ? {} : { message: r.message }) };
 }
 
+/** Timer-Absicht, die den aktuellen Zustand absichert: laufende Frist (neu) planen, sonst nichts. */
+function timerFor(state: GameState): TimerIntent {
+  const t = state.timer;
+  return t?.running && t.deadlineAt !== null
+    ? { kind: 'set', deadlineAt: t.deadlineAt, version: state.version }
+    : { kind: 'none' };
+}
+
+/** Erneute Veröffentlichung des aktuellen Zustands ohne Ereignisse (keine doppelten Animationen). */
+function republish(roomId: string, game: ActiveGame): Committed {
+  return {
+    roomId,
+    gameId: game.id,
+    state: game.state,
+    timer: timerFor(game.state),
+    events: [],
+    command: null,
+    actor: null,
+  };
+}
+
 /**
  * Autoritativer Spielbetrieb: Warteschlange pro Raum → Transaktion mit Zeilensperre →
  * Idempotenzprüfung → Engine → Persistenz → COMMIT → erst dann Benachrichtigung.
@@ -299,7 +320,13 @@ export class GameService {
             .from(gameEvents)
             .where(and(eq(gameEvents.gameId, game.id), eq(gameEvents.actionId, input.actionId)))
             .limit(1);
-          if (dup) return storedResult(dup.result as ExecuteResult);
+          if (dup) {
+            const replay = storedResult(dup.result as ExecuteResult);
+            // Idempotente Wiederholung einer erfolgreichen Aktion: Der erste Versuch kann committet haben, ohne dass
+            // Broadcast und Timer stattfanden (mehrdeutiges COMMIT). Den aktuellen Stand erneut veröffentlichen.
+            if (replay.ok) out.committed = republish(input.roomId, game);
+            return replay;
+          }
 
           const now = input.now ?? this.#deps.now();
           const r = apply(game.state, input.command, {
