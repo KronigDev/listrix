@@ -47,6 +47,20 @@ test('laufendes Spiel übersteht einen Serverneustart', async ({ browser }) => {
     viewport: { width: 390, height: 844 },
   });
   const page = await ctx.newPage();
+  // Vom Server bestätigte Notiz-Speicherungen: Ack-ID der notes:update-Nachricht → Inhalt.
+  const pendingNotes = new Map<string, string>();
+  const savedNotes: string[] = [];
+  page.on('websocket', (ws) => {
+    ws.on('framesent', (f) => {
+      const m = /^42(\d+)\["notes:update",(.*)\]$/su.exec(String(f.payload));
+      if (m?.[1] && m[2]) pendingNotes.set(m[1], m[2]);
+    });
+    ws.on('framereceived', (f) => {
+      const m = /^43(\d+)\[\{"ok":true/u.exec(String(f.payload));
+      const sent = m?.[1] ? pendingNotes.get(m[1]) : undefined;
+      if (sent) savedNotes.push(sent);
+    });
+  });
   await page.goto(`/join/${room.code}`);
   await page.getByLabel('Dein Name').fill('Rita');
   await page.getByRole('button', { name: 'Mitspielen' }).click();
@@ -77,9 +91,8 @@ test('laufendes Spiel übersteht einen Serverneustart', async ({ browser }) => {
     await add.fill(n);
     await add.press('Enter');
   }
-  // Debounce abwarten, damit der Server die Liste hat
-  await expect(page.getByText('Gespeichert').or(page.getByText('Vor-Neustart-2'))).toBeVisible();
-  await page.waitForTimeout(1500);
+  // Der Server hat die vollständige Liste bestätigt.
+  await expect.poll(() => savedNotes.some((n) => n.includes('Vor-Neustart-2'))).toBe(true);
   const before = await game();
   expect(before?.phase).toBe('thinking');
 

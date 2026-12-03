@@ -25,7 +25,7 @@ let roomB: { id: string; code: string };
 const clients: LiveClient<View>[] = [];
 
 const PW = 'sicherheit-e2e-2026';
-const secretTexts = [...SET.q1.answers.flatMap((a) => [a.text, ...a.aliases])];
+const secretTexts = [SET.q1, SET.q2].flatMap((q) => q.answers.flatMap((a) => [a.text, ...a.aliases]));
 
 async function status(
   method: string,
@@ -45,19 +45,32 @@ async function status(
   return r.status;
 }
 
-async function live(auth: Record<string, unknown>, http?: HttpClient): Promise<LiveClient<View>> {
-  const c = await LiveClient.connect<View>(stack.origin, stack.origin, auth, http?.cookieHeader() ?? '');
+async function live(
+  auth: Record<string, unknown>,
+  http?: HttpClient,
+  onEvent?: (event: string, ...args: unknown[]) => void,
+): Promise<LiveClient<View>> {
+  const c = await LiveClient.connect<View>(
+    stack.origin,
+    stack.origin,
+    auth,
+    http?.cookieHeader() ?? '',
+    onEvent,
+  );
   clients.push(c);
   return c;
 }
 
-/** Sammelt alle Nachrichten eines Sockets als Text. */
-function capture(c: LiveClient<View>): () => string {
+/** Sammelt alle Nachrichten eines Sockets als Text – ab der ersten, auch dem Anfangszustand. */
+function recorder() {
   const seen: string[] = [];
-  c.socket.onAny((_event: string, ...args: unknown[]) => {
-    seen.push(JSON.stringify(args));
-  });
-  return () => seen.join('\n');
+  return {
+    on: (_event: string, ...args: unknown[]) => {
+      seen.push(JSON.stringify(args));
+    },
+    text: () => seen.join('\n'),
+    count: () => seen.length,
+  };
 }
 
 async function join(code: string, name: string): Promise<HttpClient> {
@@ -92,6 +105,7 @@ test.beforeAll(async () => {
       await c.request<{ room: { id: string; code: string } }>('POST', '/api/rooms', {
         name,
         questionSetId,
+        spectatorsEnabled: true,
         config: { rounds: 1 },
       })
     ).room;
@@ -133,15 +147,20 @@ test('Spieler und Präsentation erhalten keine geheimen Lösungen und keine frem
   const p2 = await join(roomA.code, 'Paul');
   const host = await live({ kind: 'host', roomId: roomA.id }, modA);
   const s1 = await live({ kind: 'player', roomId: roomA.id }, p1);
-  const s2 = await live({ kind: 'player', roomId: roomA.id }, p2);
+  const seenP2 = recorder();
+  const seenDisplay = recorder();
+  const seenWatch = recorder();
+  await live({ kind: 'player', roomId: roomA.id }, p2, seenP2.on);
   const { room } = await modA.request<{ room: { displayToken: string; spectatorToken: string | null } }>(
     'GET',
     `/api/rooms/${roomA.id}`,
   );
-  const display = await live({ kind: 'display', token: room.displayToken });
-  const seenP2 = capture(s2);
-  const seenDisplay = capture(display);
+  expect(room.spectatorToken).toBeTruthy();
+  await live({ kind: 'display', token: room.displayToken }, undefined, seenDisplay.on);
+  await live({ kind: 'spectator', token: room.spectatorToken ?? '' }, undefined, seenWatch.on);
   await settle();
+  // Der Anfangszustand wurde mitgeschnitten.
+  for (const r of [seenP2, seenDisplay, seenWatch]) expect(r.count()).toBeGreaterThan(0);
   for (const type of ['game.start', 'round.intro', 'thinking.start'])
     expect(await hostCommand(host, { type }), type).toMatchObject({ ok: true });
   expect(await s1.notes([{ id: randomUUID(), text: 'Pias-Geheimnotiz', used: false }])).toMatchObject({
@@ -152,12 +171,13 @@ test('Spieler und Präsentation erhalten keine geheimen Lösungen und keine frem
   expect(JSON.stringify(host.view)).toContain(SET.q1.answers[0].text);
   // … Spieler und Präsentation nicht.
   for (const text of [...secretTexts, 'Pias-Geheimnotiz']) {
-    expect(seenP2(), `Spieler 2 sah ${text}`).not.toContain(text);
-    expect(seenDisplay(), `Präsentation sah ${text}`).not.toContain(text);
+    expect(seenP2.text(), `Spieler 2 sah ${text}`).not.toContain(text);
+    expect(seenDisplay.text(), `Präsentation sah ${text}`).not.toContain(text);
+    expect(seenWatch.text(), `Zuschauer sah ${text}`).not.toContain(text);
   }
   expect(JSON.stringify(s1.view)).not.toContain(SET.q1.answers[1].text);
   // Notizen-HTTP-Endpunkte gibt es für fremde Spieler nicht: der Socket liefert nur die eigene Liste.
-  expect(seenP2()).not.toContain('Pias-Geheimnotiz');
+  expect(seenP2.text()).not.toContain('Pias-Geheimnotiz');
 });
 
 test('manipulierte Kommandos von Spielern werden abgewiesen', async () => {
@@ -173,7 +193,6 @@ test('manipulierte Kommandos von Spielern werden abgewiesen', async () => {
     ok: boolean;
   };
   expect(bad.ok).toBe(false);
-  const v = s.view?.version ?? -1;
   // „Bereit“ für einen anderen Spieler zu melden ist nicht möglich: playerId kommt aus der Sitzung.
   const other = await join(roomB.code, 'Opfer');
   const os = await live({ kind: 'player', roomId: roomB.id }, other);
@@ -184,7 +203,6 @@ test('manipulierte Kommandos von Spielern werden abgewiesen', async () => {
     await settle();
     expect(os.view?.players.find((x) => x.id === victimId)?.ready ?? false).toBe(false);
   } else expect(r.ok).toBe(false);
-  expect((s.view?.version ?? 0) >= v).toBe(true);
 });
 
 test('doppelte actionId wertet nur einmal; parallele Räume bleiben isoliert', async () => {

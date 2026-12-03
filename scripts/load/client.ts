@@ -94,6 +94,8 @@ export class LiveClient<V extends { version: number }> {
     origin: string,
     auth: Record<string, unknown>,
     cookie: string,
+    /** Sieht jede eingehende Nachricht ab der ersten (vor dem Verbinden registriert). */
+    onEvent?: (event: string, ...args: unknown[]) => void,
   ): Promise<LiveClient<V>> {
     return new Promise((resolve, reject) => {
       const socket = io(base, {
@@ -104,6 +106,7 @@ export class LiveClient<V extends { version: number }> {
         auth,
         extraHeaders: { origin, cookie },
       });
+      if (onEvent) socket.onAny(onEvent);
       const client = new LiveClient<V>(socket);
       socket.once('connect', () => {
         resolve(client);
