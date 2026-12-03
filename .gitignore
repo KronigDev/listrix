@@ -11,3 +11,4 @@ playwright-report/
 .DS_Store
 node_modules/
 .tsbuild/
+.claude/worktrees/

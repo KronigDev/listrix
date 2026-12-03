@@ -4,3 +4,4 @@ docs/auftrag.md
 .tsbuild/
 dist/
 apps/server/drizzle/
+.claude/

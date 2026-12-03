@@ -1,0 +1,254 @@
+import {
+  CLIENT_EVENTS,
+  SERVER_EVENTS,
+  SOCKET_PATH,
+  type CommandAck,
+  type HandshakeAuth,
+  type NotesAck,
+  type PresencePayload,
+  type TimeSyncAck,
+} from '@listrix/shared';
+import { io } from 'socket.io-client';
+import { useEffect, useMemo, useSyncExternalStore } from 'react';
+import { offsetFromSamples, type ClockSample } from './clock.ts';
+import type { NoteItem } from './notes.ts';
+
+/** Minimaler Socket-Vertrag – Socket.IO im Browser, ein Fake in Tests. */
+export interface SocketLike {
+  on(event: string, fn: (...args: never[]) => void): void;
+  emit(event: string, ...args: unknown[]): void;
+  disconnect(): void;
+  active?: boolean;
+}
+export type SocketFactory = (opts: { path: string; auth: HandshakeAuth }) => SocketLike;
+
+export type GameAuth =
+  { kind: 'host' | 'player'; roomId: string } | { kind: 'spectator' | 'display'; token: string };
+export type ConnStatus = 'connecting' | 'live' | 'reconnecting' | 'closed' | 'kicked' | 'replaced' | 'denied';
+export interface GameEvent {
+  type: string;
+  [k: string]: unknown;
+}
+export interface GameSnapshot<V> {
+  view: V | null;
+  status: ConnStatus;
+  presence: PresencePayload;
+  events: GameEvent[];
+  serverOffsetMs: number;
+  notesIn: NoteItem[] | null;
+}
+export interface ClientOptions {
+  connect?: SocketFactory;
+  ackTimeoutMs?: number;
+  /** Proben je Zeitabgleich; 0 schaltet ihn ab (Tests). */
+  syncSamples?: number;
+  syncIntervalMs?: number;
+  now?: () => number;
+  /** false: Verbindung erst mit start() aufbauen (React-Hook). */
+  autoStart?: boolean;
+}
+export type Command = { type: string } & Record<string, unknown>;
+
+const TERMINAL: ConnStatus[] = ['closed', 'kicked', 'replaced', 'denied'];
+const TIMEOUT = Symbol('timeout');
+const EMPTY_PRESENCE: PresencePayload = { connected: [], hostConnected: false };
+
+const defaultFactory: SocketFactory = ({ path, auth }) =>
+  io({ path, auth, withCredentials: true, transports: ['websocket', 'polling'] });
+
+function handshake(auth: GameAuth): HandshakeAuth {
+  return 'roomId' in auth ? { kind: auth.kind, roomId: auth.roomId } : { kind: auth.kind, token: auth.token };
+}
+
+/**
+ * Verbindung zu einem Spielraum. Hält den zuletzt bestätigten Zustand (geordnet nach `version`, neues Spiel setzt zurück),
+ * Präsenz, Ereignisse und den Uhrversatz. Kommandos werden mit stabiler `actionId` bis zu zweimal wiederholt.
+ */
+export class GameClient<V extends { version: number; gameId: string }> {
+  readonly #auth: GameAuth;
+  readonly #factory: SocketFactory;
+  #socket: SocketLike | null = null;
+  readonly #opts: Required<Omit<ClientOptions, 'connect' | 'autoStart'>>;
+  readonly #subs = new Set<() => void>();
+  #snap: GameSnapshot<V> = {
+    view: null,
+    status: 'connecting',
+    presence: EMPTY_PRESENCE,
+    events: [],
+    serverOffsetMs: 0,
+    notesIn: null,
+  };
+  #syncTimer: ReturnType<typeof setInterval> | null = null;
+  #closed = false;
+
+  constructor(auth: GameAuth, factory: SocketFactory = defaultFactory, opts: ClientOptions = {}) {
+    this.#auth = auth;
+    this.#opts = {
+      ackTimeoutMs: opts.ackTimeoutMs ?? 5000,
+      syncSamples: opts.syncSamples ?? 5,
+      syncIntervalMs: opts.syncIntervalMs ?? 30_000,
+      now: opts.now ?? Date.now,
+    };
+    this.#factory = factory;
+    if (opts.autoStart !== false) this.start();
+  }
+
+  /** Baut die Verbindung (erneut) auf – idempotent. */
+  start(): void {
+    if (this.#socket) return;
+    this.#closed = false;
+    this.#socket = this.#factory({ path: SOCKET_PATH, auth: handshake(this.#auth) });
+    this.#wire(this.#socket);
+  }
+
+  subscribe = (fn: () => void): (() => void) => {
+    this.#subs.add(fn);
+    return () => {
+      this.#subs.delete(fn);
+    };
+  };
+  getSnapshot = (): GameSnapshot<V> => this.#snap;
+
+  #set(patch: Partial<GameSnapshot<V>>): void {
+    this.#snap = { ...this.#snap, ...patch };
+    for (const fn of this.#subs) fn();
+  }
+
+  #terminal(status: ConnStatus): void {
+    this.#set({ status });
+  }
+
+  #wire(s: SocketLike): void {
+    s.on('connect', () => {
+      if (TERMINAL.includes(this.#snap.status)) return;
+      this.#set({ status: 'live' });
+      void this.syncTime();
+      if (this.#opts.syncSamples > 0 && !this.#syncTimer) {
+        this.#syncTimer = setInterval(() => void this.syncTime(), this.#opts.syncIntervalMs);
+      }
+    });
+    s.on('disconnect', (reason: string) => {
+      if (TERMINAL.includes(this.#snap.status) || this.#closed) return;
+      this.#set({ status: reason === 'io server disconnect' ? 'denied' : 'reconnecting' });
+    });
+    s.on('connect_error', () => {
+      if (TERMINAL.includes(this.#snap.status)) return;
+      this.#set({ status: s.active === false ? 'denied' : 'reconnecting' });
+    });
+    s.on(SERVER_EVENTS.state, (payload: { view: V; serverNow: number }) => {
+      const cur = this.#snap.view;
+      const v = payload.view;
+      if (cur && cur.gameId === v.gameId && v.version < cur.version) return;
+      this.#set({ view: v });
+    });
+    s.on(SERVER_EVENTS.events, (events: GameEvent[]) => {
+      this.#set({ events: [...this.#snap.events, ...events].slice(-50) });
+    });
+    s.on(SERVER_EVENTS.presence, (p: PresencePayload) => {
+      this.#set({ presence: p });
+    });
+    s.on(SERVER_EVENTS.notes, (p: { items: NoteItem[] }) => {
+      this.#set({ notesIn: p.items });
+    });
+    s.on(SERVER_EVENTS.closed, () => {
+      this.#terminal('closed');
+    });
+    s.on(SERVER_EVENTS.kicked, () => {
+      this.#terminal('kicked');
+    });
+    s.on(SERVER_EVENTS.replaced, () => {
+      this.#terminal('replaced');
+    });
+  }
+
+  #ask<T>(event: string, payload?: unknown): Promise<T | typeof TIMEOUT> {
+    return new Promise((resolve) => {
+      let done = false;
+      const timer = setTimeout(() => {
+        done = true;
+        resolve(TIMEOUT);
+      }, this.#opts.ackTimeoutMs);
+      const cb = (ack: T) => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        resolve(ack);
+      };
+      const sock = this.#socket;
+      if (!sock) {
+        done = true;
+        clearTimeout(timer);
+        resolve(TIMEOUT);
+        return;
+      }
+      if (payload === undefined) sock.emit(event, cb);
+      else sock.emit(event, payload, cb);
+    });
+  }
+
+  async send(command: Command): Promise<CommandAck> {
+    const view = this.#snap.view;
+    const cmd =
+      this.#auth.kind === 'host' && command.expectedVersion === undefined && view
+        ? { ...command, expectedVersion: view.version }
+        : command;
+    const payload = { actionId: crypto.randomUUID(), command: cmd };
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const r = await this.#ask<CommandAck>(CLIENT_EVENTS.command, payload);
+      if (r !== TIMEOUT) return r;
+    }
+    return { ok: false, error: 'TIMEOUT' };
+  }
+
+  async saveNotes(items: NoteItem[]): Promise<NotesAck> {
+    const r = await this.#ask<NotesAck>(CLIENT_EVENTS.notes, { items });
+    return r === TIMEOUT ? { ok: false, error: 'TIMEOUT' } : r;
+  }
+
+  async syncTime(): Promise<void> {
+    const samples: ClockSample[] = [];
+    for (let i = 0; i < this.#opts.syncSamples; i++) {
+      const sentAt = this.#opts.now();
+      const r = await this.#ask<TimeSyncAck>(CLIENT_EVENTS.timeSync);
+      if (r === TIMEOUT || this.#closed) return;
+      samples.push({ sentAt, receivedAt: this.#opts.now(), serverNow: r.serverNow });
+    }
+    if (samples.length > 0) this.#set({ serverOffsetMs: offsetFromSamples(samples) });
+  }
+
+  close(): void {
+    this.#closed = true;
+    if (this.#syncTimer) clearInterval(this.#syncTimer);
+    this.#syncTimer = null;
+    this.#socket?.disconnect();
+    this.#socket = null;
+  }
+}
+
+export interface GameSocketApi<V> extends GameSnapshot<V> {
+  send: (command: Command) => Promise<CommandAck>;
+  saveNotes: (items: NoteItem[]) => Promise<NotesAck>;
+}
+
+/** React-Hook um GameClient; baut die Verbindung beim Mount auf und schließt sie beim Unmount. */
+export function useGameSocket<V extends { version: number; gameId: string }>(
+  auth: GameAuth,
+  opts: ClientOptions = {},
+): GameSocketApi<V> {
+  const key = 'roomId' in auth ? `${auth.kind}:${auth.roomId}` : `${auth.kind}:${auth.token}`;
+  // Verbindung hängt nur an Art und Raum/Token.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const client = useMemo(() => new GameClient<V>(auth, opts.connect, { ...opts, autoStart: false }), [key]);
+  useEffect(() => {
+    client.start();
+    return () => {
+      client.close();
+    };
+  }, [client]);
+  const snap = useSyncExternalStore(client.subscribe, client.getSnapshot);
+  return {
+    ...snap,
+    send: (c) => client.send(c),
+    saveNotes: (items) => client.saveNotes(items),
+  };
+}
