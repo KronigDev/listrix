@@ -214,10 +214,9 @@ export interface Ctx {
 }
 
 export class EngineError extends Error {
-  constructor(
-    readonly code: ErrorCode,
-    message?: string,
-  ) {
+  readonly code: ErrorCode;
+  constructor(code: ErrorCode, message?: string) {
     super(message ?? code);
+    this.code = code;
   }
 }

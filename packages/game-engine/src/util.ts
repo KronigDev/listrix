@@ -14,7 +14,10 @@ import {
 export class Out {
   readonly events: DomainEvent[] = [];
   readonly scoreDeltas: ScoreDelta[] = [];
-  constructor(private readonly now: number) {}
+  private readonly now: number;
+  constructor(now: number) {
+    this.now = now;
+  }
   event(type: string, data: Record<string, unknown> = {}): void {
     this.events.push({ type, at: this.now, data });
   }
