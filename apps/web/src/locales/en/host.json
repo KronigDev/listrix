@@ -321,7 +321,9 @@
       "player_reordered": "Order changed",
       "player_ready": "{{name}} is ready",
       "score_adjusted": "Points for {{name}}: {{delta}}",
-      "generic": "{{type}}"
+      "generic": "{{type}}",
+      "answers_revealedAll": "All solutions revealed",
+      "player_sitOut": "{{name}}: sit-out changed"
     },
     "points_one": "{{count}} point",
     "phaseRail": "Round phases"

@@ -321,7 +321,9 @@
       "player_reordered": "Reihenfolge geändert",
       "player_ready": "{{name}} ist bereit",
       "score_adjusted": "Punkte für {{name}}: {{delta}}",
-      "generic": "{{type}}"
+      "generic": "{{type}}",
+      "answers_revealedAll": "Alle Lösungen aufgedeckt",
+      "player_sitOut": "{{name}}: Aussetzen geändert"
     },
     "points_one": "{{count}} Punkt",
     "phaseRail": "Phasen der Runde"
