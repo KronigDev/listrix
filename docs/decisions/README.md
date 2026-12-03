@@ -12,10 +12,10 @@ die während der Umsetzung getroffenen in je einer Datei pro Plan.
 | [Design-Spezifikation §10](../superpowers/specs/2026-12-03-listrix-design.md#10-calls-die-ich-ohne-rückfrage-getroffen-habe)                  | Ohne Rückfrage getroffene Entscheidungen (Rechteinhaber-Vorschlag, Repository-Platzhalter, TypeScript 6, keine Rollentabelle, Medien nur als Referenz) |
 | [Design-Spezifikation §11](../superpowers/specs/2026-12-03-listrix-design.md#11-nachtrag-2026-12-03-eigene-listen-und-api-für-ki-assistenten) | Eigene Listen, persönliche API-Tokens und Fragenset-API für KI-Assistenten                                                                             |
 | [Plan 2 – Server und PostgreSQL](plan-2-rulings.md)                                                                                           | Rulings zu Schema, Fragensets, Räumen, Echtzeit, Wiederherstellung; zurückgestellte Kleinigkeiten                                                      |
+| [Plan 3 – Branding, Design, Web](plan-3-rulings.md)                                                                                           | Rulings zu Marke, Designwelt, Web-Oberfläche, Echtzeit-Client, Barrierefreiheit; Abschlussprüfung und zurückgestellte Kleinigkeiten                    |
 | [Plan 4 – Betrieb](plan-4-rulings.md)                                                                                                         | Rulings zu Image, Compose, Datenbankrollen, Backup/Restore, CI und Release                                                                             |
 
-Pläne 1 (Fundament und Engine), 3 (Branding, Design, Web) und 5 (QA, Dokumentation) haben keine eigene
-Ruling-Datei; ihre Entscheidungen stehen in den Plänen unter `docs/superpowers/plans/`, in
+Pläne 1 (Fundament und Engine) und 5 (QA, Dokumentation) haben keine eigene Ruling-Datei; ihre Entscheidungen stehen in den Plänen unter `docs/superpowers/plans/`, in
 [STATUS.md](../STATUS.md), [DESIGN.md](../../DESIGN.md) und [BRAND.md](../../BRAND.md).
 
 ## Wichtige Entscheidungen im Überblick

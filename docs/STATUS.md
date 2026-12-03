@@ -1,6 +1,6 @@
 # Arbeitsstand Listrix
 
-Letzte Aktualisierung: 2026-12-03
+Letzte Aktualisierung: 2026-12-04
 
 ## Pläne
 
@@ -8,13 +8,14 @@ Letzte Aktualisierung: 2026-12-03
 | -------------------------- | ------ |
 | 1 Fundament + Game Engine  | fertig |
 | 2 Server + PostgreSQL      | fertig |
-| 3 Branding, Design, Web    | offen  |
+| 3 Branding, Design, Web    | fertig |
 | 4 Betrieb (Docker, Backup) | fertig |
-| 5 QA, Doku, Release        | offen  |
+| 5 QA, Doku, Release        | fertig |
 
 ## Entscheidungen
 
-Siehe `docs/superpowers/specs/2026-12-03-listrix-design.md` §10 und §11 sowie `docs/decisions/plan-2-rulings.md`.
+Siehe `docs/superpowers/specs/2026-12-03-listrix-design.md` §10 und §11, `docs/decisions/` (Pläne 2–4) und
+`docs/FINAL_REPORT.md` (Plan 5 und Gesamtübersicht).
 
 ## Testresultate
 
@@ -34,6 +35,12 @@ Werden je Plan mit Befehl und tatsächlichem Ergebnis eingetragen.
   Admin wieder da, `/api/ready` 200; `verify-backup.sh` → `Backup OK`; dasselbe mit `backup.ps1`/`restore.ps1`
   (falsche Bestätigung bricht ab). `docker compose up -d --wait` → Exit 0. Danach `docker compose down -v`.
   CI-/Release-Workflows nur geschrieben, nicht ausgeführt.
+
+- 2026-12-03, Plan 3: `pnpm test` grün; Abschlussreview: 3 kritische und 2 wichtige Befunde behoben (siehe
+  `docs/decisions/plan-3-rulings.md`).
+- 2026-12-04, Plan 5: `pnpm typecheck`, `pnpm lint` ohne Fehler; `pnpm test` → 57 Testdateien, 480 Tests bestanden;
+  `pnpm e2e` → 12 Playwright-Tests bestanden (Spiel §32, Sicherheit, Neustart, axe, 375 px, Tastatur); Lasttest und
+  Backup-Drill siehe `docs/performance.md`. Abschlussreview: 2 wichtige Befunde behoben. Details: `docs/FINAL_REPORT.md`.
 
 ## Plan 4 – Betrieb
 
