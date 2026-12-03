@@ -1,4 +1,5 @@
-import { TRANSITIONS, type HostView, type Phase } from '@listrix/game-engine';
+import type { HostView } from '@listrix/game-engine';
+import { isAllowed, type Phase } from '@listrix/shared';
 import type { Command } from '../../lib/socket.ts';
 import type { ShortcutKey } from '../../lib/shortcuts.ts';
 
@@ -34,12 +35,7 @@ export function suggestedAnswerId(v: HostView): string | null {
   return exact && !exact.revealed ? exact.answerId : null;
 }
 
-const allowed = (type: string, phase: Phase) => {
-  const rule = (
-    TRANSITIONS as Record<string, { phases: readonly Phase[]; roles: readonly string[] } | undefined>
-  )[type];
-  return rule !== undefined && rule.phases.includes(phase) && rule.roles.includes('host');
-};
+const allowed = (type: string, phase: Phase) => isAllowed(type, phase, 'host');
 
 /** Reine Ableitung der Regie-Aktionen aus Phase und Übergangstabelle; genau eine Primäraktion je laufender Phase. */
 export function availableActions(v: HostView): ControlAction[] {
