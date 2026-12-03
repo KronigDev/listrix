@@ -11,6 +11,9 @@
   --lx-surface-2: #e9edf4;
   --lx-plate: #ffffff;
   --lx-plate-edge: rgb(255 255 255 / 0.9);
+  --lx-plate-shade: rgb(17 24 39 / 0.07);
+  /* Grenzen, die Zustand oder Eingabefeld tragen (≥ 3:1, WCAG 1.4.11). */
+  --lx-border-state: #767f8f;
   --lx-border: #d6dce6;
   --lx-border-strong: #aeb7c5;
   --lx-text: #111827;
@@ -43,6 +46,8 @@
   --lx-surface-2: #1c2027;
   --lx-plate: #1a1e25;
   --lx-plate-edge: rgb(255 255 255 / 0.05);
+  --lx-plate-shade: rgb(0 0 0 / 0.3);
+  --lx-border-state: #6b7483;
   --lx-border: #272c35;
   --lx-border-strong: #3b4350;
   --lx-text: #f8fafc;

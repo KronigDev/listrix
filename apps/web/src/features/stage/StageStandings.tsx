@@ -98,7 +98,12 @@ export function StageStandings({ ranking }: { ranking: ResultRow[] }) {
   const { variant } = useStageEnv();
   const display = variant === 'display';
   return (
-    <section className={cx('mx-auto grid w-full content-start', display ? 'max-w-[1240px] gap-10' : 'gap-4')}>
+    <section
+      className={cx(
+        'mx-auto grid w-full content-start',
+        display ? 'h-full max-w-[1240px] content-center gap-10' : 'gap-4',
+      )}
+    >
       <h2
         className={cx(
           'font-display font-semibold',

@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { LogOut } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Link, NavLink, Outlet, useNavigate } from 'react-router';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { AboutDialog } from '../features/system/AboutDialog.tsx';
 import { api, resetCsrf } from '../lib/api.ts';
 import { useMe } from '../lib/queries.ts';
@@ -56,6 +56,7 @@ export function Shell() {
   const me = useMe().data;
   const client = useQueryClient();
   const navigate = useNavigate();
+  const inRoom = useLocation().pathname.startsWith('/app/rooms/');
   const logout = async () => {
     try {
       await api.post('/api/auth/logout');
@@ -72,16 +73,16 @@ export function Shell() {
     cx(
       'relative flex h-14 items-center px-3 text-sm font-medium transition-colors duration-150',
       isActive
-        ? 'text-ink after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:bg-accent'
+        ? 'text-ink after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:bg-ink'
         : 'text-muted hover:text-ink',
     );
   return (
     <div className="flex min-h-dvh flex-col">
       <SkipLink />
-      <header className="sticky top-0 z-30 border-b border-line bg-bg/92 backdrop-blur-sm">
+      <header className="lx-on-board sticky top-0 z-30">
         <div className="flex h-14 items-center gap-2 px-4 sm:px-6">
           <Link to="/app" className="mr-3 inline-flex h-6 items-center rounded-sm" aria-label={t('app.name')}>
-            <Logo className="h-6" alt="" />
+            <img src="/brand/logo-on-blue.svg" alt="" className="h-6 w-auto" />
           </Link>
           <nav aria-label={t('nav.main')} className="-mb-px hidden md:block">
             <ul className="flex">
@@ -116,7 +117,14 @@ export function Shell() {
             ) : null}
           </div>
         </div>
-        <nav aria-label={t('nav.main')} className="overflow-x-auto border-t border-line md:hidden">
+        <nav
+          aria-label={t('nav.main')}
+          className={cx(
+            'scroll-px-4 overflow-x-auto border-t border-line md:hidden',
+            '[mask-image:linear-gradient(to_right,#000_85%,transparent)]',
+            inRoom && 'hidden',
+          )}
+        >
           <ul className="flex px-2">
             {items.map((i) => (
               <li key={i.to}>

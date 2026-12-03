@@ -323,6 +323,7 @@
       "score_adjusted": "Points for {{name}}: {{delta}}",
       "generic": "{{type}}"
     },
-    "points_one": "{{count}} point"
+    "points_one": "{{count}} point",
+    "phaseRail": "Round phases"
   }
 }

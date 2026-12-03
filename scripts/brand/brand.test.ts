@@ -8,6 +8,7 @@ const SVGS = [
   'logo.svg',
   'logo-light.svg',
   'logo-dark.svg',
+  'logo-on-blue.svg',
   'logo-monochrome.svg',
   'icon.svg',
   'favicon.svg',
@@ -58,6 +59,7 @@ describe('brand assets', () => {
     for (const f of [
       'logo-light.svg',
       'logo-dark.svg',
+      'logo-on-blue.svg',
       'icon.svg',
       'favicon.svg',
       'favicon.ico',

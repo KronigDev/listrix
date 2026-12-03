@@ -88,7 +88,8 @@
     "noQuestionsBody": "Öffne den Editor, um Fragen und Antworten anzulegen.",
     "ordered": "Rangfolge",
     "points_one": "{{count}} Punkt",
-    "points_other": "{{count}} Punkte"
+    "points_other": "{{count}} Punkte",
+    "export": "Exportieren"
   },
   "setEditor": {
     "back": "Zum Set",

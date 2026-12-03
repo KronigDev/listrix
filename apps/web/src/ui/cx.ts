@@ -20,6 +20,7 @@ const merge = extendTailwindMerge({
         'ink',
         'line',
         'line-strong',
+        'state',
         'muted',
         'plate',
         'success',

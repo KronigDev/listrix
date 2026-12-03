@@ -16,7 +16,7 @@ export function Field({ label, hint, error, children, className }: FieldProps) {
   const errId = error ? `${id}-err` : undefined;
   const describedBy = [hintId, errId].filter(Boolean).join(' ') || undefined;
   return (
-    <div className={className ?? 'grid gap-1.5'}>
+    <div className={className ?? 'grid content-start gap-1.5'}>
       <label htmlFor={id} className="text-[0.8125rem] font-medium text-ink">
         {label}
       </label>

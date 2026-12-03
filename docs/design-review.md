@@ -30,4 +30,23 @@ Bühne ignoriert das Dunkel-Theme (Tafel immer Markenblau auf dunklem Umfeld, En
 
 ## Runde 2 – unabhängige Abnahme (impeccable-finish-reviewer)
 
-Siehe unten.
+Befunde des unabhängigen Reviewers (Screenshots + Quellcode gegen DESIGN.md/Surface-Brief) und Umgang damit:
+
+| #   | Befund                                                                               | Entscheidung                                                                                                                                         |
+| --- | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Zustand „offen“ (gestrichelt) nur 1,2–1,3:1 Kontrast; aufgedeckt kaum unterscheidbar | Token `--lx-border-state` (hell #767F8F, dunkel #6B7483, ≥ 3:1) für gestrichelte Zustände; aufgedeckte Lösungen im Steuerpult als volles Tafelschild |
+| 2   | Gestrichelte Slots auf Blau < 3:1 (Landing, Spielerbrett)                            | volle Deckkraft, 2 px                                                                                                                                |
+| 3   | Eingabefeldgrenzen < 3:1, Fokus nur als 25-%-Ring                                    | Inputs mit `border-state`, Fokus über den globalen 2-px-Umriss                                                                                       |
+| 4   | Kopfleiste neutral statt Tafel (Vertrag OWN-WORLD)                                   | Kopfleiste auf `bg-board`; Rollen lokal per `.lx-on-board` umdefiniert; neues Asset `logo-on-blue.svg`                                               |
+| 5   | Timer klein, keine Phasen-Schiene                                                    | Phasen-Schiene (erledigt ✓, aktuell Schild, kommend gestrichelt), Timer als großes Tafelschild                                                       |
+| 6   | „Timer zurücksetzen“ läuft über                                                      | bereits in Runde 1 behoben                                                                                                                           |
+| 7   | Kicker-Labels (Kategorie, „Eingang“, „Raum“)                                         | Kategorie als Badge in der Phasenzeile, „Eingang“/„Raum“ nur noch für Screenreader                                                                   |
+| 8   | OBS-Bühne mit schwarzem Rahmen                                                       | Präsentation randlos (Titel-sichere Innenabstände), `/watch` behält den Rahmen                                                                       |
+| 9   | Bühnenszenen füllen das Feld nicht; doppeltes Siegerschild                           | Zwischenstand vertikal zentriert; Sieger als Platz 1 der Endstandsliste; QR größer                                                                   |
+| 10  | Landing-Demo zeigt Balken statt Antworten                                            | **nicht übernommen**: Vorgabe des Auftraggebers – die Startseite darf keine möglichen Listenantworten verraten                                       |
+| 11  | Werkzeugleiste der Set-Details bricht um                                             | Exporte als kompakte Gruppe „JSON / CSV“ mit vollständigen Namen für Screenreader                                                                    |
+| 12  | Kategorie-Feld sitzt tiefer als Quelle                                               | Ursache systemisch: `Field` streckte Zeilen im Raster – jetzt `content-start`                                                                        |
+| 13  | Mobile Navigation verdeckt das Steuerpult, abgeschnitten                             | im Raum ausgeblendet („Zur Übersicht“ genügt), sonst Ausblendkante als Scroll-Hinweis                                                                |
+
+Nicht übernommen außerdem: einheitlicher Seitencontainer für alle Bereiche (bewusst unterschiedliche Breiten für
+Lesen, Bearbeiten, Steuern). Nach den Änderungen wurden alle Screenshots neu erzeugt und erneut gesichtet.

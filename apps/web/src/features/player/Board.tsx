@@ -56,7 +56,7 @@ export function Board({ view }: { view: PlayerView }) {
         </span>
       </h2>
       {slots.length === 0 ? (
-        <p className="rounded-sm border border-dashed border-board-muted/60 px-3 py-3 text-sm text-board-muted">
+        <p className="rounded-sm border-2 border-dashed border-board-muted px-3 py-3 text-sm text-board-muted">
           {t('player.board.empty')}
         </p>
       ) : (
@@ -81,7 +81,7 @@ function SlotPlate({ slot, by, duplicate }: { slot: Slot; by: string | null; dup
   const r: RevealedAnswer | null = slot.revealed;
   if (!r) {
     return (
-      <li className="flex min-h-11 items-center gap-2 rounded-sm border border-dashed border-board-muted/60 px-2.5 text-board-muted">
+      <li className="flex min-h-11 items-center gap-2 rounded-sm border-2 border-dashed border-board-muted px-2.5 text-board-muted">
         <span className="lx-num text-sm font-semibold">{number}</span>
         <span className="sr-only">{t('player.board.hidden')}</span>
       </li>

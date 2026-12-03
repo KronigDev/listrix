@@ -139,10 +139,10 @@ function JoinForm({ code }: { code: string }) {
       }
     >
       <div className="flex items-center justify-between gap-4 rounded-md bg-board px-4 py-3 text-board-ink">
-        <div className="grid">
-          <span className="text-xs text-board-muted">{t('join.room')}</span>
-          <span className="font-display text-lg font-semibold">{room.roomName}</span>
-        </div>
+        <h2 className="font-display text-lg font-semibold">
+          <span className="sr-only">{t('join.room')}: </span>
+          {room.roomName}
+        </h2>
         <span className="font-mono text-lg font-semibold tracking-[0.2em]">{code}</span>
       </div>
       {blocked ? (

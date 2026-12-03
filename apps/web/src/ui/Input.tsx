@@ -2,9 +2,9 @@ import type { InputHTMLAttributes, Ref, TextareaHTMLAttributes } from 'react';
 import { cx } from './cx.ts';
 
 export const inputClass = cx(
-  'w-full rounded-sm border border-line bg-surface px-3 text-ink placeholder:text-faint',
-  'transition-[border-color,box-shadow] duration-150 hover:border-line-strong',
-  'focus-visible:border-accent focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-accent/25',
+  'w-full rounded-sm border border-state bg-surface px-3 text-ink placeholder:text-faint',
+  'transition-[border-color,box-shadow] duration-150 hover:border-ink/70',
+  'focus-visible:border-accent',
   'aria-invalid:border-danger disabled:cursor-not-allowed disabled:opacity-60',
 );
 

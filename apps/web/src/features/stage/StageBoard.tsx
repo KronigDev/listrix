@@ -58,7 +58,7 @@ export function StageCanvas({ zoom, children }: { zoom: number; children: ReactN
 function BoardLogo({ className }: { className: string }) {
   return (
     <span data-testid="stage-branding" className={cx('inline-flex', className)}>
-      <img src="/brand/logo-dark.svg" alt="Listrix" className="h-full w-auto brightness-0 invert" />
+      <img src="/brand/logo-on-blue.svg" alt="Listrix" className="h-full w-auto" />
     </span>
   );
 }
@@ -124,11 +124,14 @@ export function StageBoard({ children }: { children: ReactNode }) {
     <div
       data-testid="stage-board"
       className={cx(
-        'flex flex-col overflow-hidden rounded-lg bg-board text-board-ink',
-        'shadow-[inset_0_1px_0_rgb(255_255_255/0.18),inset_0_0_0_1px_rgb(255_255_255/0.08)]',
+        'flex flex-col overflow-hidden bg-board text-board-ink',
         display
-          ? 'absolute inset-8 gap-10 px-14 pt-10 pb-12'
-          : 'relative min-h-[calc(100dvh-1.5rem)] gap-5 p-4 md:gap-8 md:p-8',
+          ? // Randlos für OBS; Innenabstand hält die Titel-sichere Zone (≈ 5 %).
+            'absolute inset-0 gap-10 px-24 pt-14 pb-16'
+          : cx(
+              'relative min-h-[calc(100dvh-1.5rem)] gap-5 rounded-lg p-4 md:gap-8 md:p-8',
+              'shadow-[inset_0_1px_0_rgb(255_255_255/0.18),inset_0_0_0_1px_rgb(255_255_255/0.08)]',
+            ),
       )}
     >
       {children}

@@ -165,14 +165,25 @@ function Actions({ data }: { data: SetDetail }) {
       >
         {t('setDetail.duplicate')}
       </Button>
-      <a href={exportHref(set.id, 'json')} download className={buttonClass('ghost', 'md')}>
-        <FileDown aria-hidden strokeWidth={1.5} className="size-[1.1em]" />
-        {t('setDetail.exportJson')}
-      </a>
-      <a href={exportHref(set.id, 'csv')} download className={buttonClass('ghost', 'md')}>
-        <FileDown aria-hidden strokeWidth={1.5} className="size-[1.1em]" />
-        {t('setDetail.exportCsv')}
-      </a>
+      <span role="group" aria-label={t('setDetail.export')} className="flex items-center gap-1">
+        <FileDown aria-hidden strokeWidth={1.5} className="ml-2 size-4 text-muted" />
+        <a
+          href={exportHref(set.id, 'json')}
+          download
+          aria-label={t('setDetail.exportJson')}
+          className={buttonClass('ghost', 'md')}
+        >
+          JSON
+        </a>
+        <a
+          href={exportHref(set.id, 'csv')}
+          download
+          aria-label={t('setDetail.exportCsv')}
+          className={buttonClass('ghost', 'md')}
+        >
+          CSV
+        </a>
+      </span>
       {set.canEdit ? (
         <span className="ml-auto flex gap-2">
           {set.status !== 'archived' ? (

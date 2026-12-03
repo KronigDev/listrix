@@ -101,6 +101,7 @@ async function main(): Promise<void> {
     'logo.svg': logo(COLORS.blue, COLORS.blue, COLORS.ink),
     'logo-light.svg': logo(COLORS.blue, COLORS.blue, COLORS.inkLight),
     'logo-dark.svg': logo(COLORS.blueOnDark, COLORS.blueOnDark, COLORS.paper),
+    'logo-on-blue.svg': logo(COLORS.white, COLORS.white, COLORS.white),
     'logo-monochrome.svg': logo('#000000', '#000000', '#000000'),
     'icon.svg': tile(14),
     'favicon.svg': tile(14, 0.8),
@@ -117,6 +118,7 @@ async function main(): Promise<void> {
   for (const f of [
     'logo-light.svg',
     'logo-dark.svg',
+    'logo-on-blue.svg',
     'icon.svg',
     'favicon.svg',
     'favicon.ico',

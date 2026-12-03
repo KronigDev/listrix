@@ -34,7 +34,7 @@ function DemoBoard() {
             className={
               row.shown
                 ? 'flex h-11 items-center gap-3 rounded-sm bg-white pr-3 text-[#111827] shadow-[inset_0_-2px_0_rgb(0_0_0/0.08)]'
-                : 'flex h-11 items-center gap-3 rounded-sm border border-dashed border-white/45 pr-3 text-board-muted'
+                : 'flex h-11 items-center gap-3 rounded-sm border-2 border-dashed border-white/80 pr-3 text-board-muted'
             }
           >
             <span

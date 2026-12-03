@@ -71,14 +71,13 @@ export function ControlQuestion({ view, selected, onSelect, onAccept, run }: Pro
         <h2 id="ctl-q-h" className="sr-only">
           {t('control.question')}
         </h2>
-        {q.category ? <p className="text-sm text-muted">{q.category}</p> : null}
         <p className="font-display text-2xl font-bold tracking-tight text-balance">{q.prompt}</p>
         {phase === 'round_prep' ? <p className="text-sm text-muted">{t('control.hiddenQuestion')}</p> : null}
       </section>
 
       {phase === 'answering' || judging ? (
         <section aria-labelledby="ctl-inbox-h" className="grid gap-3 rounded-md bg-board p-4 text-board-ink">
-          <h2 id="ctl-inbox-h" className="text-xs font-medium text-board-muted">
+          <h2 id="ctl-inbox-h" className="sr-only">
             {t('control.inbox')}
           </h2>
           {attempt ? (
@@ -137,11 +136,17 @@ export function ControlQuestion({ view, selected, onSelect, onAccept, run }: Pro
                 className={cx(
                   'lx-plate flex items-center gap-2 px-2.5 py-1.5',
                   status === 'open' && 'lx-state-pending',
+                  status === 'revealed' && 'border-board bg-board text-board-ink',
                   (status === 'exact' || status === 'assigned') && 'border-2 border-accent',
                   isSelected && 'outline-2 outline-offset-1 outline-focus',
                 )}
               >
-                <span className="lx-num w-6 shrink-0 text-right font-mono text-xs text-faint">
+                <span
+                  className={cx(
+                    'lx-num w-6 shrink-0 text-right font-mono text-xs',
+                    status === 'revealed' ? 'text-board-muted' : 'text-faint',
+                  )}
+                >
                   {a.rank ?? i + 1}
                 </span>
                 <button
@@ -155,7 +160,12 @@ export function ControlQuestion({ view, selected, onSelect, onAccept, run }: Pro
                   <span className={cx('truncate font-medium', status === 'open' && 'text-muted')}>
                     {a.text}
                   </span>
-                  <span className="truncate text-xs text-muted">
+                  <span
+                    className={cx(
+                      'truncate text-xs',
+                      status === 'revealed' ? 'text-board-muted' : 'text-muted',
+                    )}
+                  >
                     {status === 'revealed'
                       ? reveal?.byPlayerId
                         ? `${t('control.status.revealed')} · ${t('control.by', { name: name(reveal.byPlayerId) })}`
@@ -167,7 +177,7 @@ export function ControlQuestion({ view, selected, onSelect, onAccept, run }: Pro
                   </span>
                 </button>
                 {reveal ? (
-                  <Check aria-hidden className="size-4 shrink-0 text-success" strokeWidth={2} />
+                  <Check aria-hidden className="size-4 shrink-0 text-board-ink" strokeWidth={2} />
                 ) : judging ? (
                   <Button
                     size="sm"

@@ -1,19 +1,18 @@
 import type { Results } from '@listrix/game-engine';
 import { motion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
-import { Avatar, cx } from '../../ui/index.ts';
+import { cx } from '../../ui/index.ts';
 import { StandingsList } from './StageStandings.tsx';
 import { EASE_OUT, useStageEnv } from './stageEnv.ts';
 
 /**
- * Siegerdarstellung: erst die Sieger-Schilder, dann gestaffelt der Endstand. Kein Konfetti – das Schild trägt.
+ * Siegerdarstellung: Siegertitel, daneben gestaffelt der Endstand mit Platz 1 als weißem Schild. Kein Konfetti.
  */
 export function StageWinner({ results }: { results: Results }) {
   const { t } = useTranslation();
   const { variant, reduced } = useStageEnv();
   const display = variant === 'display';
   const winners = results.ranking.filter((r) => results.winners.includes(r.playerId));
-  const rest = results.ranking.filter((r) => !results.winners.includes(r.playerId));
   const first = winners[0];
   const title = winners.length === 1 && first ? t('stage.winner', { name: first.name }) : t('stage.winners');
   return (
@@ -37,30 +36,8 @@ export function StageWinner({ results }: { results: Results }) {
         >
           {title}
         </h2>
-        <ul className={cx('flex flex-wrap', display ? 'gap-4' : 'gap-2')}>
-          {winners.map((w) => (
-            <li
-              key={w.playerId}
-              className={cx(
-                'lx-plate flex items-center border-white text-ink',
-                display ? 'h-[120px] gap-6 pr-9 pl-4' : 'h-14 gap-3 pr-4 pl-2',
-              )}
-            >
-              <Avatar seed={w.avatarSeed} name={w.name} size={display ? 88 : 40} />
-              <span className={cx('font-semibold', display ? 'text-[40px]' : 'text-lg')}>{w.name}</span>
-              <span
-                className={cx(
-                  'lx-num font-display font-semibold text-accent-ink',
-                  display ? 'text-[52px]' : 'text-xl',
-                )}
-              >
-                {t('stage.score', { count: w.score })}
-              </span>
-            </li>
-          ))}
-        </ul>
       </motion.div>
-      {rest.length > 0 ? <StandingsList ranking={rest} delay={0.35} label={t('stage.final')} /> : null}
+      <StandingsList ranking={results.ranking} delay={0.35} label={t('stage.final')} />
     </section>
   );
 }

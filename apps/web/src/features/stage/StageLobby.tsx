@@ -46,7 +46,7 @@ function JoinInfo({ code, joinUrl, qrSrc }: { code: string; joinUrl: string; qrS
           <img
             src={qrSrc}
             alt={t('stage.join.qr')}
-            className={cx('block', display ? 'size-[300px]' : 'size-40')}
+            className={cx('block', display ? 'size-[380px]' : 'size-40')}
             width={300}
             height={300}
           />

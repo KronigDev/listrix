@@ -18,6 +18,7 @@ rund.
 | `logo.svg`                     | Standard-Logo (Marke blau, Wortmarke Tinte `#0B0D10`) auf hellem Grund |
 | `logo-light.svg`               | Für helle Oberflächen (Wortmarke `#111827`) – App im hellen Theme      |
 | `logo-dark.svg`                | Für dunkle Oberflächen (Marke `#3D7BFF`, Wortmarke `#F8FAFC`)          |
+| `logo-on-blue.svg`             | Weiß auf Listrix-Blau (Kopfleiste der App, Tafel)                      |
 | `logo-monochrome.svg`          | Einfarbig schwarz für Druck, Gravur, Stempel; per Füllung umfärbbar    |
 | `icon.svg`                     | App-Icon: weiße Marke auf blauer Kachel                                |
 | `favicon.svg`                  | Browser-Tab (Kachel mit etwas größerer Marke)                          |

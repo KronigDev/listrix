@@ -88,7 +88,8 @@
     "noQuestionsBody": "Open the editor to add questions and answers.",
     "ordered": "Ranking",
     "points_one": "{{count}} point",
-    "points_other": "{{count}} points"
+    "points_other": "{{count}} points",
+    "export": "Export"
   },
   "setEditor": {
     "back": "Back to set",

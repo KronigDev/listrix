@@ -15,6 +15,8 @@ const APP_PW = 'screens_app_pw';
 export interface Stack {
   origin: string;
   setupToken: string;
+  /** Server-Prozess neu starten (gleiche Datenbank), z. B. für Wiederherstellungstests. */
+  restartServer: () => Promise<void>;
   stop: () => Promise<void>;
 }
 
@@ -103,28 +105,32 @@ export async function startStack({ port = 8091, log = false } = {}): Promise<Sta
 
   const dataDir = await mkdtemp(join(tmpdir(), 'listrix-stack-'));
   const origin = `http://localhost:${String(port)}`;
-  const server: ChildProcess = spawn(process.execPath, ['apps/server/src/main.ts'], {
-    cwd: ROOT,
-    env: {
-      ...process.env,
-      PORT: String(port),
-      HOST: '127.0.0.1',
-      PUBLIC_ORIGIN: origin,
-      DATABASE_URL: appUrl,
-      DATA_DIR: dataDir,
-      LOG_LEVEL: log ? 'info' : 'warn',
-      AUTHOR_NAME: 'Listrix',
-      REPOSITORY_URL: '',
-    },
-    stdio: log ? 'inherit' : 'ignore',
-  });
-  await until('Server bereit', async () => {
-    try {
-      return (await fetch(`${origin}/api/ready`)).ok ? true : null;
-    } catch {
-      return null;
-    }
-  });
+  const spawnServer = (): ChildProcess =>
+    spawn(process.execPath, ['apps/server/src/main.ts'], {
+      cwd: ROOT,
+      env: {
+        ...process.env,
+        PORT: String(port),
+        HOST: '127.0.0.1',
+        PUBLIC_ORIGIN: origin,
+        DATABASE_URL: appUrl,
+        DATA_DIR: dataDir,
+        LOG_LEVEL: log ? 'info' : 'warn',
+        AUTHOR_NAME: 'Listrix',
+        REPOSITORY_URL: '',
+      },
+      stdio: log ? 'inherit' : 'ignore',
+    });
+  const ready = () =>
+    until('Server bereit', async () => {
+      try {
+        return (await fetch(`${origin}/api/ready`)).ok ? true : null;
+      } catch {
+        return null;
+      }
+    });
+  let server = spawnServer();
+  await ready();
   const setupToken = await until('Setup-Token', async () => {
     try {
       return (await readFile(join(dataDir, 'setup-token.txt'), 'utf8')).trim() || null;
@@ -135,6 +141,17 @@ export async function startStack({ port = 8091, log = false } = {}): Promise<Sta
   return {
     origin,
     setupToken,
+    restartServer: async () => {
+      const old = server;
+      await new Promise<void>((done) => {
+        old.once('exit', () => {
+          done();
+        });
+        old.kill();
+      });
+      server = spawnServer();
+      await ready();
+    },
     stop: async () => {
       server.kill();
       docker(['rm', '-f', name], true);

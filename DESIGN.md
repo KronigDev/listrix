@@ -6,12 +6,12 @@ Quelle der Wahrheit für Tokens: `apps/web/src/styles/tokens.css` (Rollen je The
 ## Welt
 
 **Anzeigetafel mit Namensschildern.** Die Oberfläche ist eine Tafel, die man bedient: Antworten, Spieler und Punkte
-sind Schilder in Steckplätzen. Listrix-Blau ist die Fläche der Tafel (Bühne, Präsentation, Kopf der Liste), nicht
-Dekoration. Zustände tragen Form, nicht nur Farbe:
+sind Schilder in Steckplätzen. Listrix-Blau ist die Fläche der Tafel (Kopfleiste der App, Bühne, Präsentation, Eingang und aufgedeckte
+Lösungen im Steuerpult), nicht Dekoration. Zustände tragen Form, nicht nur Farbe:
 
 | Zustand              | Form                                      |
 | -------------------- | ----------------------------------------- |
-| bestätigt/aufgedeckt | durchgezogener Rand, volles Schild        |
+| bestätigt/aufgedeckt | volles Schild (im Steuerpult blau)        |
 | ausstehend/verdeckt  | gestrichelter Rand (`.lx-state-pending`)  |
 | Konflikt/Duplikat    | Schraffur (`.lx-state-conflict`)          |
 | falsch/gesperrt      | Danger-Farbe **und** Symbol (X / Schloss) |
@@ -28,17 +28,22 @@ einzige auffällige Bewegungsmoment; alles andere bleibt ruhig.
 | `surface-2`   | `#E9EDF4` | `#1C2027` | Hover, Spalten, Skeletons                    |
 | `plate`       | `#FFFFFF` | `#1A1E25` | Schilder (`.lx-plate`, gravierte Innenkante) |
 | `line`        | `#D6DCE6` | `#272C35` | Haarlinien, Rahmen                           |
-| `line-strong` | `#AEB7C5` | `#3B4350` | Hover-Rahmen, gestrichelte Zustände          |
+| `line-strong` | `#AEB7C5` | `#3B4350` | Hover-Rahmen (dekorativ)                     |
+| `state`       | `#767F8F` | `#6B7483` | Eingabefelder, gestrichelte Zustände (≥ 3:1) |
 | `ink`         | `#111827` | `#F8FAFC` | Text                                         |
 | `muted`       | `#4B5563` | `#A3ACBA` | Sekundärtext (≥ 4,5:1)                       |
 | `faint`       | `#5F6673` | `#8A93A3` | Platzhalter, Metadaten (≥ 4,5:1 auf `bg`)    |
 | `accent`      | `#0055FF` | `#0055FF` | Primärknöpfe (Weiß darauf 5,6:1)             |
 | `accent-ink`  | `#0055FF` | `#6E9BFF` | Akzent als Text/Linie                        |
-| `board`       | `#0055FF` | `#0A3FBF` | Tafelfläche (Bühne, Listenkopf)              |
+| `board`       | `#0055FF` | `#0A3FBF` | Tafelfläche (Kopfleiste, Bühne, Eingang)     |
 | `success`     | `#0A7B4B` | `#3DD68C` | richtig, verbunden                           |
 | `danger`      | `#C81E3A` | `#FF6B7D` | falsch, Fehler, destruktiv                   |
 | `warning`     | `#9A5A00` | `#F5B544` | Warnung, Verbindung instabil                 |
 | `focus`       | `#0055FF` | `#6E9BFF` | Fokusring 2 px, Abstand 2 px                 |
+
+Flächen auf der Tafel nutzen `.lx-on-board`: die Rollen `ink`, `muted`, `surface`, `line`, `focus` werden dort
+lokal auf Weiß/Blau umdefiniert, Komponenten brauchen keine eigene Variante. Die Bühne ist immer hell gesetzt
+(Tafel in Markenblau), unabhängig vom Theme; die OBS-Präsentation ist randlos.
 
 Je Statusfarbe gibt es eine `-soft`-Fläche für Badges. Auswahl (`::selection`), Caret und Scrollbalken kommen aus der
 Palette. Theme: `data-theme` auf `<html>`, gesetzt vor dem ersten Paint durch `public/theme-init.js` (externe Datei
@@ -66,6 +71,9 @@ wegen CSP), danach durch `ThemeProvider` (`light` | `dark` | `system`, Speicher 
 `Select` (nativ), `Switch`, `Dialog`, `ConfirmDialog` (Fokus startet auf „Abbrechen“), `Toast`/`toast()`, `Tabs`,
 `Tooltip`, `Badge`, `Avatar` (deterministisch aus Seed, Muster + Initialen, keine Bilder), `Kbd`, `Spinner`,
 `Skeleton`, `EmptyState`, `Logo`, `Timer` (`role="timer"`, Ansage bei 10 und 5 s).
+
+Klassen werden mit `cx` (clsx-artig + `tailwind-merge` mit registrierten Theme-Rollen) zusammengeführt, damit
+Aufruferklassen Basisklassen zuverlässig überschreiben.
 
 Icons: lucide, Strichstärke 1,5, Größe folgt der Schrift (`1.1em` in Knöpfen). Keine Emoji als Icons.
 
