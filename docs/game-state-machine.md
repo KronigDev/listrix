@@ -130,6 +130,8 @@ Moderator- oder Systemkommandos auslösen.
 - **Richtig:** Lösung wird aufgedeckt, Punkte laut Modus, Fehlversuchsserie wird zurückgesetzt. Klassisch bleibt der
   Spieler mit frischem Timer am Zug; Reihum und Ranking wechseln.
 - **Falsch:** optionale Strafpunkte; nach `maxWrongPerTurn` Fehlern wechselt der Zug, der Spieler zählt als erfolglos.
+- **Spielstart:** mit `shuffleQuestions` mischt `game.start` die Fragen mit einem Seed aus `ctx.random` und speichert
+  ihn als `questionSeed` (Ereignis `questions.shuffled`, nur Regie).
 - **Duplikat:** keine Punkte; `duplicateBehavior` `next` (Wechsel) oder `retry` (erneuter Versuch). Verlangt eine
   Lösung (`answerId` oder zugeordnet), die bereits aufgedeckt ist – sonst `INVALID_PAYLOAD` bzw. `NOT_REVEALED`.
 - **Passen / Zeitablauf:** Wechsel, Spieler zählt als erfolglos. Bei `timeoutBehavior: manual` wird der Timer nur als

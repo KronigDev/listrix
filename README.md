@@ -64,6 +64,8 @@ CDNs, Telemetrie oder Lizenzserver. Der Quellcode steht unter der [MIT-Lizenz](L
 - Einstellbar: Punkte je Antwort, Strafpunkte, Fehlversuche je Zug, Verhalten bei Duplikaten und Zeitablauf,
   Reihenfolge (manuell, zufällig, Beitritt, rotierend, nach Punktestand), Versuchslimit, Stechrunde bei Gleichstand,
   späte Beitritte, Verhalten bei Verbindungsabbruch.
+- Fragen auswählen, ordnen und mischen beim Anlegen des Raums (mindestens eine Frage je Runde; gemischt wird beim
+  Spielstart mit gespeichertem Seed). Details: [docs/rules.md](docs/rules.md#fragen-auswählen-und-mischen).
 - Antworterkennung auf dem Server: Normalisierung, Umlaut-Faltung, Aliasse und unscharfe Vorschläge. Es wird nie
   automatisch gewertet – das Regiepult bestätigt jede Antwort.
 - Rückgängig machen (bis zu 50 Schritte; Grenzen in der [Zustandsmaschine](docs/game-state-machine.md#undo)), Pause, manuelle Punktekorrektur mit Begründung,

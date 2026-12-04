@@ -104,21 +104,22 @@ Administrator, **Spieler** = Teilnehmer-Cookie des Raums.
 Sichtbar sind eigene Sets, veröffentlichte Instanz-Sets und für Administratoren alle Sets. Ändern dürfen nur
 Eigentümer und Administratoren.
 
-| Methode  | Pfad                                         | Zugriff | Wirkung                                                          |
-| -------- | -------------------------------------------- | ------- | ---------------------------------------------------------------- |
-| `GET`    | `/api/question-sets`                         | Konto   | Liste (Filter `q`, `category`, `status`, `tag`)                  |
-| `POST`   | `/api/question-sets`                         | Konto   | Leeres Set aus Metadaten anlegen → `201 { id }`                  |
-| `GET`    | `/api/question-sets/{id}`                    | Konto   | Set mit Fragen                                                   |
-| `PATCH`  | `/api/question-sets/{id}`                    | Konto   | Metadaten ändern (Titel, Sichtbarkeit, …)                        |
-| `PUT`    | `/api/question-sets/{id}/questions`          | Konto   | Alle Fragen ersetzen                                             |
-| `DELETE` | `/api/question-sets/{id}`                    | Konto   | Löschen                                                          |
-| `POST`   | `/api/question-sets/{id}/duplicate`          | Konto   | Als privaten Entwurf kopieren → `201 { id }`                     |
-| `POST`   | `/api/question-sets/{id}/publish`            | Konto   | Neue Version veröffentlichen → `{ version }`                     |
-| `POST`   | `/api/question-sets/{id}/archive`            | Konto   | Archivieren                                                      |
-| `GET`    | `/api/question-sets/{id}/export?format=json` | Konto   | Download als `.listrix.json` (`format=csv` für CSV)              |
-| `POST`   | `/api/question-sets/import/json`             | Konto   | Datei im Austauschformat importieren → `201 { id }`              |
-| `POST`   | `/api/question-sets/import/csv/preview`      | Konto   | `{ text }` → `{ questions, errors: [{ line, message }] }`        |
-| `POST`   | `/api/question-sets/import/csv`              | Konto   | `{ meta, text }` → `201 { id }`; bei Fehlern `400` mit `details` |
+| Methode  | Pfad                                          | Zugriff | Wirkung                                                          |
+| -------- | --------------------------------------------- | ------- | ---------------------------------------------------------------- |
+| `GET`    | `/api/question-sets`                          | Konto   | Liste (Filter `q`, `category`, `status`, `tag`)                  |
+| `POST`   | `/api/question-sets`                          | Konto   | Leeres Set aus Metadaten anlegen → `201 { id }`                  |
+| `GET`    | `/api/question-sets/{id}`                     | Konto   | Set mit Fragen                                                   |
+| `GET`    | `/api/question-sets/{id}/published-questions` | Konto   | Fragen der neuesten Version für die Auswahl (ohne Lösungen)      |
+| `PATCH`  | `/api/question-sets/{id}`                     | Konto   | Metadaten ändern (Titel, Sichtbarkeit, …)                        |
+| `PUT`    | `/api/question-sets/{id}/questions`           | Konto   | Alle Fragen ersetzen                                             |
+| `DELETE` | `/api/question-sets/{id}`                     | Konto   | Löschen                                                          |
+| `POST`   | `/api/question-sets/{id}/duplicate`           | Konto   | Als privaten Entwurf kopieren → `201 { id }`                     |
+| `POST`   | `/api/question-sets/{id}/publish`             | Konto   | Neue Version veröffentlichen → `{ version }`                     |
+| `POST`   | `/api/question-sets/{id}/archive`             | Konto   | Archivieren                                                      |
+| `GET`    | `/api/question-sets/{id}/export?format=json`  | Konto   | Download als `.listrix.json` (`format=csv` für CSV)              |
+| `POST`   | `/api/question-sets/import/json`              | Konto   | Datei im Austauschformat importieren → `201 { id }`              |
+| `POST`   | `/api/question-sets/import/csv/preview`       | Konto   | `{ text }` → `{ questions, errors: [{ line, message }] }`        |
+| `POST`   | `/api/question-sets/import/csv`               | Konto   | `{ meta, text }` → `201 { id }`; bei Fehlern `400` mit `details` |
 
 ### Räume (Regie)
 
@@ -134,8 +135,15 @@ Räume sieht und steuert nur, wer sie angelegt hat, sowie Administratoren.
 | `POST`  | `/api/rooms/{id}/links/rotate`      | Konto   | `{ kind: "spectate" \| "display" }`: neuen Link erzeugen, alter wird ungültig |
 | `POST`  | `/api/rooms/{id}/lock`              | Konto   | `{ locked }`: Beitritte sperren oder freigeben                                |
 | `POST`  | `/api/rooms/{id}/restart`           | Konto   | Neues Spiel im selben Raum, optional mit `{ questionSetId }`                  |
-| `POST`  | `/api/rooms/{id}/close`             | Konto   | Raum schließen (trennt alle Verbindungen)                                     |
-| `GET`   | `/api/rooms/{id}/qr.svg`            | Konto   | QR-Code des Beitrittslinks                                                    |
+
+Fragenauswahl: `config.questionIds` (geordnete Fragen-IDs aus `published-questions`, `null` = alle in Set-Reihenfolge,
+eindeutig, mindestens `config.rounds` Einträge) und `config.shuffleQuestions` (mischt beim Spielstart mit
+gespeichertem Seed). Unbekannte IDs → `400 VALIDATION` mit `details[].path = "config.questionIds"`. Ein Set-Wechsel
+ohne neue Auswahl setzt `questionIds` auf `null`; Start-Aktualisierung und Neustart verwenden die neueste Version, die
+alle gewählten Fragen enthält. Antwort von `published-questions`:
+`{ versionNo, questions: [{ id, prompt, category, answerCount }] }` (`409 SET_NOT_PUBLISHED` ohne Version).
+| `POST` | `/api/rooms/{id}/close` | Konto | Raum schließen (trennt alle Verbindungen) |
+| `GET` | `/api/rooms/{id}/qr.svg` | Konto | QR-Code des Beitrittslinks |
 
 ### Beitritt, Spieler, Zuschauer, Präsentation
 
