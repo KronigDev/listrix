@@ -69,13 +69,15 @@ describe('gated pool', () => {
   });
 
   test('more concurrent transactions than connections wait instead of failing on the connect timeout', async () => {
-    // Ohne Warteschlange scheiterten hier alle, die länger als 100 ms auf eine der zwei Verbindungen warten.
-    const db = createDb(t.url, { max: 2, connectionTimeoutMs: 100, queueTimeoutMs: 10_000 });
+    // Ohne Warteschlange scheiterten hier alle, die länger als 300 ms auf eine der zwei Verbindungen warten.
+    const db = createDb(t.url, { max: 2, connectionTimeoutMs: 300, queueTimeoutMs: 10_000 });
     try {
+      // Beide Verbindungen vorab aufbauen: geprüft wird nur das Warten auf eine freie, nicht der Aufbau.
+      await Promise.all([db.pool.query('select 1'), db.pool.query('select 1')]);
       const results = await Promise.all(
         Array.from({ length: 12 }, (_, i) =>
           db.db.transaction(async (tx) => {
-            await tx.execute('select pg_sleep(0.05)');
+            await tx.execute('select pg_sleep(0.1)');
             return i;
           }),
         ),
