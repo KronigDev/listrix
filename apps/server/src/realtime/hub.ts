@@ -220,8 +220,11 @@ export class RealtimeHub {
   async #onConnection(socket: LxSocket): Promise<void> {
     const { conn } = socket.data;
     if (conn.kind === 'player') {
-      const previous = await this.io.in(ROOM.participant(conn.participantId)).fetchSockets();
-      for (const old of previous) {
+      // Ersetzung synchron, vor dem ersten await: Verbinden mehrere Tabs im selben Moment, sieht jede neue Verbindung
+      // alle älteren (Socket.IO trägt Sockets vor dem connection-Ereignis ein) – am Ende bleibt genau die neueste.
+      for (const old of this.io.sockets.sockets.values()) {
+        const c = old.id === socket.id ? null : old.data.conn;
+        if (c?.kind !== 'player' || c.participantId !== conn.participantId) continue;
         old.emit(SERVER_EVENTS.replaced);
         old.disconnect(true);
       }

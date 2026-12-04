@@ -194,6 +194,51 @@ describe('revoked host sessions', () => {
   });
 });
 
+describe('several tabs of one player', () => {
+  test('tabs connecting at the same instant end with exactly one live connection', async () => {
+    const r = await room();
+    const anna = await join(r, 'Anna');
+    const rooms = svc().rooms;
+    const original = rooms.participant.bind(rooms);
+    for (let round = 0; round < 3; round++) {
+      // Alle Handshakes werden gleichzeitig fertig – so verbinden die Tabs im selben Moment.
+      let release: () => void = () => undefined;
+      const gate = new Promise<void>((res) => (release = res));
+      let waiting = 0;
+      const spy = vi.spyOn(rooms, 'participant').mockImplementation(async (roomId, token) => {
+        const p = await original(roomId, token);
+        if (++waiting === 3) release();
+        await gate;
+        return p;
+      });
+      const tabs = Array.from({ length: 3 }, () => {
+        const s = connect(url, {
+          path: '/socket.io',
+          transports: ['websocket'],
+          reconnection: false,
+          auth: { kind: 'player', roomId: r.id },
+          extraHeaders: { origin: ORIGIN, cookie: anna.browser.cookieHeader() },
+        });
+        sockets.push(s);
+        return s;
+      });
+      await Promise.all(tabs.map((s) => next(s, 'connect')));
+      spy.mockRestore();
+      await new Promise((res) => setTimeout(res, 300));
+      expect(
+        tabs.filter((s) => s.connected),
+        `round ${String(round)}`,
+      ).toHaveLength(1);
+      const server = (await svc().realtime.io.fetchSockets()).filter(
+        (s) => s.data.conn.kind === 'player' && s.data.conn.participantId === anna.id,
+      );
+      expect(server, `round ${String(round)}`).toHaveLength(1);
+      for (const s of tabs) s.disconnect();
+      await new Promise((res) => setTimeout(res, 50));
+    }
+  });
+});
+
 describe('kicking players', () => {
   test('a kicked player is disconnected, cannot reconnect and stays out after a restart', async () => {
     const r = await room();
