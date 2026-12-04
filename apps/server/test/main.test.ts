@@ -8,6 +8,7 @@ import { createTestDatabase, type TestDatabase } from './helpers/db.ts';
 
 const MAIN = fileURLToPath(new URL('../src/main.ts', import.meta.url));
 const CONTENT = fileURLToPath(new URL('../../../content/question-sets', import.meta.url));
+const BOOT_DEADLINE_MS = 90_000;
 
 let t: TestDatabase;
 let child: ChildProcess | undefined;
@@ -33,7 +34,12 @@ beforeAll(async () => {
   });
   child.stdout?.on('data', (d: Buffer) => (output += d.toString()));
   child.stderr?.on('data', (d: Buffer) => (output += d.toString()));
-  for (let i = 0; i < 150; i++) {
+  const proc: { exited: number | null } = { exited: null };
+  child.once('exit', (code) => (proc.exited = code ?? -1));
+  // Start inkl. Modul-Laden, DB-Verbindung und Seed-Import dauert unter Docker-/CPU-Last deutlich länger als 15 s.
+  const deadline = Date.now() + BOOT_DEADLINE_MS;
+  while (Date.now() < deadline) {
+    if (proc.exited !== null) throw new Error(`server exited with ${String(proc.exited)}:\n${output}`);
     try {
       if ((await fetch(`${base}/api/health`)).ok) return;
     } catch {
@@ -41,8 +47,8 @@ beforeAll(async () => {
     }
     await new Promise((r) => setTimeout(r, 100));
   }
-  throw new Error(`server did not start:\n${output}`);
-}, 60_000);
+  throw new Error(`server did not start within ${String(BOOT_DEADLINE_MS)} ms:\n${output}`);
+}, BOOT_DEADLINE_MS + 30_000);
 
 afterAll(async () => {
   child?.kill();

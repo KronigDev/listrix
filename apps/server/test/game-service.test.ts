@@ -362,7 +362,7 @@ describe('commands', () => {
       [s.id],
     );
     expect(events[0]?.n).toBeGreaterThan(50);
-  });
+  }, 180_000); // bis zu 250 Spielaktionen nacheinander: unter Docker-Last weit über testTimeout
 
   test('finishing a game writes history and updates the room', async () => {
     const tb = await table({ rounds: 1 });

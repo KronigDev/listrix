@@ -5,6 +5,7 @@ import { io as connect, type Socket } from 'socket.io-client';
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
 import { Browser, createUser, loggedIn, ORIGIN, testApp } from './helpers/app.ts';
 import { createTestDatabase, type TestDatabase } from './helpers/db.ts';
+import { WAIT_MS } from './helpers/timing.ts';
 import { sampleFile } from './helpers/fixtures.ts';
 
 let t: TestDatabase;
@@ -85,7 +86,7 @@ function open(
   });
 }
 
-function next<T>(socket: Socket, event: string, timeout = 3000): Promise<T> {
+function next<T>(socket: Socket, event: string, timeout = WAIT_MS): Promise<T> {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => {
       reject(new Error(`timeout waiting for ${event}`));
@@ -98,7 +99,7 @@ function next<T>(socket: Socket, event: string, timeout = 3000): Promise<T> {
 }
 
 function command(socket: Socket, cmd: Record<string, unknown>): Promise<Ack> {
-  return socket.timeout(3000).emitWithAck('game:command', { actionId: randomUUID(), command: cmd });
+  return socket.timeout(WAIT_MS).emitWithAck('game:command', { actionId: randomUUID(), command: cmd });
 }
 
 function svc() {
@@ -115,7 +116,7 @@ describe('database errors outside game commands', () => {
     const p = await open({ kind: 'player', roomId: r.id }, anna.browser.cookieHeader());
     vi.spyOn(svc().notes, 'update').mockRejectedValueOnce(new Error('db down'));
     const ack: unknown = await p.socket
-      .timeout(3000)
+      .timeout(WAIT_MS)
       .emitWithAck('notes:update', { items: [{ id: randomUUID(), text: 'x', used: false }] });
     expect(ack).toEqual({ ok: false, error: 'UNAVAILABLE' });
     expect((await app.inject({ url: '/api/health' })).statusCode).toBe(200);

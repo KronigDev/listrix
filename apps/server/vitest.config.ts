@@ -4,7 +4,8 @@ export default defineConfig({
   test: {
     name: '@listrix/server',
     globalSetup: ['./test/setup/pg.ts'],
-    testTimeout: 30_000,
+    // Fristen, keine Leistungsziele: unter Docker-/CPU-Last laufen DB-lastige Tests deutlich langsamer.
+    testTimeout: 60_000,
     hookTimeout: 120_000,
   },
 });
