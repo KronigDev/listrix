@@ -108,6 +108,38 @@ describe('crud and permissions', () => {
     });
   });
 
+  test("others only see the published version of a shared set, never the owner's working copy", async () => {
+    const id = await importSet(mia, sampleFile({ title: 'Geteilt' }));
+    await mia.patch(`/api/question-sets/${id}`, { visibility: 'instance' });
+    await mia.post(`/api/question-sets/${id}/publish`);
+    // Unveröffentlichte Arbeit der Eigentümerin: neuer Titel und geänderte erste Frage.
+    await mia.patch(`/api/question-sets/${id}`, { title: 'Geheimer Entwurf' });
+    const changed = sampleFile().questions.map((q, i) => (i === 0 ? { ...q, prompt: 'Noch geheim' } : q));
+    await mia.put(`/api/question-sets/${id}/questions`, { questions: changed });
+
+    const own = (await mia.get(`/api/question-sets/${id}`)).json<SetDetail>();
+    expect(own.set.title).toBe('Geheimer Entwurf');
+    expect(own.questions[0]?.prompt).toBe('Noch geheim');
+
+    const foreign = await tom.get(`/api/question-sets/${id}`);
+    expect(foreign.statusCode).toBe(200);
+    expect(foreign.body).not.toContain('Noch geheim');
+    expect(foreign.body).not.toContain('Geheimer Entwurf');
+    const seen = foreign.json<SetDetail & { set: { hasUnpublishedChanges: boolean } }>();
+    expect(seen.set.title).toBe('Geteilt');
+    expect(seen.questions[0]?.prompt).toBe('Nenne die Grundfarben');
+    expect(seen.set.hasUnpublishedChanges).toBe(false);
+
+    const exported = await tom.get(`/api/question-sets/${id}/export`);
+    expect(exported.body).not.toContain('Noch geheim');
+    const listed = (await tom.get('/api/question-sets')).body;
+    expect(listed).not.toContain('Geheimer Entwurf');
+    const dup = (await tom.post(`/api/question-sets/${id}/duplicate`)).json<{ id: string }>().id;
+    const copy = (await tom.get(`/api/question-sets/${dup}`)).json<SetDetail>();
+    expect(copy.set.title).toBe('Geteilt (Kopie)');
+    expect(copy.questions[0]?.prompt).toBe('Nenne die Grundfarben');
+  });
+
   test('list filters by search text and status', async () => {
     await importSet(mia, sampleFile({ title: 'Einzigartiger Titel XYZ' }));
     const r = (await mia.get('/api/question-sets?q=xyz')).json<{

@@ -212,18 +212,36 @@ export async function listSets(db: Db, actor: Actor, filter: ListFilter) {
       latestVersion: sql<
         number | null
       >`(select max(v.version_no) from ${questionSetVersions} v where v.set_id = ${questionSets.id})`,
+      // Metadaten der neuesten veröffentlichten Version (ohne Fragen) für Leser, die nicht bearbeiten dürfen.
+      published: sql<
+        (PublishedMeta & { questionCount: number }) | null
+      >`(select (v.snapshot - 'questions') || jsonb_build_object('questionCount', jsonb_array_length(v.snapshot -> 'questions')) from ${questionSetVersions} v where v.set_id = ${questionSets.id} order by v.version_no desc limit 1)`,
     })
     .from(questionSets)
     .leftJoin(users, eq(users.id, questionSets.ownerId))
     .where(and(...conds))
     .orderBy(desc(questionSets.updatedAt))
     .limit(500);
-  return rows.map((r) => ({
-    ...summary(r.set, r.latestVersion),
-    owner: r.owner,
-    questionCount: r.questionCount,
-    canEdit: canEdit(actor, r.set),
-  }));
+  return rows.map((r) => {
+    const own = canEdit(actor, r.set);
+    const p = own ? null : r.published;
+    const meta: PublishedMeta | null = p
+      ? {
+          title: p.title,
+          description: p.description,
+          category: p.category,
+          difficulty: p.difficulty,
+          tags: p.tags,
+          language: p.language,
+        }
+      : null;
+    return {
+      ...summary(meta ? { ...r.set, ...meta } : r.set, r.latestVersion),
+      owner: r.owner,
+      questionCount: p ? p.questionCount : r.questionCount,
+      canEdit: own,
+    };
+  });
 }
 
 function summary(s: SetRow, latestVersion: number | null) {
@@ -262,16 +280,45 @@ export async function latestVersionId(db: Executor, setId: string): Promise<stri
   return (await latestVersion(db, setId))?.id ?? null;
 }
 
+type PublishedMeta = Pick<SetRow, 'title' | 'description' | 'category' | 'difficulty' | 'tags' | 'language'>;
+
+function metaOf(file: QuestionSetFile): PublishedMeta {
+  return {
+    title: file.title,
+    description: file.description,
+    category: file.category,
+    difficulty: file.difficulty,
+    tags: file.tags,
+    language: file.language,
+  };
+}
+
+/**
+ * Was ein Akteur von einem lesbaren Set sieht: Eigentümer und Admins die Arbeitskopie, alle anderen ausschließlich
+ * die zuletzt veröffentlichte Version (Metadaten und Fragen aus dem Snapshot) – nie unveröffentlichte Änderungen.
+ */
+async function visibleContent(db: Executor, actor: Actor, row: SetRow) {
+  const version = await latestVersion(db, row.id);
+  if (canEdit(actor, row)) return { row, questions: await loadQuestions(db, row.id), version, own: true };
+  if (!version) throw notFound();
+  const [v] = await db
+    .select({ snapshot: questionSetVersions.snapshot })
+    .from(questionSetVersions)
+    .where(eq(questionSetVersions.id, version.id));
+  if (!v) throw notFound();
+  const file = QuestionSetFileSchema.parse(v.snapshot);
+  return { row: { ...row, ...metaOf(file) }, questions: file.questions, version, own: false };
+}
+
 export async function getSet(db: Db, actor: Actor, id: string) {
-  const row = await loadRow(db, actor, id);
-  const v = await latestVersion(db, id);
+  const { row, questions, version: v, own } = await visibleContent(db, actor, await loadRow(db, actor, id));
   return {
     set: {
       ...summary(row, v?.no ?? null),
-      canEdit: canEdit(actor, row),
-      hasUnpublishedChanges: v === null || row.updatedAt.getTime() > v.at.getTime(),
+      canEdit: own,
+      hasUnpublishedChanges: own && (v === null || row.updatedAt.getTime() > v.at.getTime()),
     },
-    questions: await loadQuestions(db, id),
+    questions,
   };
 }
 
@@ -312,8 +359,7 @@ export async function replaceQuestions(db: Db, actor: Actor, id: string, list: Q
 }
 
 export async function duplicateSet(db: Db, actor: Actor, id: string): Promise<string> {
-  const row = await loadRow(db, actor, id);
-  const list = await loadQuestions(db, id);
+  const { row, questions: list } = await visibleContent(db, actor, await loadRow(db, actor, id));
   return db.transaction((tx) =>
     createSet(
       tx,
@@ -385,8 +431,8 @@ export async function publishSet(db: Db, actor: Actor | null, id: string): Promi
 }
 
 export async function exportSet(db: Db, actor: Actor, id: string): Promise<QuestionSetFile> {
-  const row = await loadRow(db, actor, id);
-  return toFile(row, await loadQuestions(db, id));
+  const { row, questions } = await visibleContent(db, actor, await loadRow(db, actor, id));
+  return toFile(row, questions);
 }
 
 export async function importFile(
@@ -499,13 +545,12 @@ export async function appendQuestions(db: Db, actor: Actor, id: string, list: Qu
 }
 
 export async function getSetAsFile(db: Db, actor: Actor, id: string) {
-  const row = await loadRow(db, actor, id);
-  const v = await latestVersion(db, id);
+  const { row, questions, version: v } = await visibleContent(db, actor, await loadRow(db, actor, id));
   return {
     id: row.id,
     status: row.status,
     visibility: row.visibility,
     latestVersion: v?.no ?? null,
-    set: toFile(row, await loadQuestions(db, id)),
+    set: toFile(row, questions),
   };
 }
