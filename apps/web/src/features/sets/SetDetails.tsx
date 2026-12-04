@@ -99,9 +99,13 @@ function Actions({ data }: { data: SetDetail }) {
   };
   const fail = (e: unknown) => toast(errorMessage(t, e), 'danger');
   const publish = useMutation({
-    mutationFn: () => api.post<{ version: number }>(`/api/question-sets/${set.id}/publish`),
-    onSuccess: async ({ version }) => {
-      toast(t('setDetail.published', { version }), 'success');
+    mutationFn: () =>
+      api.post<{ version: number; created?: boolean }>(`/api/question-sets/${set.id}/publish`),
+    onSuccess: async ({ version, created }) => {
+      toast(
+        created === false ? t('setDetail.unchanged', { version }) : t('setDetail.published', { version }),
+        created === false ? 'info' : 'success',
+      );
       await refresh();
     },
     onError: fail,
@@ -146,7 +150,9 @@ function Actions({ data }: { data: SetDetail }) {
           <Button
             icon={<Send strokeWidth={1.5} />}
             busy={publish.isPending}
-            disabled={data.questions.length === 0}
+            disabled={
+              data.questions.length === 0 || (!set.hasUnpublishedChanges && set.status === 'published')
+            }
             onClick={() => {
               publish.mutate();
             }}

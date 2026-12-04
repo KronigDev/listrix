@@ -91,9 +91,12 @@ function EditorBody({ initial }: { initial: SetDetail }) {
     },
   });
   const publish = useMutation({
-    mutationFn: () => api.post<{ version: number }>(`/api/question-sets/${id}/publish`),
-    onSuccess: async ({ version }) => {
-      toast(t('setDetail.published', { version }), 'success');
+    mutationFn: () => api.post<{ version: number; created?: boolean }>(`/api/question-sets/${id}/publish`),
+    onSuccess: async ({ version, created }) => {
+      toast(
+        created === false ? t('setDetail.unchanged', { version }) : t('setDetail.published', { version }),
+        created === false ? 'info' : 'success',
+      );
       await client.invalidateQueries({ queryKey: setsKey });
     },
   });
@@ -251,7 +254,10 @@ function EditorBody({ initial }: { initial: SetDetail }) {
               variant="primary"
               icon={<Send strokeWidth={1.5} />}
               busy={publish.isPending}
-              disabled={questions.length === 0}
+              disabled={
+                questions.length === 0 ||
+                (!dirty && !live.hasUnpublishedChanges && live.status === 'published')
+              }
               onClick={() => void onPublish()}
             >
               {t('setDetail.publish')}

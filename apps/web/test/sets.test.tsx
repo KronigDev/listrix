@@ -281,4 +281,33 @@ describe('question set details', () => {
       expect(calls.some((c) => c.url === '/api/question-sets/s1/publish')).toBe(true);
     });
   });
+
+  const UP_TO_DATE = {
+    ...DETAIL,
+    set: { ...DETAIL.set, status: 'published', latestVersion: 3, hasUnpublishedChanges: false },
+  };
+
+  test('publish is disabled on details and in the editor when nothing changed since the last version', async () => {
+    stubFetch({ 'GET /api/auth/me': [200, ME], 'GET /api/question-sets/s1': [200, UP_TO_DATE] });
+    const { unmount } = renderApp('/app/sets/s1');
+    await screen.findByRole('heading', { name: 'Nachbarn', level: 1 });
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Veröffentlichen' }).disabled).toBe(true);
+    unmount();
+    renderApp('/app/sets/s1/edit');
+    await screen.findByLabelText('Fragestellung');
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Veröffentlichen' }).disabled).toBe(true);
+  });
+
+  test('a publish without changes says so instead of announcing a new version', async () => {
+    const user = userEvent.setup();
+    stubFetch({
+      'GET /api/auth/me': [200, ME],
+      'GET /api/question-sets/s1': [200, DETAIL],
+      'POST /api/question-sets/s1/publish': [200, { version: 3, created: false }],
+    });
+    renderApp('/app/sets/s1');
+    await screen.findByRole('heading', { name: 'Nachbarn', level: 1 });
+    await user.click(screen.getByRole('button', { name: 'Veröffentlichen' }));
+    expect(await screen.findByText('Keine Änderungen – Version 3 ist aktuell.')).toBeTruthy();
+  });
 });

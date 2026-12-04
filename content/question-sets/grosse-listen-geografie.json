@@ -1,0 +1,2926 @@
+{
+  "format": "listrix.question-set",
+  "version": 1,
+  "title": "Große Listen: Geografie",
+  "description": "Große Listen zur Weltgeografie: EU, Europarat, NATO, Hauptstädte Europas, Amerikas und der US-Bundesstaaten, Binnenstaaten, Küstenstaaten, Kantone und Regionen.",
+  "category": "Geografie",
+  "difficulty": "medium",
+  "tags": ["Große Listen", "Geografie", "Welt", "Staaten", "Hauptstädte", "Europa", "Amerika"],
+  "language": "de",
+  "questions": [
+    {
+      "id": "welt-eu-mitglieder",
+      "prompt": "Nenne die 27 Mitgliedstaaten der Europäischen Union (Stand 2026).",
+      "category": "Politik",
+      "description": null,
+      "hints": [],
+      "source": "Europäische Union, EU-Länder (european-union.europa.eu), Stand 2026",
+      "asOf": "2026-01-01",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Belgien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Bulgarien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Dänemark",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Deutschland",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Estland",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Finnland",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Frankreich",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Griechenland",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Irland",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Italien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Kroatien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Lettland",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Litauen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Luxemburg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Malta",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Niederlande",
+          "aliases": ["Holland"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Österreich",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Polen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Portugal",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Rumänien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Schweden",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Slowakei",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Slowenien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Spanien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Tschechien",
+          "aliases": ["Tschechische Republik"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Ungarn",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Zypern",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "welt-europarat-hauptstaedte",
+      "prompt": "Nenne die Hauptstädte der 46 Mitgliedstaaten des Europarats (Stand 2026).",
+      "category": "Hauptstädte",
+      "description": "Russland ist seit 2022 kein Mitglied mehr. Für die Schweiz gilt Bern (Bundesstadt), für die Niederlande Amsterdam.",
+      "hints": [],
+      "source": "Europarat, 46 Mitgliedstaaten (coe.int), Stand 2026; Auswärtiges Amt, Länderinformationen",
+      "asOf": "2026-01-01",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Tirana",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Andorra la Vella",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Jerewan",
+          "aliases": ["Eriwan", "Yerevan"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Baku",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Brüssel",
+          "aliases": ["Bruxelles", "Brussel"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Sarajevo",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Sofia",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Kopenhagen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Berlin",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Tallinn",
+          "aliases": ["Reval"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Helsinki",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Paris",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Tiflis",
+          "aliases": ["Tbilisi"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Athen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Dublin",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Reykjavík",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Rom",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Zagreb",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Riga",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Vaduz",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Vilnius",
+          "aliases": ["Wilna"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Luxemburg",
+          "aliases": ["Luxembourg"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Valletta",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Chișinău",
+          "aliases": ["Kischinau", "Kischinjow"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Monaco",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Podgorica",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Amsterdam",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Skopje",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "Oslo",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a30",
+          "text": "Wien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a31",
+          "text": "Warschau",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a32",
+          "text": "Lissabon",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a33",
+          "text": "Bukarest",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a34",
+          "text": "San Marino",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a35",
+          "text": "Stockholm",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a36",
+          "text": "Bern",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a37",
+          "text": "Belgrad",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a38",
+          "text": "Bratislava",
+          "aliases": ["Pressburg"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a39",
+          "text": "Ljubljana",
+          "aliases": ["Laibach"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a40",
+          "text": "Madrid",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a41",
+          "text": "Prag",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a42",
+          "text": "Ankara",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a43",
+          "text": "Kiew",
+          "aliases": ["Kyjiw", "Kyiv"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a44",
+          "text": "Budapest",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a45",
+          "text": "London",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a46",
+          "text": "Nikosia",
+          "aliases": ["Nicosia", "Lefkosia"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "welt-amerika-hauptstaedte",
+      "prompt": "Nenne die Hauptstädte der 35 unabhängigen Staaten Amerikas (Nord-, Mittel-, Südamerika und Karibik).",
+      "category": "Hauptstädte",
+      "description": "Für Bolivien zählen Sucre (Hauptstadt laut Verfassung) und La Paz (Regierungssitz) als eine Antwort.",
+      "hints": ["Allein in der Karibik liegen 13 unabhängige Staaten."],
+      "source": "Organisation Amerikanischer Staaten (OAS), 35 Mitgliedstaaten; Auswärtiges Amt, Länderinformationen",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Ottawa",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Washington, D.C.",
+          "aliases": ["Washington", "Washington DC"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Mexiko-Stadt",
+          "aliases": ["Mexico City", "Ciudad de México"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Belmopan",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Guatemala-Stadt",
+          "aliases": ["Guatemala City", "Ciudad de Guatemala"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Tegucigalpa",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "San Salvador",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Managua",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "San José",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Panama-Stadt",
+          "aliases": ["Panama City"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Saint John’s",
+          "aliases": ["St. John's", "Saint John's"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Nassau",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Bridgetown",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Roseau",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Santo Domingo",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "St. George’s",
+          "aliases": ["St. George's", "Saint George's"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Port-au-Prince",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Kingston",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Havanna",
+          "aliases": ["La Habana", "Havana"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Basseterre",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Castries",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Kingstown",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Port of Spain",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Buenos Aires",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Sucre",
+          "aliases": ["La Paz"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Brasília",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Santiago de Chile",
+          "aliases": ["Santiago"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Quito",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "Georgetown",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a30",
+          "text": "Asunción",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a31",
+          "text": "Lima",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a32",
+          "text": "Paramaribo",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a33",
+          "text": "Montevideo",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a34",
+          "text": "Caracas",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a35",
+          "text": "Bogotá",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "welt-binnenstaaten",
+      "prompt": "Nenne die 44 Binnenstaaten der Erde – Staaten ohne Zugang zum offenen Meer (UN-Mitglieder plus Vatikanstadt).",
+      "category": "Staaten",
+      "description": "Das Kaspische Meer gilt nicht als offenes Meer. Nicht allgemein anerkannte Staaten wie Kosovo zählen nicht.",
+      "hints": ["16 davon liegen in Afrika."],
+      "source": "Wikipedia, Binnenstaat (Liste der Binnenstaaten); UN-Mitgliederliste",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Afghanistan",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Andorra",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Armenien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Aserbaidschan",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Äthiopien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Belarus",
+          "aliases": ["Weißrussland"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Bhutan",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Bolivien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Botswana",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Burkina Faso",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Burundi",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Eswatini",
+          "aliases": ["Swasiland"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Kasachstan",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Kirgisistan",
+          "aliases": ["Kirgistan"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Laos",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Lesotho",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Liechtenstein",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Luxemburg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Malawi",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Mali",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Moldau",
+          "aliases": ["Moldawien", "Republik Moldau"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Mongolei",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Nepal",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Niger",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Nordmazedonien",
+          "aliases": ["Mazedonien"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Österreich",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Paraguay",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Ruanda",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "San Marino",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a30",
+          "text": "Schweiz",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a31",
+          "text": "Serbien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a32",
+          "text": "Slowakei",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a33",
+          "text": "Südsudan",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a34",
+          "text": "Tadschikistan",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a35",
+          "text": "Tschad",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a36",
+          "text": "Tschechien",
+          "aliases": ["Tschechische Republik"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a37",
+          "text": "Turkmenistan",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a38",
+          "text": "Uganda",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a39",
+          "text": "Ungarn",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a40",
+          "text": "Usbekistan",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a41",
+          "text": "Vatikanstadt",
+          "aliases": ["Vatikan", "Heiliger Stuhl"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a42",
+          "text": "Zentralafrikanische Republik",
+          "aliases": ["ZAR"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a43",
+          "text": "Sambia",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a44",
+          "text": "Simbabwe",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "welt-us-bundesstaaten",
+      "prompt": "Nenne die 50 Bundesstaaten der USA.",
+      "category": "Staaten",
+      "description": "Washington, D.C. ist kein Bundesstaat.",
+      "hints": [],
+      "source": "U.S. Census Bureau, States and State Equivalents; Wikipedia, Liste der Bundesstaaten der Vereinigten Staaten",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Alabama",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Alaska",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Arizona",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Arkansas",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Kalifornien",
+          "aliases": ["California"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Colorado",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Connecticut",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Delaware",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Florida",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Georgia",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Hawaii",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Idaho",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Illinois",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Indiana",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Iowa",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Kansas",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Kentucky",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Louisiana",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Maine",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Maryland",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Massachusetts",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Michigan",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Minnesota",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Mississippi",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Missouri",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Montana",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Nebraska",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Nevada",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "New Hampshire",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a30",
+          "text": "New Jersey",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a31",
+          "text": "New Mexico",
+          "aliases": ["Neumexiko"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a32",
+          "text": "New York",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a33",
+          "text": "North Carolina",
+          "aliases": ["Nord-Carolina", "Nordkarolina"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a34",
+          "text": "North Dakota",
+          "aliases": ["Norddakota", "Nord-Dakota"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a35",
+          "text": "Ohio",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a36",
+          "text": "Oklahoma",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a37",
+          "text": "Oregon",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a38",
+          "text": "Pennsylvania",
+          "aliases": ["Pennsylvanien"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a39",
+          "text": "Rhode Island",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a40",
+          "text": "South Carolina",
+          "aliases": ["Süd-Carolina", "Südkarolina"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a41",
+          "text": "South Dakota",
+          "aliases": ["Süddakota", "Süd-Dakota"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a42",
+          "text": "Tennessee",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a43",
+          "text": "Texas",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a44",
+          "text": "Utah",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a45",
+          "text": "Vermont",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a46",
+          "text": "Virginia",
+          "aliases": ["Virginien"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a47",
+          "text": "Washington",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a48",
+          "text": "West Virginia",
+          "aliases": ["Westvirginia", "West-Virginia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a49",
+          "text": "Wisconsin",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a50",
+          "text": "Wyoming",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "welt-us-hauptstaedte",
+      "prompt": "Nenne die Hauptstädte der 50 Bundesstaaten der USA.",
+      "category": "Hauptstädte",
+      "description": null,
+      "hints": ["Oft ist nicht die größte Stadt die Hauptstadt – etwa in Kalifornien oder New York."],
+      "source": "Wikipedia, Liste der Bundesstaaten der Vereinigten Staaten (Hauptstädte); USA.gov, State Governments",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Montgomery",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Juneau",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Phoenix",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Little Rock",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Sacramento",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Denver",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Hartford",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Dover",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Tallahassee",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Atlanta",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Honolulu",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Boise",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Springfield",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Indianapolis",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Des Moines",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Topeka",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Frankfort",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Baton Rouge",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Augusta",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Annapolis",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Boston",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Lansing",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Saint Paul",
+          "aliases": ["St. Paul"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Jackson",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Jefferson City",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Helena",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Lincoln",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Carson City",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "Concord",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a30",
+          "text": "Trenton",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a31",
+          "text": "Santa Fe",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a32",
+          "text": "Albany",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a33",
+          "text": "Raleigh",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a34",
+          "text": "Bismarck",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a35",
+          "text": "Columbus",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a36",
+          "text": "Oklahoma City",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a37",
+          "text": "Salem",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a38",
+          "text": "Harrisburg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a39",
+          "text": "Providence",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a40",
+          "text": "Columbia",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a41",
+          "text": "Pierre",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a42",
+          "text": "Nashville",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a43",
+          "text": "Austin",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a44",
+          "text": "Salt Lake City",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a45",
+          "text": "Montpelier",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a46",
+          "text": "Richmond",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a47",
+          "text": "Olympia",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a48",
+          "text": "Charleston",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a49",
+          "text": "Madison",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a50",
+          "text": "Cheyenne",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "welt-schweizer-kantone",
+      "prompt": "Nenne die 26 Kantone der Schweiz.",
+      "category": "Staaten",
+      "description": null,
+      "hints": [],
+      "source": "Bundesamt für Statistik (BFS), Kantone der Schweiz",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Aargau",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Appenzell Ausserrhoden",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Appenzell Innerrhoden",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Basel-Landschaft",
+          "aliases": ["Baselland", "Basel-Land"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Basel-Stadt",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Bern",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Freiburg",
+          "aliases": ["Fribourg"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Genf",
+          "aliases": ["Genève"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Glarus",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Graubünden",
+          "aliases": ["Grisons"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Jura",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Luzern",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Neuenburg",
+          "aliases": ["Neuchâtel"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Nidwalden",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Obwalden",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "St. Gallen",
+          "aliases": ["Sankt Gallen"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Schaffhausen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Schwyz",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Solothurn",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Thurgau",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Tessin",
+          "aliases": ["Ticino"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Uri",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Waadt",
+          "aliases": ["Vaud"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Wallis",
+          "aliases": ["Valais"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Zug",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Zürich",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "welt-italien-regionen",
+      "prompt": "Nenne die 20 Regionen Italiens.",
+      "category": "Staaten",
+      "description": null,
+      "hints": [],
+      "source": "ISTAT (Istituto Nazionale di Statistica), Regioni; Wikipedia, Regionen Italiens",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Abruzzen",
+          "aliases": ["Abruzzo"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Aostatal",
+          "aliases": ["Valle d’Aosta", "Valle d'Aosta"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Apulien",
+          "aliases": ["Puglia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Basilikata",
+          "aliases": ["Basilicata"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Emilia-Romagna",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Friaul-Julisch Venetien",
+          "aliases": ["Friaul", "Friuli-Venezia Giulia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Kalabrien",
+          "aliases": ["Calabria"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Kampanien",
+          "aliases": ["Campania"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Latium",
+          "aliases": ["Lazio"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Ligurien",
+          "aliases": ["Liguria"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Lombardei",
+          "aliases": ["Lombardia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Marken",
+          "aliases": ["Marche"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Molise",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Piemont",
+          "aliases": ["Piemonte"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Sardinien",
+          "aliases": ["Sardegna"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Sizilien",
+          "aliases": ["Sicilia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Toskana",
+          "aliases": ["Toscana"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Trentino-Südtirol",
+          "aliases": ["Trentino-Alto Adige"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Umbrien",
+          "aliases": ["Umbria"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Venetien",
+          "aliases": ["Veneto", "Venezien"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "welt-mittelmeer-anrainer",
+      "prompt": "Nenne die 21 UN-Mitgliedstaaten mit einer Küste am Mittelmeer.",
+      "category": "Meere",
+      "description": "Adria, Ägäis und Ionisches Meer zählen zum Mittelmeer. Palästina (Gazastreifen) ist kein UN-Mitglied; Gebiete wie Gibraltar zählen nicht.",
+      "hints": [],
+      "source": "Wikipedia, Mittelmeer (Anrainerstaaten); UN-Mitgliederliste",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Spanien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Frankreich",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Monaco",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Italien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Malta",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Slowenien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Kroatien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Bosnien und Herzegowina",
+          "aliases": ["Bosnien"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Montenegro",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Albanien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Griechenland",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Türkei",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Zypern",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Syrien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Libanon",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Israel",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Ägypten",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Libyen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Tunesien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Algerien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Marokko",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "welt-afrika-atlantik",
+      "prompt": "Nenne die 23 afrikanischen Staaten mit einer Küste am Atlantischen Ozean (inklusive Inselstaaten).",
+      "category": "Meere",
+      "description": "Der Golf von Guinea gehört zum Atlantik. Westsahara ist kein allgemein anerkannter Staat und zählt nicht.",
+      "hints": [],
+      "source": "Wikipedia, Atlantischer Ozean (Anrainerstaaten) und Golf von Guinea; Auswärtiges Amt, Länderinformationen",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Marokko",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Mauretanien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Senegal",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Gambia",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Guinea-Bissau",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Guinea",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Sierra Leone",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Liberia",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Elfenbeinküste",
+          "aliases": ["Côte d’Ivoire", "Côte d'Ivoire"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Ghana",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Togo",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Benin",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Nigeria",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Kamerun",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Äquatorialguinea",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Gabun",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Republik Kongo",
+          "aliases": ["Kongo-Brazzaville"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Demokratische Republik Kongo",
+          "aliases": ["DR Kongo", "Kongo-Kinshasa"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Angola",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Namibia",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Südafrika",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Kap Verde",
+          "aliases": ["Cabo Verde"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "São Tomé und Príncipe",
+          "aliases": ["Sao Tome"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "welt-spanisch-amtssprache",
+      "prompt": "Nenne die 20 Staaten, in denen Spanisch (alleinige oder gemeinsame) Amtssprache ist.",
+      "category": "Sprachen",
+      "description": "Nur souveräne Staaten; Puerto Rico (US-Außengebiet) zählt nicht, die USA haben keine Amtssprache auf Bundesebene.",
+      "hints": [],
+      "source": "Wikipedia, Spanische Sprache (Verbreitung, Amtssprache); Real Academia Española / ASALE",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Spanien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Mexiko",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Guatemala",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Honduras",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "El Salvador",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Nicaragua",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Costa Rica",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Panama",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Kuba",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Dominikanische Republik",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Kolumbien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Venezuela",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Ecuador",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Peru",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Bolivien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Chile",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Argentinien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Paraguay",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Uruguay",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Äquatorialguinea",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "welt-nato-mitglieder",
+      "prompt": "Nenne die 32 Mitgliedstaaten der NATO (Stand 2026).",
+      "category": "Politik",
+      "description": null,
+      "hints": [],
+      "source": "NATO, Member countries (nato.int), Stand 2026",
+      "asOf": "2026-01-01",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Albanien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Belgien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Bulgarien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Dänemark",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Deutschland",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Estland",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Finnland",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Frankreich",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Griechenland",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Island",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Italien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Kanada",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Kroatien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Lettland",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Litauen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Luxemburg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Montenegro",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Niederlande",
+          "aliases": ["Holland"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Nordmazedonien",
+          "aliases": ["Mazedonien"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Norwegen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Polen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Portugal",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Rumänien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Schweden",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Slowakei",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Slowenien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Spanien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Tschechien",
+          "aliases": ["Tschechische Republik"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "Türkei",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a30",
+          "text": "Ungarn",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a31",
+          "text": "Vereinigte Staaten",
+          "aliases": ["USA", "Vereinigte Staaten von Amerika"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a32",
+          "text": "Vereinigtes Königreich",
+          "aliases": ["Großbritannien", "UK"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    }
+  ]
+}

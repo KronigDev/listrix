@@ -136,7 +136,7 @@ export function registerApiV1(app: FastifyInstance, deps: ApiV1Deps): void {
       const body = parseBody(PublishBody, req.body ?? {});
       const a = actor(req);
       if (body.visibility) await updateSetMeta(db, a, req.params.id, { visibility: body.visibility });
-      return { version: await publishSet(db, a, req.params.id) };
+      return publishSet(db, a, req.params.id);
     });
 
     done();

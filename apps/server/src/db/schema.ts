@@ -119,6 +119,8 @@ export const questionSets = listrix.table(
     visibility: text('visibility').notNull().default('private'),
     status: text('status').notNull().default('draft'),
     seedKey: varchar('seed_key', { length: 80 }),
+    /** SHA-256 des Inhalts, den der Seed-Import zuletzt geschrieben hat; weicht der Inhalt ab, wurde es bearbeitet. */
+    seedHash: varchar('seed_hash', { length: 64 }),
     createdAt: created(),
     updatedAt: ts('updated_at').notNull().defaultNow(),
   },

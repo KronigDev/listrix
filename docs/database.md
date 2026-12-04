@@ -33,19 +33,25 @@ Gemeinsame Konventionen: Primärschlüssel `id uuid` mit `gen_random_uuid()` (Au
 
 ### Fragensets
 
-| Tabelle                 | Inhalt                                                                                     | Wichtige Constraints und Indizes                                                                                                                                                              |
-| ----------------------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `question_sets`         | Metadaten, Eigentümer (bei mitgelieferten Sets leer), Sichtbarkeit, Status, `seed_key`     | FK `owner_id` → `users` (SET NULL); eindeutig `seed_key`; CHECKs für `difficulty`, `language` (`de`, `en`), `visibility` (`private`, `instance`), `status` (`draft`, `published`, `archived`) |
-| `questions`             | Fragen des aktuellen Bearbeitungsstands mit Position, Zeiten, `ordered`, Hinweisen, Quelle | FK `set_id` (CASCADE); eindeutig `(set_id, position)`; CHECK Überlegungszeit 10–600 s, Antwortzeit 5–300 s                                                                                    |
-| `answers`               | Lösungen mit Position, optional Punkten und Rang                                           | FK `question_id` (CASCADE); eindeutig `(question_id, position)`; CHECK Punkte 1–100, Rang 1–500                                                                                               |
-| `answer_aliases`        | Alternative Schreibweisen                                                                  | FK `answer_id` (CASCADE); eindeutig `(answer_id, lower(alias))`                                                                                                                               |
-| `question_set_versions` | Unveränderlicher JSONB-Snapshot je Veröffentlichung                                        | FK `set_id` (CASCADE); eindeutig `(set_id, version_no)`                                                                                                                                       |
-| `seed_tombstones`       | `seed_key` gelöschter mitgelieferter Sets mit Löschzeitpunkt                               | PK `seed_key`                                                                                                                                                                                 |
+| Tabelle                 | Inhalt                                                                                              | Wichtige Constraints und Indizes                                                                                                                                                              |
+| ----------------------- | --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `question_sets`         | Metadaten, Eigentümer (bei mitgelieferten Sets leer), Sichtbarkeit, Status, `seed_key`, `seed_hash` | FK `owner_id` → `users` (SET NULL); eindeutig `seed_key`; CHECKs für `difficulty`, `language` (`de`, `en`), `visibility` (`private`, `instance`), `status` (`draft`, `published`, `archived`) |
+| `questions`             | Fragen des aktuellen Bearbeitungsstands mit Position, Zeiten, `ordered`, Hinweisen, Quelle          | FK `set_id` (CASCADE); eindeutig `(set_id, position)`; CHECK Überlegungszeit 10–600 s, Antwortzeit 5–300 s                                                                                    |
+| `answers`               | Lösungen mit Position, optional Punkten und Rang                                                    | FK `question_id` (CASCADE); eindeutig `(question_id, position)`; CHECK Punkte 1–100, Rang 1–500                                                                                               |
+| `answer_aliases`        | Alternative Schreibweisen                                                                           | FK `answer_id` (CASCADE); eindeutig `(answer_id, lower(alias))`                                                                                                                               |
+| `question_set_versions` | Unveränderlicher JSONB-Snapshot je Veröffentlichung                                                 | FK `set_id` (CASCADE); eindeutig `(set_id, version_no)`                                                                                                                                       |
+| `seed_tombstones`       | `seed_key` gelöschter mitgelieferter Sets mit Löschzeitpunkt                                        | PK `seed_key`                                                                                                                                                                                 |
 
 Wer ein Set nicht bearbeiten darf (fremdes, instanzweit veröffentlichtes Set), sieht ausschließlich dessen neueste
 veröffentlichte Version, nie die Arbeitskopie. Wird ein mitgeliefertes Set gelöscht, landet sein `seed_key` in
 `seed_tombstones`; der Seed-Import beim Start überspringt diese Schlüssel. Zurückholen:
 `DELETE FROM listrix.seed_tombstones WHERE seed_key = '<dateiname ohne .json>';` und Listrix neu starten.
+
+`seed_hash` ist der SHA-256 des Inhalts (ohne IDs), den der Seed-Import zuletzt geschrieben hat. Ändert sich eine
+mitgelieferte Datei, aktualisiert der Import beim Start das Set und veröffentlicht eine neue Version – aber nur,
+solange die Arbeitskopie noch genau diesem Inhalt entspricht. Wer ein mitgeliefertes Set bearbeitet, koppelt es damit
+vom Seed-Import ab. Sets aus der Zeit vor `seed_hash` gelten als unbearbeitet, solange sie nur die Seed-Version
+haben und seitdem nicht gespeichert wurden.
 
 Gespielt wird immer die neueste veröffentlichte Version eines Sets. Ein Spiel speichert seinen eigenen
 Fragen-Snapshot im Spielzustand; spätere Änderungen am Set wirken sich auf laufende Spiele nicht aus.

@@ -28,8 +28,15 @@ Erste Version, noch ohne Release-Tag.
 - **Räume:** Raumcode, QR-Code, optionale PIN, Sperren, Zuschauer- und Präsentationslinks (widerrufbar), späte
   Beitritte, Wiederverbindung, Neustart des Spiels im selben Raum, Spielhistorie.
 - **Fragensets:** Editor, Entwürfe und veröffentlichte Versionen, Sichtbarkeit privat oder instanzweit, Duplizieren,
-  Archivieren, Import und Export als JSON (`listrix.question-set`, Version 1) und CSV, fünf mitgelieferte Sets;
+  Archivieren, Import und Export als JSON (`listrix.question-set`, Version 1) und CSV, zehn mitgelieferte Sets;
   gelöschte mitgelieferte Sets bleiben gelöscht. Fremde sehen nur die veröffentlichte Version.
+- **Veröffentlichen** legt nur bei inhaltlicher Änderung eine neue Version an; ohne Änderung ist der Knopf gesperrt
+  und der Server antwortet mit der bestehenden Version (`created: false`).
+- **Mitgelieferte Sets** werden beim Start aktualisiert, wenn sich ihre Datei geändert hat und niemand sie
+  bearbeitet hat (Migration `0002_seed_hash`).
+- **Große Listen:** fünf zusätzliche mitgelieferte Sets „Große Listen: …“ (Deutschland, Geografie, Geschichte,
+  Sport & Spiele, Wissenschaft & Natur) mit 53 Fragen zu je 20–50 Antworten und Quellenangabe;
+  ein Inhaltstest prüft Mindestlänge und kollisionsfreie Antworten und Aliasse.
 - **KI-Unterstützung:** Prompt „Mit KI erstellen“ zum Kopieren, persönliche API-Tokens (`lxp_…`) mit Scopes und die
   versionierte Fragenset-API `/api/v1` mit OpenAPI-3.1-Beschreibung und JSON Schema. Listrix ruft selbst keine KI auf.
 - **Oberfläche:** Regiepult mit Tastenkürzeln, mobile Spieleransicht mit privater Antwortliste, Präsentation für

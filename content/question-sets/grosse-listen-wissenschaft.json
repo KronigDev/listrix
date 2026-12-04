@@ -1,0 +1,2524 @@
+{
+  "format": "listrix.question-set",
+  "version": 1,
+  "title": "Große Listen: Wissenschaft & Natur",
+  "description": "Große Listen aus Naturwissenschaft und Mathematik: chemische Elemente 1–100, Sternbilder des Ptolemäus, Aminosäuren, SI-Einheiten und -Präfixe, Primzahlen, griechisches und Buchstabieralphabet sowie Erdzeitalter.",
+  "category": "Wissenschaft",
+  "difficulty": "medium",
+  "tags": [
+    "Große Listen",
+    "Wissenschaft",
+    "Natur",
+    "Chemie",
+    "Physik",
+    "Astronomie",
+    "Mathematik",
+    "Geologie"
+  ],
+  "language": "de",
+  "questions": [
+    {
+      "id": "wn-elemente-1-50",
+      "prompt": "Nenne die chemischen Elemente mit den Ordnungszahlen 1 bis 50 (Wasserstoff bis Zinn) – 50 Elemente.",
+      "category": "Chemie",
+      "description": "Das Elementsymbol gilt ebenfalls als Antwort.",
+      "hints": [],
+      "source": "IUPAC, Periodic Table of the Elements (iupac.org), Stand 2022",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Wasserstoff",
+          "aliases": ["H"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Helium",
+          "aliases": ["He"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Lithium",
+          "aliases": ["Li"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Beryllium",
+          "aliases": ["Be"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Bor",
+          "aliases": ["B"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Kohlenstoff",
+          "aliases": ["C"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Stickstoff",
+          "aliases": ["N"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Sauerstoff",
+          "aliases": ["O"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Fluor",
+          "aliases": ["F"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Neon",
+          "aliases": ["Ne"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Natrium",
+          "aliases": ["Na"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Magnesium",
+          "aliases": ["Mg"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Aluminium",
+          "aliases": ["Al"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Silicium",
+          "aliases": ["Silizium", "Si"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Phosphor",
+          "aliases": ["P"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Schwefel",
+          "aliases": ["S"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Chlor",
+          "aliases": ["Cl"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Argon",
+          "aliases": ["Ar"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Kalium",
+          "aliases": ["K"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Calcium",
+          "aliases": ["Kalzium", "Ca"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Scandium",
+          "aliases": ["Sc"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Titan",
+          "aliases": ["Ti"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Vanadium",
+          "aliases": ["V"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Chrom",
+          "aliases": ["Cr"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Mangan",
+          "aliases": ["Mn"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Eisen",
+          "aliases": ["Fe"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Cobalt",
+          "aliases": ["Kobalt", "Co"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Nickel",
+          "aliases": ["Ni"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "Kupfer",
+          "aliases": ["Cu"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a30",
+          "text": "Zink",
+          "aliases": ["Zn"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a31",
+          "text": "Gallium",
+          "aliases": ["Ga"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a32",
+          "text": "Germanium",
+          "aliases": ["Ge"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a33",
+          "text": "Arsen",
+          "aliases": ["As"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a34",
+          "text": "Selen",
+          "aliases": ["Se"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a35",
+          "text": "Brom",
+          "aliases": ["Br"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a36",
+          "text": "Krypton",
+          "aliases": ["Kr"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a37",
+          "text": "Rubidium",
+          "aliases": ["Rb"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a38",
+          "text": "Strontium",
+          "aliases": ["Sr"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a39",
+          "text": "Yttrium",
+          "aliases": ["Y"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a40",
+          "text": "Zirconium",
+          "aliases": ["Zirkonium", "Zr"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a41",
+          "text": "Niob",
+          "aliases": ["Nb"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a42",
+          "text": "Molybdän",
+          "aliases": ["Mo"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a43",
+          "text": "Technetium",
+          "aliases": ["Tc"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a44",
+          "text": "Ruthenium",
+          "aliases": ["Ru"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a45",
+          "text": "Rhodium",
+          "aliases": ["Rh"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a46",
+          "text": "Palladium",
+          "aliases": ["Pd"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a47",
+          "text": "Silber",
+          "aliases": ["Ag"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a48",
+          "text": "Cadmium",
+          "aliases": ["Kadmium", "Cd"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a49",
+          "text": "Indium",
+          "aliases": ["In"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a50",
+          "text": "Zinn",
+          "aliases": ["Sn"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "wn-elemente-51-100",
+      "prompt": "Nenne die chemischen Elemente mit den Ordnungszahlen 51 bis 100 (Antimon bis Fermium) – 50 Elemente.",
+      "category": "Chemie",
+      "description": "Das Elementsymbol gilt ebenfalls als Antwort. Enthält alle Lanthanoide.",
+      "hints": [],
+      "source": "IUPAC, Periodic Table of the Elements (iupac.org), Stand 2022",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Antimon",
+          "aliases": ["Sb"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Tellur",
+          "aliases": ["Te"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Iod",
+          "aliases": ["Jod", "I"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Xenon",
+          "aliases": ["Xe"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Caesium",
+          "aliases": ["Cäsium", "Cesium", "Zäsium", "Cs"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Barium",
+          "aliases": ["Ba"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Lanthan",
+          "aliases": ["La"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Cer",
+          "aliases": ["Cerium", "Ce"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Praseodym",
+          "aliases": ["Pr"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Neodym",
+          "aliases": ["Nd"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Promethium",
+          "aliases": ["Pm"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Samarium",
+          "aliases": ["Sm"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Europium",
+          "aliases": ["Eu"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Gadolinium",
+          "aliases": ["Gd"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Terbium",
+          "aliases": ["Tb"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Dysprosium",
+          "aliases": ["Dy"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Holmium",
+          "aliases": ["Ho"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Erbium",
+          "aliases": ["Er"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Thulium",
+          "aliases": ["Tm"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Ytterbium",
+          "aliases": ["Yb"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Lutetium",
+          "aliases": ["Lu"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Hafnium",
+          "aliases": ["Hf"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Tantal",
+          "aliases": ["Ta"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Wolfram",
+          "aliases": ["W"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Rhenium",
+          "aliases": ["Re"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Osmium",
+          "aliases": ["Os"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Iridium",
+          "aliases": ["Ir"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Platin",
+          "aliases": ["Pt"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "Gold",
+          "aliases": ["Au"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a30",
+          "text": "Quecksilber",
+          "aliases": ["Hg"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a31",
+          "text": "Thallium",
+          "aliases": ["Tl"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a32",
+          "text": "Blei",
+          "aliases": ["Pb"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a33",
+          "text": "Bismut",
+          "aliases": ["Wismut", "Bi"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a34",
+          "text": "Polonium",
+          "aliases": ["Po"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a35",
+          "text": "Astat",
+          "aliases": ["Astatin", "At"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a36",
+          "text": "Radon",
+          "aliases": ["Rn"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a37",
+          "text": "Francium",
+          "aliases": ["Fr"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a38",
+          "text": "Radium",
+          "aliases": ["Ra"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a39",
+          "text": "Actinium",
+          "aliases": ["Aktinium", "Ac"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a40",
+          "text": "Thorium",
+          "aliases": ["Th"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a41",
+          "text": "Protactinium",
+          "aliases": ["Pa"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a42",
+          "text": "Uran",
+          "aliases": ["U"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a43",
+          "text": "Neptunium",
+          "aliases": ["Np"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a44",
+          "text": "Plutonium",
+          "aliases": ["Pu"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a45",
+          "text": "Americium",
+          "aliases": ["Am"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a46",
+          "text": "Curium",
+          "aliases": ["Cm"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a47",
+          "text": "Berkelium",
+          "aliases": ["Bk"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a48",
+          "text": "Californium",
+          "aliases": ["Cf"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a49",
+          "text": "Einsteinium",
+          "aliases": ["Es"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a50",
+          "text": "Fermium",
+          "aliases": ["Fm"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "wn-ptolemaeus-sternbilder",
+      "prompt": "Nenne die 48 Sternbilder des Ptolemäus (Almagest, um 150 n. Chr.).",
+      "category": "Astronomie",
+      "description": "Alle zwölf Tierkreissternbilder gehören dazu. Das Schiff Argo wurde später in Kiel, Achterdeck und Segel geteilt; es zählt hier als ein Sternbild.",
+      "hints": ["Alle zwölf Tierkreissternbilder gehören dazu."],
+      "source": "Claudius Ptolemäus, Almagest; Wikipedia, Liste der Sternbilder (klassische Sternbilder nach Ptolemäus)",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Andromeda",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Wassermann",
+          "aliases": ["Aquarius"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Adler",
+          "aliases": ["Aquila"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Altar",
+          "aliases": ["Ara"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Schiff Argo",
+          "aliases": ["Argo Navis", "Argo"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Widder",
+          "aliases": ["Aries"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Fuhrmann",
+          "aliases": ["Auriga"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Bärenhüter",
+          "aliases": ["Bootes", "Boötes"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Krebs",
+          "aliases": ["Cancer"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Großer Hund",
+          "aliases": ["Canis Major"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Kleiner Hund",
+          "aliases": ["Canis Minor"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Steinbock",
+          "aliases": ["Capricornus"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Kassiopeia",
+          "aliases": ["Cassiopeia"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Zentaur",
+          "aliases": ["Kentaur", "Centaurus"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Kepheus",
+          "aliases": ["Cepheus"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Walfisch",
+          "aliases": ["Cetus"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Südliche Krone",
+          "aliases": ["Corona Australis"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Nördliche Krone",
+          "aliases": ["Corona Borealis"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Rabe",
+          "aliases": ["Corvus"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Becher",
+          "aliases": ["Crater"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Schwan",
+          "aliases": ["Cygnus"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Delfin",
+          "aliases": ["Delphin", "Delphinus"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Drache",
+          "aliases": ["Draco"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Füllen",
+          "aliases": ["Equuleus"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Eridanus",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Zwillinge",
+          "aliases": ["Gemini"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Herkules",
+          "aliases": ["Hercules"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Wasserschlange",
+          "aliases": ["Hydra"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "Löwe",
+          "aliases": ["Leo"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a30",
+          "text": "Hase",
+          "aliases": ["Lepus"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a31",
+          "text": "Waage",
+          "aliases": ["Libra"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a32",
+          "text": "Wolf",
+          "aliases": ["Lupus"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a33",
+          "text": "Leier",
+          "aliases": ["Lyra"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a34",
+          "text": "Schlangenträger",
+          "aliases": ["Ophiuchus"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a35",
+          "text": "Orion",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a36",
+          "text": "Pegasus",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a37",
+          "text": "Perseus",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a38",
+          "text": "Fische",
+          "aliases": ["Pisces"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a39",
+          "text": "Südlicher Fisch",
+          "aliases": ["Piscis Austrinus"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a40",
+          "text": "Pfeil",
+          "aliases": ["Sagitta"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a41",
+          "text": "Schütze",
+          "aliases": ["Sagittarius"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a42",
+          "text": "Skorpion",
+          "aliases": ["Scorpius"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a43",
+          "text": "Schlange",
+          "aliases": ["Serpens"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a44",
+          "text": "Stier",
+          "aliases": ["Taurus"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a45",
+          "text": "Dreieck",
+          "aliases": ["Triangulum"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a46",
+          "text": "Großer Bär",
+          "aliases": ["Ursa Major"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a47",
+          "text": "Kleiner Bär",
+          "aliases": ["Ursa Minor"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a48",
+          "text": "Jungfrau",
+          "aliases": ["Virgo"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "wn-aminosaeuren",
+      "prompt": "Nenne die 20 kanonischen proteinogenen Aminosäuren (im Standard-Genetischen Code codiert).",
+      "category": "Biologie",
+      "description": "Selenocystein und Pyrrolysin (21. und 22. proteinogene Aminosäure) zählen nicht.",
+      "hints": [],
+      "source": "IUPAC-IUBMB Joint Commission on Biochemical Nomenclature, Nomenclature and Symbolism for Amino Acids and Peptides",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Alanin",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Arginin",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Asparagin",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Asparaginsäure",
+          "aliases": ["Aspartat"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Cystein",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Glutamin",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Glutaminsäure",
+          "aliases": ["Glutamat"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Glycin",
+          "aliases": ["Glykokoll"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Histidin",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Isoleucin",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Leucin",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Lysin",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Methionin",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Phenylalanin",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Prolin",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Serin",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Threonin",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Tryptophan",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Tyrosin",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Valin",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "wn-si-einheiten",
+      "prompt": "Nenne die 7 SI-Basiseinheiten und die 22 abgeleiteten SI-Einheiten mit eigenem Namen – zusammen 29 Einheiten.",
+      "category": "Physik",
+      "description": null,
+      "hints": ["Die abgeleiteten Einheiten sind fast alle nach Personen benannt."],
+      "source": "Bureau International des Poids et Mesures (BIPM), The International System of Units (SI Brochure, 9. Auflage 2019), Tabellen 2 und 4",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Meter",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Kilogramm",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Sekunde",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Ampere",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Kelvin",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Mol",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Candela",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Radiant",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Steradiant",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Hertz",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Newton",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Pascal",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Joule",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Watt",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Coulomb",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Volt",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Farad",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Ohm",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Siemens",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Weber",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Tesla",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Henry",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Grad Celsius",
+          "aliases": ["Celsius"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Lumen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Lux",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Becquerel",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Gray",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Sievert",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "Katal",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "wn-si-praefixe",
+      "prompt": "Nenne die 24 SI-Präfixe (von Quekto bis Quetta).",
+      "category": "Physik",
+      "description": "Seit 2022 gehören auch Ronna, Quetta, Ronto und Quekto dazu.",
+      "hints": [],
+      "source": "Bureau International des Poids et Mesures (BIPM), SI-Präfixe, Resolution 3 der 27. CGPM (2022)",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Quetta",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Ronna",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Yotta",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Zetta",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Exa",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Peta",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Tera",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Giga",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Mega",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Kilo",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Hekto",
+          "aliases": ["Hecto"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Deka",
+          "aliases": ["Deca"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Dezi",
+          "aliases": ["Deci"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Zenti",
+          "aliases": ["Centi"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Milli",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Mikro",
+          "aliases": ["Micro"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Nano",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Piko",
+          "aliases": ["Pico"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Femto",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Atto",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Zepto",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Yokto",
+          "aliases": ["Yocto"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Ronto",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Quekto",
+          "aliases": ["Quecto"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "wn-primzahlen-200",
+      "prompt": "Nenne die 46 Primzahlen, die kleiner als 200 sind.",
+      "category": "Mathematik",
+      "description": "1 ist keine Primzahl; 2 ist die einzige gerade Primzahl.",
+      "hints": [],
+      "source": "OEIS A000040 (The prime numbers), On-Line Encyclopedia of Integer Sequences",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "2",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "3",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "5",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "7",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "11",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "13",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "17",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "19",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "23",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "29",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "31",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "37",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "41",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "43",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "47",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "53",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "59",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "61",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "67",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "71",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "73",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "79",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "83",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "89",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "97",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "101",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "103",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "107",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "109",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a30",
+          "text": "113",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a31",
+          "text": "127",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a32",
+          "text": "131",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a33",
+          "text": "137",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a34",
+          "text": "139",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a35",
+          "text": "149",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a36",
+          "text": "151",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a37",
+          "text": "157",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a38",
+          "text": "163",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a39",
+          "text": "167",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a40",
+          "text": "173",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a41",
+          "text": "179",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a42",
+          "text": "181",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a43",
+          "text": "191",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a44",
+          "text": "193",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a45",
+          "text": "197",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a46",
+          "text": "199",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "wn-griechisches-alphabet",
+      "prompt": "Nenne die 24 Buchstaben des griechischen Alphabets.",
+      "category": "Mathematik",
+      "description": null,
+      "hints": [],
+      "source": "Unicode Standard, Greek and Coptic (U+0370–U+03FF); Duden, Griechisches Alphabet",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Alpha",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Beta",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Gamma",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Delta",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Epsilon",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Zeta",
+          "aliases": ["Dseta"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Eta",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Theta",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Iota",
+          "aliases": ["Jota"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Kappa",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Lambda",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "My",
+          "aliases": ["Mü", "Mu"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Ny",
+          "aliases": ["Nü", "Nu"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Xi",
+          "aliases": ["Ksi"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Omikron",
+          "aliases": ["Omicron"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Pi",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Rho",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Sigma",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Tau",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Ypsilon",
+          "aliases": ["Upsilon"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Phi",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Chi",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Psi",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Omega",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "wn-erdzeitalter",
+      "prompt": "Nenne die 3 Ären des Phanerozoikums, seine 12 Perioden und die 7 Epochen des Känozoikums – zusammen 22 Zeitabschnitte.",
+      "category": "Geologie",
+      "description": "Das Anthropozän wurde 2024 nicht als Epoche anerkannt und zählt nicht.",
+      "hints": [],
+      "source": "International Commission on Stratigraphy (ICS), International Chronostratigraphic Chart, Version 2024/12",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Paläozoikum",
+          "aliases": ["Erdaltertum"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Mesozoikum",
+          "aliases": ["Erdmittelalter"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Känozoikum",
+          "aliases": ["Erdneuzeit"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Kambrium",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Ordovizium",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Silur",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Devon",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Karbon",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Perm",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Trias",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Jura",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Kreide",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Paläogen",
+          "aliases": ["Alttertiär"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Neogen",
+          "aliases": ["Jungtertiär"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Quartär",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Paläozän",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Eozän",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Oligozän",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Miozän",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Pliozän",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Pleistozän",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Holozän",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "wn-icao-alphabet",
+      "prompt": "Nenne die 26 Codewörter des internationalen Buchstabieralphabets (ICAO/NATO).",
+      "category": "Kommunikation",
+      "description": null,
+      "hints": [],
+      "source": "ICAO, Annex 10 to the Convention on International Civil Aviation, Volume II (Radiotelephony Spelling Alphabet)",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Alfa",
+          "aliases": ["Alpha"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Bravo",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Charlie",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Delta",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Echo",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Foxtrot",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Golf",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Hotel",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "India",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Juliett",
+          "aliases": ["Juliet"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Kilo",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Lima",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Mike",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "November",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Oscar",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Papa",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Quebec",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Romeo",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Sierra",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Tango",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Uniform",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Victor",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Whiskey",
+          "aliases": ["Whisky"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "X-ray",
+          "aliases": ["Xray"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Yankee",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Zulu",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    }
+  ]
+}
