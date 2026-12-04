@@ -64,6 +64,11 @@ getrennt.
 
 Welche Felder genau enthalten sind: [roles.md](roles.md) und `packages/game-engine/src/projection.ts`.
 
+Reihenfolge: Erstzustand nach dem Verbinden, Broadcasts nach Kommandos und serverseitige Lobby-Änderungen laufen in
+derselben Warteschlange pro Raum. Ein Client erhält `game:state` daher nie mit kleinerer `view.version` nach einer
+größeren desselben Spiels (nach einem Neustart beginnt ein neues Spiel mit eigener `view.gameId`). Clients ordnen trotzdem
+nach Version.
+
 `serverNow` ist die Serverzeit in Millisekunden beim Senden. Clients zeigen Countdowns aus `view.timer.deadlineAt`
 und ihrem Versatz zur Serverzeit; es gibt keine Nachricht pro Sekunde.
 

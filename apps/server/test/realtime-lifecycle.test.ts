@@ -239,6 +239,47 @@ describe('several tabs of one player', () => {
   });
 });
 
+describe('ordering of states', () => {
+  test('the initial state never arrives after a newer broadcast', async () => {
+    const r = await room();
+    const anna = await join(r, 'Anna');
+    await join(r, 'Ben');
+    const games = svc().games;
+    const original = games.active.bind(games);
+    vi.spyOn(games, 'active').mockImplementationOnce(async (roomId, db) => {
+      const g = await original(roomId, db);
+      // Während der Erstzustand unterwegs ist, ändert die Regie den Stand.
+      void games.execute({
+        roomId: r.id,
+        actor: { role: 'host' },
+        actorRef: null,
+        actionId: randomUUID(),
+        command: {
+          type: 'player.rename',
+          playerId: anna.id,
+          name: 'Anna B',
+          expectedVersion: g?.state.version,
+        },
+      });
+      await new Promise((res) => setTimeout(res, 200));
+      return g;
+    });
+    const versions: number[] = [];
+    const s = connect(url, {
+      path: '/socket.io',
+      transports: ['websocket'],
+      reconnection: false,
+      auth: { kind: 'player', roomId: r.id },
+      extraHeaders: { origin: ORIGIN, cookie: anna.browser.cookieHeader() },
+    });
+    sockets.push(s);
+    s.on('game:state', (m: StateMsg<PlayerView>) => versions.push(m.view.version));
+    await new Promise((res) => setTimeout(res, 800));
+    expect(versions).toHaveLength(2);
+    expect(versions).toEqual([...versions].sort((a, b) => a - b));
+  });
+});
+
 describe('kicking players', () => {
   test('a kicked player is disconnected, cannot reconnect and stays out after a restart', async () => {
     const r = await room();

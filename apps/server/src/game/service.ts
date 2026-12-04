@@ -163,18 +163,22 @@ export class GameService {
       game: ActiveGame,
     ) => Promise<{ state: GameState; questionSetVersionId?: string } | null>,
   ): Promise<GameState | null> {
-    const committed = await this.queue.run(roomId, () => this.#replaceLobbyTx(roomId, mutate));
-    if (committed) {
-      await this.#notify({
-        roomId,
-        gameId: committed.gameId,
-        state: committed.state,
-        timer: { kind: 'none' },
-        events: [],
-        command: null,
-        actor: null,
-      });
-    }
+    // Benachrichtigung innerhalb der Warteschlange: Broadcasts eines Raums erreichen Clients in Commit-Reihenfolge.
+    const committed = await this.queue.run(roomId, async () => {
+      const c = await this.#replaceLobbyTx(roomId, mutate);
+      if (c) {
+        await this.#notify({
+          roomId,
+          gameId: c.gameId,
+          state: c.state,
+          timer: { kind: 'none' },
+          events: [],
+          command: null,
+          actor: null,
+        });
+      }
+      return c;
+    });
     return committed?.state ?? null;
   }
 
@@ -279,16 +283,18 @@ export class GameService {
 
   /** Sendet den aktuellen Zustand erneut an alle Listener (z. B. nach einem Neustart des Spiels) und räumt Timer ab. */
   async publishCurrent(roomId: string): Promise<void> {
-    const game = await this.active(roomId);
-    if (!game) return;
-    await this.#notify({
-      roomId,
-      gameId: game.id,
-      state: game.state,
-      timer: { kind: 'clear' },
-      events: [],
-      command: null,
-      actor: null,
+    await this.queue.run(roomId, async () => {
+      const game = await this.active(roomId);
+      if (!game) return;
+      await this.#notify({
+        roomId,
+        gameId: game.id,
+        state: game.state,
+        timer: { kind: 'clear' },
+        events: [],
+        command: null,
+        actor: null,
+      });
     });
   }
 

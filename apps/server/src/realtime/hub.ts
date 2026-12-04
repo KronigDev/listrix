@@ -251,9 +251,14 @@ export class RealtimeHub {
       this.#guard(this.#onDisconnect(conn), 'socket disconnect handling failed');
     });
 
-    const game = await this.#d.games.active(conn.roomId);
-    if (game)
-      socket.emit(SERVER_EVENTS.state, { view: this.#view(conn, game.state), serverNow: this.#d.now() });
+    // Erstzustand in der Raum-Warteschlange lesen und senden: Commits (und ihre Broadcasts) laufen in derselben
+    // Warteschlange, daher kann kein neuerer Stand vor diesem älteren beim Client ankommen.
+    await this.#d.games.queue.run(conn.roomId, async () => {
+      const game = await this.#d.games.active(conn.roomId);
+      if (game && socket.connected) {
+        socket.emit(SERVER_EVENTS.state, { view: this.#view(conn, game.state), serverNow: this.#d.now() });
+      }
+    });
     if (conn.kind === 'player') {
       socket.emit(SERVER_EVENTS.notes, { items: await this.#d.notes.get(conn.roomId, conn.participantId) });
     }
