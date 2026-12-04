@@ -695,6 +695,106 @@ describe('private notes', () => {
     await notes.update(tb.roomId, tb.players[0] ?? '', [item('geheim')]);
     expect(await notes.get(tb.roomId, tb.players[1] ?? '')).toEqual([]);
   });
+
+  /** Zählt Ausleihen aus dem Pool während `fn`. */
+  async function checkouts<T>(fn: () => Promise<T>): Promise<{ result: T; n: number }> {
+    const pool = t.db.pool;
+    const orig = pool.connect.bind(pool);
+    let n = 0;
+    pool.connect = ((...args: unknown[]) => {
+      n++;
+      return (orig as (...a: unknown[]) => unknown)(...args);
+    }) as typeof pool.connect;
+    try {
+      return { result: await fn(), n };
+    } finally {
+      pool.connect = orig;
+    }
+  }
+
+  test('saving and reading notes borrow one pool connection each', async () => {
+    const notes = new NotesService({ db: t.db.db, games });
+    const tb = await table({ lockNotesAfterThinking: true });
+    const me = tb.players[0] ?? '';
+    await games.startGame(tb.roomId);
+    await tb.host({ type: 'round.intro' });
+    await tb.host({ type: 'thinking.start' });
+    const a = item('Rot');
+    const saved = await checkouts(() => notes.update(tb.roomId, me, [a]));
+    expect(saved.result).toMatchObject({ ok: true });
+    expect(saved.n).toBe(1);
+    const read = await checkouts(() => notes.get(tb.roomId, me));
+    expect(read.result).toEqual([a]);
+    expect(read.n).toBe(1);
+    await tb.host({ type: 'thinking.end' });
+    // Gesperrt: Umschalten von `used` geht weiterhin mit einer Ausleihe, Textänderungen nicht.
+    const toggled = await checkouts(() => notes.update(tb.roomId, me, [{ ...a, used: true }]));
+    expect(toggled.result).toMatchObject({ ok: true });
+    expect(toggled.n).toBe(1);
+    expect(await notes.update(tb.roomId, me, [{ ...a, text: 'Blau' }])).toEqual({
+      ok: false,
+      error: 'NOTES_LOCKED',
+    });
+    expect(await notes.get(tb.roomId, me)).toEqual([{ ...a, used: true }]);
+  });
+
+  test('a save never trusts a stale in-memory state: a concurrent lock wins', async () => {
+    const notes = new NotesService({ db: t.db.db, games });
+    const tb = await table({ lockNotesAfterThinking: true });
+    const me = tb.players[0] ?? '';
+    await games.startGame(tb.roomId);
+    await tb.host({ type: 'round.intro' });
+    await tb.host({ type: 'thinking.start' });
+    const a = item('Rot');
+    expect(await notes.update(tb.roomId, me, [a])).toMatchObject({ ok: true });
+    // Eine andere Transaktion sperrt die Spielzeile und schließt die Bedenkzeit an diesem Prozess vorbei.
+    const owner = new pg.Client({ connectionString: t.ownerUrl });
+    await owner.connect();
+    await owner.query('BEGIN');
+    await owner.query(
+      "SELECT 1 FROM listrix.game_sessions WHERE room_id = $1 AND status = 'active' FOR UPDATE",
+      [tb.roomId],
+    );
+    const pending = notes.update(tb.roomId, me, [a, item('Lila')]);
+    await new Promise((r) => setTimeout(r, 150));
+    await owner.query(
+      `UPDATE listrix.game_sessions SET state = jsonb_set(jsonb_set(state, '{phase}', '"answering"'),
+         '{version}', to_jsonb(version + 1)), version = version + 1
+       WHERE room_id = $1 AND status = 'active'`,
+      [tb.roomId],
+    );
+    await owner.query('COMMIT');
+    await owner.end();
+    expect(await pending).toEqual({ ok: false, error: 'NOTES_LOCKED' });
+    expect(await notes.get(tb.roomId, me)).toEqual([a]);
+  });
+
+  test('saves of one player keep their order', async () => {
+    const notes = new NotesService({ db: t.db.db, games });
+    const tb = await table();
+    const me = tb.players[0] ?? '';
+    await games.startGame(tb.roomId);
+    await tb.host({ type: 'round.intro' });
+    const lists = Array.from({ length: 8 }, (_, i) => [item(`Stand ${String(i)}`)]);
+    const results = await Promise.all(lists.map((l) => notes.update(tb.roomId, me, l)));
+    expect(results.every((r) => r.ok)).toBe(true);
+    expect(await notes.get(tb.roomId, me)).toEqual(lists.at(-1));
+  });
+
+  test('simultaneous saves of several players share one statement and stay private', async () => {
+    const notes = new NotesService({ db: t.db.db, games });
+    const names = ['Anna', 'Ben', 'Cem', 'Dora', 'Emil', 'Fay'];
+    const tb = await table({}, names);
+    await games.startGame(tb.roomId);
+    await tb.host({ type: 'round.intro' });
+    const lists = tb.players.map((p, i) => [item(`Liste ${String(i)}`)]);
+    const saved = await checkouts(() =>
+      Promise.all(tb.players.map((p, i) => notes.update(tb.roomId, p, lists[i]))),
+    );
+    expect(saved.result.every((r) => r.ok)).toBe(true);
+    expect(saved.n).toBeLessThanOrEqual(2);
+    for (const [i, p] of tb.players.entries()) expect(await notes.get(tb.roomId, p)).toEqual(lists[i]);
+  });
 });
 
 describe('leaving a room', () => {

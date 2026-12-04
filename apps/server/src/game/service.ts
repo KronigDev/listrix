@@ -147,6 +147,14 @@ export class GameService {
   }
 
   /**
+   * Zuletzt in diesem Prozess bestätigter Stand des aktiven Spiels, ohne Datenbankzugriff. Kann veraltet sein;
+   * wer damit entscheidet, muss die Version in derselben Anweisung gegen die Datenbank prüfen.
+   */
+  peek(roomId: string): ActiveGame | undefined {
+    return this.#states.get(roomId);
+  }
+
+  /**
    * Liest das aktive Spiel. Stimmen Spiel-ID und Version mit dem Zwischenspeicher überein, liefert PostgreSQL
    * den (großen) JSON-Zustand nicht erneut: Jede Zustandsänderung erhöht die Version, der gespeicherte Zustand
    * ist dann also identisch. Mit `lock` wird die Zeile gesperrt (`FOR UPDATE`).

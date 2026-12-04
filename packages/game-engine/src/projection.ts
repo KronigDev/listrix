@@ -210,30 +210,88 @@ export function projectPlayerFrom(pub: PublicView, s: GameState, playerId: strin
   };
 }
 
-export function projectHost(s: GameState): HostView {
-  const { undoStack, ...rest } = structuredClone(s);
+/**
+ * Für alle Spieler eines Raums gleiche Ansicht: die öffentliche Sicht plus die beiden Angaben, aus denen sich `me`
+ * jedes Spielers ergibt. Der Server serialisiert sie einmal je Broadcast statt einmal je Spieler.
+ */
+export interface PlayersView extends PublicView {
+  /** Spieler, der gerade antworten darf (`me.canAnswer`), sonst null. */
+  answeringPlayerId: string | null;
+  notesEditable: boolean;
+}
+
+export function projectPlayersFrom(pub: PublicView, s: GameState): PlayersView {
+  return {
+    ...pub,
+    answeringPlayerId: s.phase === 'answering' ? (s.round?.activePlayerId ?? null) : null,
+    notesEditable: notesEditable(s),
+  };
+}
+
+/** Spieleransicht aus der gemeinsamen Ansicht – reine Zuordnung, gleich `projectPlayer` (Test). */
+export function playerViewOf(shared: PlayersView, playerId: string): PlayerView {
+  const { answeringPlayerId, notesEditable: editable, ...pub } = shared;
+  return {
+    ...pub,
+    me: {
+      playerId,
+      canAnswer: answeringPlayerId !== null && answeringPlayerId === playerId,
+      notesEditable: editable,
+    },
+  };
+}
+
+/**
+ * Regie-Zustand ohne den statischen Fragenkatalog. Der Katalog (`state.questions`, mit Lösungen und Aliassen) ändert
+ * sich nur beim Anlegen, Mischen oder Austauschen der Fragen; der Server sendet ihn deshalb getrennt und nur bei
+ * Änderung. `catalogKey` sagt, zu welchem Katalog dieser Zustand gehört.
+ */
+export type HostStateView = Omit<HostView, 'questions'> & { catalogKey: string };
+
+function pendingMatchFor(s: GameState): MatchResult | null {
   const q = currentQuestion(s);
   const pending = s.round?.attempts.at(-1);
+  if (!q || pending?.verdict !== 'pending') return null;
   // Normalfall: der beim Erfassen gespeicherte Abgleich. Neu gerechnet wird nur für ältere Spielstände.
-  const pendingMatch =
-    q && pending?.verdict === 'pending'
-      ? (pending.match ??
-        matchAnswer(
-          pending.text,
-          q.answers.map((a) => ({
-            answerId: a.id,
-            text: a.text,
-            aliases: a.aliases,
-            revealed: s.round?.reveals.some((r) => r.answerId === a.id) ?? false,
-          })),
-          { fuzzyThreshold: s.config.fuzzyThreshold },
-        ))
-      : null;
+  return (
+    pending.match ??
+    matchAnswer(
+      pending.text,
+      q.answers.map((a) => ({
+        answerId: a.id,
+        text: a.text,
+        aliases: a.aliases,
+        revealed: s.round?.reveals.some((r) => r.answerId === a.id) ?? false,
+      })),
+      { fuzzyThreshold: s.config.fuzzyThreshold },
+    )
+  );
+}
+
+/** Vollständige Regie-Ansicht als unabhängige Kopie (REST, Tests). */
+export function projectHost(s: GameState): HostView {
+  const { undoStack, ...rest } = structuredClone(s);
   return {
     ...rest,
     undoAvailable: undoStack.length,
     lastUndoable: undoStack.at(-1)?.command ?? null,
-    pendingMatch,
+    pendingMatch: pendingMatchFor(s),
+    results: computeResults(s),
+  };
+}
+
+/**
+ * Regie-Ansicht für Broadcasts: ohne Fragenkatalog und ohne Kopie. Teilt Teilobjekte mit dem unveränderlichen
+ * Zustand und ist nur zum sofortigen Serialisieren gedacht; der Aufrufer darf sie nicht verändern.
+ */
+export function projectHostState(s: GameState, catalogKey: string): HostStateView {
+  const { undoStack, questions: _questions, ...rest } = s;
+  return {
+    ...rest,
+    catalogKey,
+    undoAvailable: undoStack.length,
+    lastUndoable: undoStack.at(-1)?.command ?? null,
+    pendingMatch: pendingMatchFor(s),
     results: computeResults(s),
   };
 }

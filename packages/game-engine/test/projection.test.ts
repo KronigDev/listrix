@@ -1,6 +1,14 @@
 import { describe, expect, test } from 'vitest';
 import { HANDLERS } from '../src/handlers/index.ts';
-import { projectHost, projectPlayer, projectPublic, TRANSITIONS } from '../src/index.ts';
+import {
+  projectHost,
+  playerViewOf,
+  projectHostState,
+  projectPlayer,
+  projectPlayersFrom,
+  projectPublic,
+  TRANSITIONS,
+} from '../src/index.ts';
 import { answering, judge, lobby, ok, step, submit, TOP5_LAENDER } from './helpers.ts';
 
 describe('projections', () => {
@@ -110,5 +118,48 @@ describe('projections', () => {
     const s = step(step(answering(), { type: 'round.end' }), { type: 'standings.show' });
     expect(projectPublic(s).results?.ranking).toHaveLength(3);
     expect(projectPublic(answering()).results).toBeNull();
+  });
+
+  test('host state view is the host view without the static question catalog', () => {
+    const s = submit(answering(), 'A', 'Bayren');
+    const full = projectHost(s);
+    const lean = projectHostState(s, 'k1');
+    expect('questions' in lean).toBe(false);
+    expect(lean.catalogKey).toBe('k1');
+    const { questions, ...rest } = full;
+    expect(questions).toHaveLength(s.questions.length);
+    expect(JSON.parse(JSON.stringify(lean))).toEqual(
+      JSON.parse(JSON.stringify({ ...rest, catalogKey: 'k1' })),
+    );
+  });
+
+  test('host state view does not copy the state but never exposes the undo stack', () => {
+    const s = answering();
+    const lean = projectHostState(s, 'k');
+    expect('undoStack' in lean).toBe(false);
+    expect(lean.undoAvailable).toBe(s.undoStack.length);
+    // Für sofortiges Serialisieren gedacht: teilt Teilobjekte mit dem (unveränderlichen) Zustand.
+    expect(lean.players).toBe(s.players);
+  });
+
+  test('the shared players view yields exactly each player projection', () => {
+    const states = [
+      lobby(),
+      step(lobby(), { type: 'game.start' }),
+      answering(),
+      answering({ lockNotesAfterThinking: false }),
+      submit(answering(), 'A', 'Bayren'),
+      ok(judge(submit(answering(), 'A', 'Bayern'), 'correct', 'by')),
+    ];
+    for (const s of states) {
+      const shared = projectPlayersFrom(projectPublic(s), s);
+      for (const id of ['A', 'B', 'C', 'unknown'])
+        expect(playerViewOf(shared, id)).toEqual(projectPlayer(s, id));
+      // Niemand bekommt mehr als die öffentliche Sicht plus Zugrecht und Bearbeitbarkeit der eigenen Liste.
+      const { answeringPlayerId, notesEditable, ...pub } = shared;
+      expect(pub).toEqual(projectPublic(s));
+      expect(typeof notesEditable).toBe('boolean');
+      expect(answeringPlayerId === null || s.players.some((p) => p.id === answeringPlayerId)).toBe(true);
+    }
   });
 });

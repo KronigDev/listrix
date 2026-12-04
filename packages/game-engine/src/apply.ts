@@ -42,9 +42,11 @@ export function apply(state: GameState, input: Command, ctx: Ctx): ApplyResult {
   if (!handler) return { ok: false, error: 'INVALID_TRANSITION' };
 
   // `questions` und `config` sind unveränderlich (kein Handler schreibt sie) und werden geteilt statt kopiert;
-  // bei großen Fragensets ist das Kopieren sonst der größte Anteil eines Kommandos.
-  const { questions, config, ...mutable } = state;
-  const draft: GameState = { ...structuredClone(mutable), questions, config };
+  // bei großen Fragensets ist das Kopieren sonst der größte Anteil eines Kommandos. Dasselbe gilt für die
+  // Einträge des Undo-Stapels (bis zu 50 Snapshots): Handler ersetzen den Stapel nur, `undo` kopiert den
+  // Snapshot vor dem Wiederherstellen. Kopiert wird nur das Array.
+  const { questions, config, undoStack, ...mutable } = state;
+  const draft: GameState = { ...structuredClone(mutable), undoStack: [...undoStack], questions, config };
   const out = new Out(ctx.now);
   try {
     handler(draft, cmd, ctx, out);
@@ -56,7 +58,7 @@ export function apply(state: GameState, input: Command, ctx: Ctx): ApplyResult {
   draft.version = state.version + 1;
   if (UNDO_BARRIERS.has(cmd.type)) draft.undoStack = [];
   if (rule.reversible) {
-    const { undoStack, questions: _q, config: _c, ...snapshot } = state;
+    const { undoStack: _u, questions: _q, config: _c, ...snapshot } = state;
     draft.undoStack = [
       ...undoStack,
       { command: cmd.type, at: ctx.now, state: structuredClone(snapshot) },

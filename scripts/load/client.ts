@@ -76,16 +76,42 @@ export class LiveClient<V extends { version: number }> {
   view: V | null = null;
   #waiters: VersionWaiter[] = [];
 
+  /** Regie: Fragenkataloge nach Schlüssel; ein Zustand mit noch unbekanntem Katalog wartet in `#parked`. */
+  readonly #catalogs = new Map<string, unknown[]>();
+  #parked: (V & { catalogKey?: string }) | null = null;
+
   private constructor(socket: Socket) {
     this.socket = socket;
-    socket.on('game:state', (m: { view: V }) => {
-      const t = performance.now();
-      this.view = m.view;
-      this.#waiters = this.#waiters.filter((w) => {
-        if (m.view.version < w.version) return true;
-        w.resolve(t);
-        return false;
-      });
+    socket.on('game:catalog', (c: { key: string; questions: unknown[] }) => {
+      this.#catalogs.set(c.key, c.questions);
+      const parked = this.#parked;
+      if (parked?.catalogKey === c.key) {
+        this.#parked = null;
+        this.#accept(parked);
+      }
+    });
+    socket.on('game:state', (m: { view: V & { catalogKey?: string } }) => {
+      this.#accept(m.view);
+    });
+  }
+
+  #accept(wire: V & { catalogKey?: string }): void {
+    const t = performance.now();
+    const { catalogKey, ...rest } = wire;
+    let view = wire as V;
+    if (catalogKey !== undefined) {
+      const questions = this.#catalogs.get(catalogKey);
+      if (!questions) {
+        this.#parked = wire;
+        return;
+      }
+      view = { ...rest, questions } as unknown as V;
+    }
+    this.view = view;
+    this.#waiters = this.#waiters.filter((w) => {
+      if (view.version < w.version) return true;
+      w.resolve(t);
+      return false;
     });
   }
 

@@ -2,6 +2,7 @@ import {
   CLIENT_EVENTS,
   SERVER_EVENTS,
   SOCKET_PATH,
+  type CatalogPayload,
   type CommandAck,
   type HandshakeAuth,
   type NotesAck,
@@ -74,6 +75,31 @@ export interface VersionedView {
 
 const gameKey = (v: VersionedView) => v.gameId ?? v.id;
 
+/** So viele Fragenkataloge hält der Client vor (der Server sendet nur bei Änderung). */
+const CATALOGS_KEPT = 4;
+
+interface WireState {
+  view: VersionedView & { catalogKey?: string; answeringPlayerId?: string | null; notesEditable?: boolean };
+  serverNow: number;
+  events?: GameEvent[];
+  playerId?: string;
+}
+
+/**
+ * Spieler: Der Server sendet allen Spielern eines Raums dieselbe Ansicht (`PlayersView`); `me` entsteht hier durch
+ * reine Zuordnung wie `playerViewOf` in der Engine (ein Test prüft die Gleichheit).
+ */
+export function composePlayerView<T extends { answeringPlayerId?: string | null; notesEditable?: boolean }>(
+  shared: T,
+  playerId: string,
+) {
+  const { answeringPlayerId = null, notesEditable = false, ...pub } = shared;
+  return {
+    ...pub,
+    me: { playerId, canAnswer: answeringPlayerId !== null && answeringPlayerId === playerId, notesEditable },
+  };
+}
+
 export class GameClient<V extends VersionedView> {
   readonly #auth: GameAuth;
   readonly #factory: SocketFactory;
@@ -90,6 +116,11 @@ export class GameClient<V extends VersionedView> {
   };
   #syncTimer: ReturnType<typeof setInterval> | null = null;
   #closed = false;
+  /** Regie: Fragenkataloge nach Schlüssel und ein Zustand, dessen Katalog noch nicht angekommen ist. */
+  readonly #catalogs = new Map<string, CatalogPayload['questions']>();
+  #parked: WireState | null = null;
+  /** Spieler: eigene Teilnehmer-ID aus dem ersten Zustand nach dem Verbinden. */
+  #playerId: string | null = null;
 
   constructor(auth: GameAuth, factory: SocketFactory = defaultFactory, opts: ClientOptions = {}) {
     this.#auth = auth;
@@ -145,16 +176,21 @@ export class GameClient<V extends VersionedView> {
       if (TERMINAL.includes(this.#snap.status)) return;
       this.#set({ status: s.active === false ? 'denied' : 'reconnecting' });
     });
-    s.on(SERVER_EVENTS.state, (payload: { view: V; serverNow: number }) => {
-      const cur = this.#snap.view;
-      const v = payload.view;
-      const sameGame = cur !== null && gameKey(cur) === gameKey(v);
-      if (sameGame && v.version < cur.version) return;
-      // Neues Spiel im selben Raum: das Ereignislog des vorherigen gilt nicht mehr (der Server sendet erst den Zustand).
-      this.#set(cur === null || sameGame ? { view: v } : { view: v, events: [] });
+    s.on(SERVER_EVENTS.state, (payload: WireState) => {
+      this.#onState(payload);
     });
-    s.on(SERVER_EVENTS.events, (events: GameEvent[]) => {
-      this.#set({ events: [...this.#snap.events, ...events].slice(-50) });
+    s.on(SERVER_EVENTS.catalog, (c: CatalogPayload) => {
+      this.#catalogs.delete(c.key);
+      this.#catalogs.set(c.key, c.questions);
+      for (const key of this.#catalogs.keys()) {
+        if (this.#catalogs.size <= CATALOGS_KEPT) break;
+        this.#catalogs.delete(key);
+      }
+      const parked = this.#parked;
+      if (parked?.view.catalogKey === c.key) {
+        this.#parked = null;
+        this.#onState(parked);
+      }
     });
     s.on(SERVER_EVENTS.presence, (p: PresencePayload) => {
       this.#set({ presence: p });
@@ -171,6 +207,51 @@ export class GameClient<V extends VersionedView> {
     s.on(SERVER_EVENTS.replaced, () => {
       this.#terminal('replaced');
     });
+  }
+
+  /**
+   * Übernimmt einen Zustand (geordnet nach `version`, neues Spiel setzt zurück) samt Ereignissen des Commits.
+   * Regie-Zustände kommen ohne Fragen und verweisen per `catalogKey` auf einen getrennt gesendeten Katalog.
+   */
+  #onState(payload: WireState): void {
+    const { catalogKey, ...rest } = payload.view;
+    let v = rest as unknown as V;
+    if (catalogKey !== undefined) {
+      const questions = this.#catalogs.get(catalogKey);
+      if (!questions) {
+        this.#parked = payload;
+        return;
+      }
+      v = { ...rest, questions } as unknown as V;
+    } else if (this.#auth.kind === 'player') {
+      if (payload.playerId) this.#playerId = payload.playerId;
+      if (this.#playerId === null) {
+        // Ein Broadcast kann vor dem ersten eigenen Zustand ankommen; er wartet auf die Teilnehmer-ID.
+        this.#parked = payload;
+        return;
+      }
+      v = composePlayerView(rest, this.#playerId) as unknown as V;
+      const parked = this.#parked;
+      if (parked && parked !== payload) {
+        this.#parked = null;
+        this.#apply(v, payload.events ?? []);
+        this.#onState(parked);
+        return;
+      }
+    }
+    this.#apply(v, payload.events ?? []);
+  }
+
+  #apply(v: V, events: GameEvent[]): void {
+    const cur = this.#snap.view;
+    const sameGame = cur !== null && gameKey(cur) === gameKey(v);
+    // Neues Spiel im selben Raum: das Ereignislog des vorherigen gilt nicht mehr.
+    const log = cur === null || sameGame ? [...this.#snap.events, ...events].slice(-50) : events.slice(-50);
+    if (sameGame && v.version < cur.version) {
+      if (events.length > 0) this.#set({ events: log });
+      return;
+    }
+    this.#set({ view: v, events: log });
   }
 
   #ask<T>(event: string, payload?: unknown): Promise<T | typeof TIMEOUT> {

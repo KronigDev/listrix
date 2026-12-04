@@ -212,7 +212,8 @@ Transaktion und Event-Loop-Verzögerung und nahm ab dem ersten Spielkommando 40 
    (25 × 8), 10 (ab 50 × 12). Bei gleichzeitigen Spitzen (1 800 `player.ready` in Lauf A) warteten Anfragen länger
    als die Pool-Wartezeit von 5 s und endeten als `UNAVAILABLE`. Jedes Kommando lief in einer eigenen Transaktion
    mit 6–8 Rundreisen, auch wenn gleichzeitig elf weitere Kommandos desselben Raums in der Warteschlange standen.
-   **Behoben (2026-12-04):** siehe „Umgesetzte Änderungen“.
+   **Behoben (2026-12-04):** siehe „Umgesetzte Änderungen“; seit der zweiten Runde wartet eine Anfrage in einer
+   fairen Warteschlange bis zu 15 s statt nach 5 s mit `UNAVAILABLE` zu scheitern.
 3. **DB-Rundreisen pro Moderator-Kommando:** Jedes Moderator-Kommando prüfte Sitzung und Raumrechte mit zwei
    eigenen Abfragen (`resolveSession`, `hostRoom`), zusätzlich zur Spiel-Transaktion. **Behoben:** eine Abfrage.
 4. **Fan-out wächst mit der Spielerzahl:** Pro Commit berechnete der Server `projectPublic` einmal je Spieler (in
@@ -259,6 +260,76 @@ sich der Prozess ihr Ergebnis begrenzt im Speicher (20 000 Einträge); eine Wied
 bekommt weiterhin dieselbe Antwort. Nach einem Neustart wird ein früher abgelehntes Kommando neu bewertet – wie ein
 neues Kommando, also ohne Konsistenzrisiko (Moderator-Kommandos tragen `expectedVersion`).
 
+## Zweite Runde (2026-12-04)
+
+Ausgangspunkt war Commit `3e50f06` (Stand nach der ersten Runde), Ziel: 100 × 12 mit ack-p95 unter 1 s, 150 × 12
+deutlich besser als 3,1–3,9 s und fehlerfrei.
+
+### Änderungen
+
+- **Fragenkatalog der Regie nur bei Änderung** (`game:catalog`): Regie-Zustände (`projectHostState`) enthalten die
+  Fragen mit Lösungen nicht mehr, sondern `catalogKey`; der Katalog geht vor dem ersten Zustand und danach nur bei
+  Änderung (neues Spiel, gemischter Start, neues Fragenset) an `host:<roomId>`. Web-Client und Last-/E2E-Client setzen
+  `questions` wieder ein; die Host-Seiten sehen unverändert `HostView`. Die Broadcast-Projektion kopiert den Zustand
+  nicht mehr (`structuredClone` entfällt; `projectHost` mit Kopie bleibt für REST).
+- **Eine Nachricht je Commit und Empfänger:** Ereignisse stecken in `game:state` (`events`), `game:events` entfällt.
+- **Serialisierung einmal je Rolle:** Alle Spieler eines Raums bekommen dieselbe Ansicht (`PlayersView` = öffentliche
+  Sicht + `answeringPlayerId` + `notesEditable`), gesendet an `players:<roomId>` und damit einmal kodiert statt
+  zwölfmal. `me` bildet der Client daraus und aus `playerId` im ersten Zustand nach dem Verbinden (gleich
+  `projectPlayer`, per Test geprüft). Protokoll: [websocket-events.md](websocket-events.md).
+- **Notizen mit einer Pool-Ausleihe:** Speichern ist eine Anweisung (`INSERT … SELECT … FOR SHARE`), die nur schreibt,
+  wenn das Spiel noch die Version des Zwischenstands hat; sonst entscheidet wie bisher die Raum-Warteschlange (in
+  einer Transaktion). Notizen laufen dadurch nicht mehr durch die Raum-Warteschlange und unterbrechen das Bündeln der
+  Kommandos nicht; gleichzeitige Speichervorgänge mehrerer Spieler eines Raums gehen in eine Anweisung. Lesen der
+  eigenen Liste: eine Abfrage statt zwei.
+- **Faire Warteschlange vor dem Pool** (`FairGate`): höchstens `DB_POOL_MAX` gleichzeitige Ausleihen, Warten in
+  Ankunftsreihenfolge bis zu 15 s Gesamtzeit; das 5-s-Limit von `pg` gilt nur noch für den Aufbau neuer Verbindungen.
+- **Engine:** `apply` kopiert die (unveränderlichen) Einträge des Undo-Stapels nicht mehr bei jedem Kommando.
+
+### Messung
+
+**Unter paralleler Last gemessen:** Auf dem Rechner liefen währenddessen Tests und Stacks eines anderen Agenten
+(u. a. Playwright und weitere PostgreSQL-Container). Zwei Läufe derselben Stufe streuten deshalb stark (z. B. 50 × 12
+„vorher“: ack-p95 0,53 s in einem Lauf, 6,3 s in einem anderen bei nur 42 % Server-CPU). Die Tabelle zeigt die letzte
+Messreihe, in der „vorher“ (Export von `3e50f06`) und „nachher“ (Export von `70495f6`) **abwechselnd** liefen, gleiche
+Parameter `--players 12 --rounds 2`, Port 8145. Alle Läufe beider Reihen endeten ohne Fehler, alle Räume spielten zu
+Ende.
+
+| Räume × Spieler | Stand           | Kommandos je s | ack p50 | ack p95 | ack p99 | ack max | Notizen p95 | Server-CPU | PG-CPU | Fehler |
+| --------------- | --------------- | -------------: | ------: | ------: | ------: | ------: | ----------: | ---------: | -----: | -----: |
+| 50 × 12         | vorher          |          203,8 |    88,6 |   527,5 |   692,4 |   812,9 |       488,9 |       90 % |   88 % |      0 |
+| 50 × 12         | nachher         |          236,1 |    34,1 |   352,4 |   432,2 |   545,6 |       403,3 |       73 % |   93 % |      0 |
+| 100 × 12        | vorher, Lauf 1  |          179,9 |   417,5 | 1 824,3 | 2 472,2 | 5 597,0 |     2 836,4 |       79 % |   80 % |      0 |
+| 100 × 12        | vorher, Lauf 2  |          242,3 |   294,4 | 1 509,0 | 2 090,6 | 2 632,0 |     1 633,8 |       96 % |   87 % |      0 |
+| 100 × 12        | nachher, Lauf 1 |          277,1 |   209,0 |   884,0 | 2 367,7 | 2 601,4 |     1 131,1 |       87 % |  127 % |      0 |
+| 100 × 12        | nachher, Lauf 2 |          374,2 |   123,1 |   661,7 |   958,6 | 1 297,2 |       882,4 |      100 % |  132 % |      0 |
+| 150 × 12        | vorher          |          265,9 |   594,3 | 2 006,7 | 2 556,4 | 3 130,4 |     1 357,7 |      105 % |   99 % |      0 |
+| 150 × 12        | nachher         |          393,1 |   295,0 |   800,7 | 1 478,0 | 2 185,7 |     1 419,3 |      105 % |  132 % |      0 |
+
+Latenzen in Millisekunden, CPU in Prozent eines Kerns (Mittel der Spielphase). Ein weiterer, profilierter
+Nachher-Lauf 100 × 12 ergab ack-p95 618 ms bei 351 Kommandos/s. Aus der vorherigen Messreihe derselben Sitzung (vor
+dem Bündeln der Notizen, ebenfalls unter Parallellast): 150 × 12 nachher 1,35 s gegenüber 3,28 s vorher.
+
+Ergebnis: 100 × 12 lag nachher in allen drei Läufen der letzten Reihe unter 1 s ack-p95 (0,62–0,88 s), 150 × 12 bei
+0,80 s statt 2,0 s (Runde 1: 3,1–3,9 s), fehlerfrei. Der Durchsatz der geschlossenen Last stieg um 30–50 %. Der
+Engpass verschiebt sich zur Datenbank: PostgreSQL braucht bei höherem Durchsatz rund 1,3 Kerne.
+
+**Messhilfe** wie in Runde 1 (nicht eingecheckt, `node --import`; zusätzlich Protokoll langsamer Anweisungen > 500 ms).
+100 × 12, je Kommando bzw. Anteil am CPU-Profil:
+
+| Messgröße                                |                  vorher |                        nachher |
+| ---------------------------------------- | ----------------------: | -----------------------------: |
+| Queries je Kommando                      |                     6,1 |                            3,6 |
+| Notiz-Anweisungen je gespeicherter Notiz | 2 (zwei Pool-Ausleihen) | ≤ 1 (eine Ausleihe, gebündelt) |
+| Pool-Wartezeit p50 / p95 / max (ms)      |          26 / 139 / 315 |               0,02 / 1,0 / 104 |
+| Anteil Broadcast (`#broadcast`) an CPU   |                  17,2 % |                          6,9 % |
+| Anteil `projectHost`                     |                   5,6 % |                       entfällt |
+| Anteil Engine `apply`                    |                   4,9 % |                          2,2 % |
+| Anweisungen > 500 ms                     |           nicht erfasst |                              0 |
+
+Größter verbleibender Posten im Server ist die Socket-Ausgabe (`writev`, ~14 % self): eine Nachricht je Empfänger
+und Commit lässt sich ohne Zusammenfassen mehrerer Commits nicht weiter senken.
+
 ## Empfehlungen
 
 - Die Standardgrenzen `MAX_ROOMS=50` und `MAX_PLAYERS_PER_ROOM=12` beibehalten. Bis 10 × 6 blieben unter dieser
@@ -268,10 +339,8 @@ neues Kommando, also ohne Konsistenzrisiko (Moderator-Kommandos tragen `expected
   einen Kern unter Volllast. Speicher war kein Engpass (Server max. 480 MB Working Set, PostgreSQL max. 195 MB).
 - `DB_POOL_MAX` nur zusammen mit `max_connections` von PostgreSQL anheben; mehr Verbindungen helfen nur, solange
   PostgreSQL CPU frei hat.
-- Offene Ansatzpunkte (nicht umgesetzt): Die Host-Projektion enthält bei jedem Broadcast alle Fragen mit Lösungen –
-  sie nur bei Änderung zu senden, würde die Socket-Ausgabe deutlich verkleinern, braucht aber eine Protokolländerung
-  im Web-Client. Notizen-Speichern prüft die Phase mit einer eigenen Abfrage vor dem Schreiben (zwei
-  Pool-Ausleihen). Der Spielzustand wird bei jedem Commit vollständig als JSON geschrieben.
+- Die offenen Ansatzpunkte der ersten Runde (Host-Projektion mit allen Fragen, zwei Pool-Ausleihen je Notiz,
+  `UNAVAILABLE` nach 5 s Pool-Wartezeit) sind in der zweiten Runde umgesetzt, siehe „Zweite Runde“.
 - Die Tabellen oben (2026-12-03) und die Nachmessung (2026-12-04) auf ruhiger Maschine wiederholen und ersetzen.
 
 ## Backup-Test

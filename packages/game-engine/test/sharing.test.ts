@@ -30,6 +30,11 @@ describe('apply shares immutable parts and never mutates its input', () => {
       expect(next.questions).toBe(before.questions);
       expect(next.config).toBe(before.config);
       expect(next.players).not.toBe(before.players);
+      // Undo-Einträge sind unveränderlich: übernommene Einträge werden geteilt, nicht kopiert.
+      const kept = next.undoStack.filter((e) => before.undoStack.includes(e));
+      expect(kept.length).toBe(Math.min(next.undoStack.length, before.undoStack.length));
+      if (next.undoStack.length > 0 && before.undoStack.length > 0)
+        expect(next.undoStack[0]).toBe(before.undoStack[0]);
     });
   }
 });

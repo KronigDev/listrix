@@ -1,9 +1,9 @@
+import { createHash } from 'node:crypto';
 import type { IncomingMessage } from 'node:http';
 import {
   CommandSchema,
-  projectHost,
-  projectPlayer,
-  projectPlayerFrom,
+  projectHostState,
+  projectPlayersFrom,
   projectPublic,
   type Actor,
   type Command,
@@ -19,8 +19,11 @@ import {
   SERVER_EVENTS,
   SOCKET_LIMITS,
   SOCKET_PATH,
+  type CatalogPayload,
   type CommandAck,
   type PresencePayload,
+  type Question,
+  type StatePayload,
 } from '@listrix/shared';
 import { and, eq, ne } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
@@ -33,6 +36,7 @@ import type { Config } from '../config.ts';
 import { AppError } from '../http/errors.ts';
 import type { Db } from '../db/pool.ts';
 import { rooms as roomsTable, sessions, users } from '../db/schema.ts';
+import { BoundedMap } from '../game/bounded-map.ts';
 import type { NoteItem, NotesService } from '../game/notes.ts';
 import type { Committed, GameService } from '../game/service.ts';
 import { participantCookie, type RoomService } from '../rooms/service.ts';
@@ -51,8 +55,8 @@ interface SocketData {
 }
 
 interface ServerToClient {
-  'game:state': (m: { view: unknown; serverNow: number }) => void;
-  'game:events': (events: DomainEvent[]) => void;
+  'game:state': (m: StatePayload<unknown, DomainEvent>) => void;
+  'game:catalog': (m: CatalogPayload) => void;
   'notes:state': (m: { items: NoteItem[] }) => void;
   'room:presence': (p: PresencePayload) => void;
   'room:closed': () => void;
@@ -97,6 +101,21 @@ function unavailable(): { ok: false; error: 'UNAVAILABLE' } {
   return { ok: false, error: 'UNAVAILABLE' };
 }
 
+/** Inhaltsschlüssel eines Fragenkatalogs; je Array-Instanz nur einmal berechnet (Kataloge sind unveränderlich). */
+const catalogHashes = new WeakMap<Question[], string>();
+function catalogKey(gameId: string, questions: Question[]): string {
+  let hash = catalogHashes.get(questions);
+  if (hash === undefined) {
+    hash = createHash('sha256').update(JSON.stringify(questions)).digest('base64url').slice(0, 22);
+    catalogHashes.set(questions, hash);
+  }
+  return `${gameId}:${hash}`;
+}
+
+function catalogOf(state: GameState): CatalogPayload {
+  return { gameId: state.id, key: catalogKey(state.id, state.questions), questions: state.questions };
+}
+
 function ack(cb: unknown): (payload: unknown) => void {
   return typeof cb === 'function' ? (cb as (p: unknown) => void) : () => undefined;
 }
@@ -109,6 +128,8 @@ export class RealtimeHub {
   readonly io: LxServer;
   readonly #d: RealtimeDeps;
   readonly #grace = new Map<string, NodeJS.Timeout>();
+  /** Zuletzt per Broadcast an die Regie eines Raums gesendeter Katalogschlüssel. */
+  readonly #catalogSent = new BoundedMap<string, string>(5_000);
   readonly #revalidate: NodeJS.Timeout;
 
   constructor(deps: RealtimeDeps) {
@@ -309,20 +330,28 @@ export class RealtimeHub {
     // Warteschlange, daher kann kein neuerer Stand vor diesem älteren beim Client ankommen.
     await this.#d.games.queue.run(conn.roomId, async () => {
       const game = await this.#d.games.active(conn.roomId);
-      if (game && socket.connected) {
-        socket.emit(SERVER_EVENTS.state, { view: this.#view(conn, game.state), serverNow: this.#d.now() });
+      if (!game || !socket.connected) return;
+      const serverNow = this.#d.now();
+      if (conn.kind === 'host') {
+        // Katalog vor dem ersten Zustand; danach nur bei Änderung (Broadcast).
+        const catalog = catalogOf(game.state);
+        socket.emit(SERVER_EVENTS.catalog, catalog);
+        socket.emit(SERVER_EVENTS.state, {
+          view: projectHostState(game.state, catalog.key),
+          serverNow,
+          events: [],
+        });
+      } else if (conn.kind === 'player') {
+        const view = projectPlayersFrom(projectPublic(game.state), game.state);
+        socket.emit(SERVER_EVENTS.state, { view, serverNow, events: [], playerId: conn.participantId });
+      } else {
+        socket.emit(SERVER_EVENTS.state, { view: projectPublic(game.state), serverNow, events: [] });
       }
     });
     if (conn.kind === 'player') {
       socket.emit(SERVER_EVENTS.notes, { items: await this.#d.notes.get(conn.roomId, conn.participantId) });
     }
     await this.#presence(conn.roomId);
-  }
-
-  #view(conn: Conn, state: GameState) {
-    if (conn.kind === 'host') return projectHost(state);
-    if (conn.kind === 'player') return projectPlayer(state, conn.participantId);
-    return projectPublic(state);
   }
 
   // ---- Eingänge ----
@@ -391,20 +420,25 @@ export class RealtimeHub {
   async #broadcast(c: Committed): Promise<void> {
     const serverNow = this.#d.now();
     const { roomId, state } = c;
-    this.io.to(ROOM.host(roomId)).emit(SERVER_EVENTS.state, { view: projectHost(state), serverNow });
-    // Die öffentliche Projektion wird einmal berechnet; Spieler erhalten sie plus ihren eigenen `me`-Teil.
+    // Regie: der Fragenkatalog nur, wenn er sich geändert hat, und immer vor dem Zustand, der ihn nutzt.
+    const catalog = catalogOf(state);
+    if (this.#catalogSent.get(roomId) !== catalog.key) {
+      this.io.to(ROOM.host(roomId)).emit(SERVER_EVENTS.catalog, catalog);
+      this.#catalogSent.set(roomId, catalog.key);
+    }
+    this.io.to(ROOM.host(roomId)).emit(SERVER_EVENTS.state, {
+      view: projectHostState(state, catalog.key),
+      serverNow,
+      events: c.events,
+    });
+    // Je Rolle eine Projektion und eine Serialisierung: Alle Spieler eines Raums bekommen dieselbe Nachricht
+    // (`me` bildet der Client aus `answeringPlayerId` und `notesEditable`).
     const publicView = projectPublic(state);
-    this.io.to(ROOM.public(roomId)).emit(SERVER_EVENTS.state, { view: publicView, serverNow });
-    for (const p of state.players) {
-      this.io
-        .to(ROOM.participant(p.id))
-        .emit(SERVER_EVENTS.state, { view: projectPlayerFrom(publicView, state, p.id), serverNow });
-    }
-    const publicEvents: DomainEvent[] = c.events.filter((e) => e.audience === 'public');
-    if (c.events.length > 0) this.io.to(ROOM.host(roomId)).emit(SERVER_EVENTS.events, c.events);
-    if (publicEvents.length > 0) {
-      this.io.to([ROOM.public(roomId), ROOM.players(roomId)]).emit(SERVER_EVENTS.events, publicEvents);
-    }
+    const events: DomainEvent[] = c.events.filter((e) => e.audience === 'public');
+    this.io.to(ROOM.public(roomId)).emit(SERVER_EVENTS.state, { view: publicView, serverNow, events });
+    this.io
+      .to(ROOM.players(roomId))
+      .emit(SERVER_EVENTS.state, { view: projectPlayersFrom(publicView, state), serverNow, events });
     for (const { command: cmd } of c.commands) {
       if (cmd.type === 'player.remove' && !state.players.some((p) => p.id === cmd.playerId)) {
         const target = ROOM.participant(cmd.playerId);
@@ -494,6 +528,7 @@ export class RealtimeHub {
   }
 
   async #closeRoom(roomId: string): Promise<void> {
+    this.#catalogSent.delete(roomId);
     const targets = [ROOM.host(roomId), ROOM.players(roomId), ROOM.public(roomId)];
     this.io.to(targets).emit(SERVER_EVENTS.closed);
     await new Promise((r) => setTimeout(r, 50));
