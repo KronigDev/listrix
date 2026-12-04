@@ -39,6 +39,12 @@ Gemeinsame Konventionen: Primärschlüssel `id uuid` mit `gen_random_uuid()` (Au
 | `answers`               | Lösungen mit Position, optional Punkten und Rang                                           | FK `question_id` (CASCADE); eindeutig `(question_id, position)`; CHECK Punkte 1–100, Rang 1–500                                                                                               |
 | `answer_aliases`        | Alternative Schreibweisen                                                                  | FK `answer_id` (CASCADE); eindeutig `(answer_id, lower(alias))`                                                                                                                               |
 | `question_set_versions` | Unveränderlicher JSONB-Snapshot je Veröffentlichung                                        | FK `set_id` (CASCADE); eindeutig `(set_id, version_no)`                                                                                                                                       |
+| `seed_tombstones`       | `seed_key` gelöschter mitgelieferter Sets mit Löschzeitpunkt                               | PK `seed_key`                                                                                                                                                                                 |
+
+Wer ein Set nicht bearbeiten darf (fremdes, instanzweit veröffentlichtes Set), sieht ausschließlich dessen neueste
+veröffentlichte Version, nie die Arbeitskopie. Wird ein mitgeliefertes Set gelöscht, landet sein `seed_key` in
+`seed_tombstones`; der Seed-Import beim Start überspringt diese Schlüssel. Zurückholen:
+`DELETE FROM listrix.seed_tombstones WHERE seed_key = '<dateiname ohne .json>';` und Listrix neu starten.
 
 Gespielt wird immer die neueste veröffentlichte Version eines Sets. Ein Spiel speichert seinen eigenen
 Fragen-Snapshot im Spielzustand; spätere Änderungen am Set wirken sich auf laufende Spiele nicht aus.

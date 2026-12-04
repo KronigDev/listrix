@@ -303,4 +303,30 @@ describe('seed', () => {
     const de = list.find((s) => s.title === 'Deutschland');
     expect(de?.owner).toBeNull();
   });
+
+  test('a deleted shipped set stays deleted after a restart', async () => {
+    await seedContent(t.db.db, CONTENT);
+    const keyed = async () =>
+      (
+        await t.db.pool.query<{ id: string; seed_key: string }>(
+          'SELECT id, seed_key FROM listrix.question_sets WHERE seed_key IS NOT NULL ORDER BY seed_key',
+        )
+      ).rows;
+    const before = await keyed();
+    const victim = before[0];
+    if (!victim) throw new Error('no seeded set');
+    expect((await admin.delete(`/api/question-sets/${victim.id}`)).statusCode).toBe(204);
+
+    // Neustart: neue App-Instanz auf derselben Datenbank, Seed-Import wie in main.ts beim Start.
+    const restarted = await testApp(t);
+    try {
+      const again = await seedContent(t.db.db, CONTENT);
+      expect(again.imported).toBe(0);
+      const after = await keyed();
+      expect(after.map((r) => r.seed_key)).not.toContain(victim.seed_key);
+      expect(after).toHaveLength(before.length - 1);
+    } finally {
+      await restarted.close();
+    }
+  });
 });

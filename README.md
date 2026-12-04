@@ -196,7 +196,7 @@ Ungültige Werte verhindern den Start; die Fehlermeldung nennt nur den Variablen
 | `DATA_DIR`               | `./data` (Image: `/data`)                         | Ablage der Setup-Token-Datei.                                                                                                                           |
 | `WEB_DIST_DIR`           | `apps/web/dist` im Checkout (Image)               | Gebautes Frontend, das der Server ausliefert.                                                                                                           |
 | `CONTENT_DIR`            | `content/question-sets` im Checkout (Image)       | Mitgelieferte Fragensets.                                                                                                                               |
-| `SEED_CONTENT`           | `true`                                            | Mitgelieferte Fragensets beim Start importieren (bereits importierte werden nicht dupliziert).                                                          |
+| `SEED_CONTENT`           | `true`                                            | Mitgelieferte Fragensets beim Start importieren (vorhandene werden nicht dupliziert, gelöschte nicht erneut angelegt).                                  |
 | `SESSION_IDLE_HOURS`     | `12`                                              | Sitzung endet nach so vielen Stunden Inaktivität (1–720).                                                                                               |
 | `SESSION_ABSOLUTE_DAYS`  | `14`                                              | Maximale Sitzungsdauer in Tagen (1–365).                                                                                                                |
 | `NOTES_RETENTION_HOURS`  | `1`                                               | Private Spielernotizen werden so viele Stunden nach Spielende gelöscht (0–8760, 0 = beim nächsten Lauf).                                                |
@@ -312,8 +312,9 @@ liefert jede Instanz unter `/api/v1/schema/question-set.json`. Fragensets per KI
 [docs/ai-lists.md](docs/ai-lists.md).
 
 Mitgelieferte Sets liegen in `content/question-sets/` und werden bei `SEED_CONTENT=true` beim Start als
-veröffentlichte Instanz-Sets importiert, sofern sie noch nicht in der Datenbank stehen. Ein gelöschtes Set wird
-deshalb beim nächsten Start erneut angelegt; wer ein mitgeliefertes Set nicht mehr sehen will, archiviert es.
+veröffentlichte Instanz-Sets importiert, sofern sie noch nicht in der Datenbank stehen. Ein gelöschtes
+mitgeliefertes Set bleibt gelöscht: Listrix merkt sich seinen Schlüssel (`seed_tombstones`) und importiert es nicht
+erneut. Zurückholen: Eintrag löschen und neu starten (siehe [docs/database.md](docs/database.md#fragensets)).
 
 ## Backup und Restore
 
@@ -360,7 +361,7 @@ Stand auschecken und das vorher erstellte Backup einspielen. PostgreSQL-Major-Up
 | Setup-Token abgelaufen                                                       | App neu starten (`docker compose restart listrix-app`) oder `node src/cli.ts setup-token` im Container ausführen.                                                          |
 | `Zu viele Anfragen`                                                          | Rate-Limit (z. B. Anmeldung, Beitritt, PIN). Kurz warten. Hinter einem Proxy `TRUST_PROXY` setzen, sonst teilen sich alle Clients die IP des Proxys.                       |
 | Spiel steht nach Neustart auf „Pausiert“                                     | Beabsichtigt: laufende Spiele werden nach einem Neustart pausiert wiederhergestellt. Im Regiepult fortsetzen.                                                              |
-| Keine mitgelieferten Fragensets                                              | `SEED_CONTENT` ist `false`. Umgekehrt gilt: gelöschte mitgelieferte Sets werden beim nächsten Start erneut importiert – unerwünschte Sets archivieren statt löschen.       |
+| Keine mitgelieferten Fragensets                                              | `SEED_CONTENT` ist `false` – oder das Set wurde gelöscht; gelöschte mitgelieferte Sets werden bewusst nicht erneut importiert (siehe „Fragensets“).                        |
 
 Zustand prüfen: `docker compose ps`, `docker compose logs --tail=200 listrix-app`, `GET /api/ready` (Datenbank
 erreichbar) und `GET /api/health` (Prozess läuft). Administratoren sehen unter **Verwaltung → System** Version,

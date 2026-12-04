@@ -9,6 +9,7 @@ import {
   questions,
   questionSetVersions,
   rooms,
+  seedTombstones,
   users,
 } from '../db/schema.ts';
 import { AppError } from '../http/errors.ts';
@@ -385,13 +386,17 @@ export async function archiveSet(db: Db, actor: Actor, id: string): Promise<void
 
 export async function deleteSet(db: Db, actor: Actor, id: string): Promise<void> {
   await db.transaction(async (tx) => {
-    await loadEditable(tx, actor, id);
+    const row = await loadEditable(tx, actor, id);
     const [used] = await tx
       .select({ n: count() })
       .from(rooms)
       .where(and(eq(rooms.questionSetId, id), ne(rooms.status, 'closed')));
     if ((used?.n ?? 0) > 0)
       throw new AppError('SET_IN_USE', 409, 'Das Set wird noch in einem offenen Raum verwendet');
+    // Mitgelieferte Sets merken, damit der Seed-Import beim nächsten Start sie nicht wieder anlegt.
+    if (row.seedKey) {
+      await tx.insert(seedTombstones).values({ seedKey: row.seedKey }).onConflictDoNothing();
+    }
     await tx.delete(questionSets).where(eq(questionSets.id, id));
   });
 }

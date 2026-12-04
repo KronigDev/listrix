@@ -3,13 +3,13 @@ import { basename, join } from 'node:path';
 import { QuestionSetFileSchema } from '@listrix/shared';
 import { eq } from 'drizzle-orm';
 import type { Db } from '../db/pool.ts';
-import { questionSets } from '../db/schema.ts';
+import { questionSets, seedTombstones } from '../db/schema.ts';
 import { importFile, publishSet } from './service.ts';
 
 /**
  * Importiert mitgelieferte Sets als veröffentlichte Instanz-Sets ohne Eigentümer.
- * Idempotent über `seed_key` (Dateiname): bereits importierte oder gelöschte Sets werden nicht erneut angelegt,
- * solange die Zeile existiert.
+ * Idempotent über `seed_key` (Dateiname): bereits importierte Sets werden nicht erneut angelegt, gelöschte ebenso
+ * wenig – beim Löschen hinterlässt ein mitgeliefertes Set einen Eintrag in `seed_tombstones`.
  */
 export async function seedContent(db: Db, dir: string): Promise<{ imported: number; skipped: number }> {
   let files: string[];
@@ -26,7 +26,13 @@ export async function seedContent(db: Db, dir: string): Promise<{ imported: numb
       .select({ id: questionSets.id })
       .from(questionSets)
       .where(eq(questionSets.seedKey, key));
-    if (existing) {
+    const [deleted] = existing
+      ? []
+      : await db
+          .select({ key: seedTombstones.seedKey })
+          .from(seedTombstones)
+          .where(eq(seedTombstones.seedKey, key));
+    if (existing || deleted) {
       skipped++;
       continue;
     }
