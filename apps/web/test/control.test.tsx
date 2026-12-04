@@ -79,6 +79,32 @@ describe('live control desk', () => {
       expect(primary(hostView(['Anna', 'Ben'], steps))).toHaveLength(1);
   });
 
+  test('duplicate names the revealed answer and is disabled without one', () => {
+    const dup = (v: HostView) => availableActions(v).find((a) => a.id === 'judge.duplicate');
+    // „Rot“ ist noch nicht aufgedeckt: Duplikat ergibt keinen Sinn.
+    expect(dup(hostView(['Anna', 'Ben'], SUBMITTED))?.disabled).toBe(true);
+    const again = hostView(
+      ['Anna', 'Ben'],
+      [
+        ...SUBMITTED,
+        { type: 'answer.judge', verdict: 'correct', answerId: 'a1' },
+        [{ type: 'answer.submit', text: 'rot', noteItemId: null }, 'p1'],
+      ],
+    );
+    expect(dup(again)?.disabled).toBeFalsy();
+    expect(dup(again)?.command).toEqual({ type: 'answer.judge', verdict: 'duplicate', answerId: 'a1' });
+    const typo = hostView(
+      ['Anna', 'Ben'],
+      [
+        ...SUBMITTED,
+        { type: 'answer.judge', verdict: 'correct', answerId: 'a6' },
+        [{ type: 'answer.submit', text: 'Violet', noteItemId: null }, 'p1'],
+      ],
+    );
+    // Tippfehler: kein exakter Treffer, aber ein aufgedeckter Vorschlag.
+    expect(dup(typo)?.command).toMatchObject({ verdict: 'duplicate', answerId: 'a6' });
+  });
+
   test('enter confirms the suggested match once even on double press', async () => {
     const user = userEvent.setup();
     const { commands } = await openControl(hostView(['Anna', 'Ben'], SUBMITTED));

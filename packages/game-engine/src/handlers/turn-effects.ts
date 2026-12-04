@@ -1,4 +1,4 @@
-import type { Question } from '@listrix/shared';
+import { matchAnswer, type MatchResult, type Question } from '@listrix/shared';
 import { startTimer, answerSeconds } from '../timer.ts';
 import { nextEligiblePlayer } from '../order.ts';
 import type { Attempt, Ctx, GameState, Phase, RoundEndReason } from '../types.ts';
@@ -104,8 +104,25 @@ export function recordAttempt(
     points: 0,
     at: ctx.now,
   };
+  if (verdict === 'pending') a.match = matchFor(s, text);
   round(s).attempts.push(a);
   return a;
+}
+
+/** Abgleich eines Textes mit den Lösungen der aktuellen Frage (aufgedeckt-Status zum jetzigen Stand). */
+export function matchFor(s: GameState, text: string): MatchResult {
+  const q = currentQuestion(s);
+  const reveals = round(s).reveals;
+  return matchAnswer(
+    text,
+    q.answers.map((a) => ({
+      answerId: a.id,
+      text: a.text,
+      aliases: a.aliases,
+      revealed: reveals.some((r) => r.answerId === a.id),
+    })),
+    { fuzzyThreshold: s.config.fuzzyThreshold },
+  );
 }
 
 /** Antwortzeit abgelaufen. */

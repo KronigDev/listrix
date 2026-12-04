@@ -55,6 +55,27 @@ describe('judging in classic mode', () => {
     expect(s.round?.activePlayerId).toBe('A');
   });
 
+  test('a duplicate needs an answer that is already revealed', () => {
+    const s = submit(answering(), 'A', 'Bayern');
+    const r = judge(s, 'duplicate', 'by');
+    expectError(r, 'NOT_REVEALED');
+    expect(s.round?.attempts.at(-1)?.verdict).toBe('pending');
+    expect(s.players[0]?.stats.duplicates).toBe(0);
+  });
+
+  test('a duplicate without any answer is refused', () => {
+    const s = ok(judge(submit(answering(), 'A', 'Bayern'), 'correct', 'by'));
+    expectError(judge(submit(s, 'A', 'Bayern'), 'duplicate', null), 'INVALID_PAYLOAD');
+  });
+
+  test('a duplicate may use the assigned answer when it is revealed', () => {
+    let s = ok(judge(submit(answering(), 'A', 'Bayern'), 'correct', 'by'));
+    s = submit(s, 'A', 'Freistaat');
+    s = ok(apply(s, { type: 'answer.assign', answerId: 'by' }, host()));
+    s = ok(judge(s, 'duplicate', null));
+    expect(s.round?.attempts.at(-1)).toMatchObject({ verdict: 'duplicate', answerId: 'by', points: 0 });
+  });
+
   test('a correct verdict on a revealed answer is refused', () => {
     const s = ok(judge(submit(answering(), 'A', 'Bayern'), 'correct', 'by'));
     expectError(judge(submit(s, 'A', 'Bayern'), 'correct', 'by'), 'ALREADY_REVEALED');
@@ -72,6 +93,7 @@ describe('judging in classic mode', () => {
       host(),
     );
     const s2 = ok(first);
+    expect(s2.version).toBe(s.version + 1);
     const second = apply(
       s2,
       { type: 'answer.judge', verdict: 'correct', answerId: 'by', expectedVersion: s.version },
@@ -79,6 +101,28 @@ describe('judging in classic mode', () => {
     );
     expectError(second, 'STALE_VERSION');
     expect(scoreOf(s2, 'A')).toBe(1);
+    expect(first.ok && first.scoreDeltas).toHaveLength(1);
+    expect(s2.round?.reveals.map((r) => r.answerId)).toEqual(['by']);
+  });
+
+  test('a stale judge never lands on the next attempt', () => {
+    const s = submit(answering(), 'A', 'Bayern');
+    const stale = s.version;
+    // Erstes Urteil kommt durch, danach reicht A sofort die nächste Antwort ein.
+    let s2 = ok(judge(s, 'correct', 'by'));
+    s2 = submit(s2, 'A', 'Berlin');
+    const pending = s2.round?.attempts.at(-1);
+    expect(pending).toMatchObject({ verdict: 'pending', text: 'Berlin' });
+    // Ein zweiter Klick aus dem alten Stand („falsch“) darf den neuen Versuch nicht treffen.
+    const r = apply(
+      s2,
+      { type: 'answer.judge', verdict: 'wrong', answerId: null, expectedVersion: stale },
+      host(),
+    );
+    expectError(r, 'STALE_VERSION');
+    expect(s2.round?.attempts.at(-1)).toEqual(pending);
+    expect(s2.phase).toBe('answer_submitted');
+    expect(s2.players.find((p) => p.id === 'A')?.stats).toMatchObject({ correct: 1, wrong: 0 });
   });
 
   test('judge without a pending attempt is refused', () => {

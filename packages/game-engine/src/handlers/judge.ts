@@ -21,6 +21,8 @@ export const judgeHandlers: Handlers = {
     if (answerId !== null && !q.answers.some((a) => a.id === answerId))
       fail('NOT_FOUND', 'Lösung nicht gefunden');
     r.assignedAnswerId = null;
+    // Der zwischengespeicherte Abgleich gilt nur für offene Versuche.
+    delete attempt.match;
 
     if (cmd.verdict === 'correct') {
       if (answerId === null) fail('INVALID_PAYLOAD', 'Richtige Antwort braucht eine Lösung');
@@ -54,6 +56,9 @@ export const judgeHandlers: Handlers = {
       return;
     }
 
+    if (answerId === null) fail('INVALID_PAYLOAD', 'Ein Duplikat braucht eine Lösung');
+    if (!r.reveals.some((x) => x.answerId === answerId))
+      fail('NOT_REVEALED', 'Ein Duplikat setzt eine bereits aufgedeckte Lösung voraus');
     Object.assign(attempt, { verdict: 'duplicate', answerId, points: 0 });
     p.stats.duplicates++;
     out.event('answer.duplicate', { attemptId: attempt.id, playerId: p.id, answerId }, 'host');

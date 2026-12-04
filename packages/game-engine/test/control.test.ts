@@ -162,9 +162,38 @@ describe('undo', () => {
   });
 
   test('cannot undo across a round boundary', () => {
-    let s = step(step(answering({ rounds: 3 }), { type: 'round.end' }), { type: 'standings.show' });
+    let s = ok(judge(submit(answering({ rounds: 3 }), 'A', 'Bayern'), 'correct', 'by'));
+    s = step(step(s, { type: 'round.end' }), { type: 'standings.show' });
+    expect(s.undoStack.map((e) => e.command)).toContain('standings.show');
     s = step(s, { type: 'round.next' });
-    expectError(apply(s, { type: 'undo' }, host()), 'NOTHING_TO_UNDO');
+    expect(s.undoStack).toEqual([]);
+    expect(s.phase).toBe('round_prep');
+    expect(s.round?.index).toBe(1);
+    const r = apply(s, { type: 'undo' }, host());
+    expectError(r, 'NOTHING_TO_UNDO');
+    // Punkte und Rundenwertung der beendeten Runde bleiben unangetastet.
+    expect(scoreOf(s, 'A')).toBe(1);
+    expect(s.roundScores).toEqual([{ roundIndex: 0, questionIndex: 0, scores: { A: 1, B: 0, C: 0 } }]);
+  });
+
+  test('undo after a manual round end restores the open turn exactly', () => {
+    const live = ok(judge(submit(answering({ rounds: 3 }), 'A', 'Bayern'), 'correct', 'by'));
+    const ended = step(live, { type: 'round.end' }, host(T0 + 2000));
+    expect(ended.phase).toBe('round_resolution');
+    expect(ended.round?.endReason).toBe('host');
+    const r = apply(ended, { type: 'undo' }, host(T0 + 5000));
+    const s = ok(r);
+    expect(s.phase).toBe('answering');
+    expect(s.round?.endReason).toBeNull();
+    expect(s.round?.activePlayerId).toBe('A');
+    expect(s.round?.reveals).toEqual(live.round?.reveals);
+    expect(s.round?.attempts).toEqual(live.round?.attempts);
+    expect(scoreOf(s, 'A')).toBe(1);
+    expect(r.ok && r.scoreDeltas).toEqual([]);
+    // Der Antworttimer läuft mit der Restzeit vom Rundenende weiter.
+    const left = (live.timer?.deadlineAt ?? 0) - (T0 + 2000);
+    expect(s.timer).toMatchObject({ kind: 'answer', running: true, deadlineAt: T0 + 5000 + left });
+    expect(s.version).toBe(ended.version + 1);
   });
 
   test('undo keeps players that joined later', () => {

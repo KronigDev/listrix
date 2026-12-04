@@ -100,6 +100,7 @@
     "INVALID_TRANSITION": "That's not possible in this game phase.",
     "STALE_VERSION": "The game state changed. The view has been updated.",
     "ALREADY_REVEALED": "This answer has already been revealed.",
+    "NOT_REVEALED": "A duplicate needs an answer that has already been revealed.",
     "NOTHING_TO_UNDO": "There is nothing to undo.",
     "NOT_ENOUGH_PLAYERS": "At least two players are needed.",
     "NOT_YOUR_TURN": "It's not your turn.",
