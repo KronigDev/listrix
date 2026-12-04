@@ -16,6 +16,8 @@ export interface Database {
 export interface PoolOptions {
   max?: number;
   statementTimeoutMs?: number;
+  /** Wartezeit auf eine neue Verbindung (Standard 5 s); Tests unter Docker-Last brauchen mehr. */
+  connectionTimeoutMs?: number;
 }
 
 /** Verbindungspool mit festen Zeitlimits; die App verbindet sich ausschließlich mit dem Runtime-Benutzer. */
@@ -25,7 +27,7 @@ export function createDb(url: string, opts: PoolOptions = {}): Database {
     max: opts.max ?? 10,
     statement_timeout: opts.statementTimeoutMs ?? 5000,
     idle_in_transaction_session_timeout: 10_000,
-    connectionTimeoutMillis: 5000,
+    connectionTimeoutMillis: opts.connectionTimeoutMs ?? 5000,
     idleTimeoutMillis: 30_000,
     application_name: 'listrix',
   });

@@ -59,11 +59,13 @@ info "Stoppe listrix-app …"
 $COMPOSE stop listrix-app >/dev/null
 
 info "Lege Datenbank \"$target\" neu an …"
-db_sh 'dropdb --force -U "$POSTGRES_USER" "$POSTGRES_DB" && createdb -U "$POSTGRES_USER" -O "$POSTGRES_USER" "$POSTGRES_DB"'
+# Eigentümer wird wieder der Owner (kein Superuser); ältere Volumes ohne LISTRIX_DB_OWNER_USER: der Superuser selbst.
+db_sh 'dropdb --force -U "$POSTGRES_USER" "$POSTGRES_DB" && createdb -U "$POSTGRES_USER" -O "${LISTRIX_DB_OWNER_USER:-$POSTGRES_USER}" "$POSTGRES_DB"'
 apply_database_acl "$target"
 
 info "Spiele Backup ein …"
-if ! db_sh 'exec pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --no-owner --exit-on-error --single-transaction' <"$file"; then
+# --role: alle Objekte entstehen als Owner, damit spätere Migrationen (ohne Superuser) sie ändern dürfen.
+if ! db_sh 'exec pg_restore -U "$POSTGRES_USER" --role="${LISTRIX_DB_OWNER_USER:-$POSTGRES_USER}" -d "$POSTGRES_DB" --no-owner --exit-on-error --single-transaction' <"$file"; then
   die "pg_restore fehlgeschlagen. Die Datenbank ist leer; das Sicherheitsbackup liegt in $BACKUP_DIR/pre-restore."
 fi
 

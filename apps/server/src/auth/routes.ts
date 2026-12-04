@@ -10,7 +10,7 @@ import { AppError } from '../http/errors.ts';
 import { CSRF_COOKIE } from '../http/security.ts';
 import { parseBody } from '../http/validate.ts';
 import { adminExists, consumeSetupToken, SETUP_TOKEN_FILE } from './bootstrap.ts';
-import { currentAuth, requireUser, SESSION_COOKIE } from './guards.ts';
+import { currentAuth, requireSession, requireUser, SESSION_COOKIE } from './guards.ts';
 import { burnPasswordCheck, hashPassword, verifyPassword } from './password.ts';
 import { LoginSchema, PasswordChangeSchema, SetupSchema } from './schemas.ts';
 import {
@@ -149,10 +149,12 @@ export function registerAuth(app: FastifyInstance, deps: AuthDeps): void {
     return reply.status(204).send();
   });
 
-  app.get('/api/auth/me', { preHandler: requireUser }, (req) => ({ user: currentAuth(req).user }));
+  app.get('/api/auth/me', { preHandler: requireSession }, (req) => ({
+    user: currentAuth(req, { allowPendingPasswordChange: true }).user,
+  }));
 
-  app.post('/api/auth/password', { preHandler: requireUser }, async (req, reply) => {
-    const auth = currentAuth(req);
+  app.post('/api/auth/password', { preHandler: requireSession }, async (req, reply) => {
+    const auth = currentAuth(req, { allowPendingPasswordChange: true });
     const body = parseBody(PasswordChangeSchema, req.body);
     const [u] = await db.select().from(users).where(eq(users.id, auth.user.id)).limit(1);
     if (!u || !(await verifyPassword(u.passwordHash, body.current))) throw INVALID();

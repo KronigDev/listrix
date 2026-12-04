@@ -1,8 +1,10 @@
 import { randomUUID } from 'node:crypto';
 import type { Command, GameState } from '@listrix/game-engine';
+import { eq } from 'drizzle-orm';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { createDb } from '../src/db/pool.ts';
+import { roomParticipants } from '../src/db/schema.ts';
 import { GameService, type Committed } from '../src/game/service.ts';
 import { NotesService } from '../src/game/notes.ts';
 import { TimerScheduler } from '../src/game/timers.ts';
@@ -242,6 +244,51 @@ describe('commands', () => {
     expect((await tb.state()).version).toBe(before.version);
     expect(await count()).toEqual(events);
   });
+
+  test('retrying an action whose COMMIT was ambiguous re-publishes the current state and re-arms the timer', async () => {
+    const tb = await table();
+    await games.startGame(tb.roomId);
+    for (const type of ['round.intro', 'thinking.start', 'thinking.end', 'turns.open'] as const) {
+      expect(await tb.host({ type })).toMatchObject({ ok: true });
+    }
+    // Erster Versuch: COMMIT gelingt, aber die Bestätigung samt Broadcast geht verloren (z. B. Verbindungsabbruch).
+    const lost = new GameService({ db: t.db.db, now: clock.fn, random: Math.random, log: silent });
+    const actionId = randomUUID();
+    const cmd: Command = {
+      type: 'turn.start',
+      playerId: tb.players[0] ?? '',
+      expectedVersion: (await tb.state()).version,
+    };
+    const first = await lost.execute({
+      roomId: tb.roomId,
+      actor: { role: 'host' },
+      actorRef: hostId,
+      actionId,
+      command: cmd,
+    });
+    expect(first).toMatchObject({ ok: true });
+    const current = await tb.state();
+    expect(current.timer?.running).toBe(true);
+    expect(current.timer?.deadlineAt).toEqual(expect.any(Number));
+
+    committed.length = 0;
+    const retry = await games.execute({
+      roomId: tb.roomId,
+      actor: { role: 'host' },
+      actorRef: hostId,
+      actionId,
+      command: cmd,
+    });
+    expect(retry).toEqual(first);
+    expect(committed).toHaveLength(1);
+    expect(committed[0]?.state.version).toBe(current.version);
+    expect(committed[0]?.events).toEqual([]);
+    expect(committed[0]?.timer).toEqual({
+      kind: 'set',
+      deadlineAt: current.timer?.deadlineAt,
+      version: current.version,
+    });
+  });
 });
 
 describe('batched execution', () => {
@@ -468,7 +515,7 @@ describe('failure handling', () => {
         expect(stored.find((r) => r.id === a.id)).toEqual({ id: a.id, verdict: a.verdict, points: a.points });
       }
     }
-  });
+  }, 180_000); // bis zu 250 Spielaktionen nacheinander: unter Docker-Last weit über testTimeout
 
   test('finishing a game writes history and updates the room', async () => {
     const tb = await table({ rounds: 1 });
@@ -647,5 +694,46 @@ describe('private notes', () => {
     await tb.host({ type: 'round.intro' });
     await notes.update(tb.roomId, tb.players[0] ?? '', [item('geheim')]);
     expect(await notes.get(tb.roomId, tb.players[1] ?? '')).toEqual([]);
+  });
+});
+
+describe('leaving a room', () => {
+  async function participantRow(id: string) {
+    const [p] = await t.db.db.select().from(roomParticipants).where(eq(roomParticipants.id, id));
+    if (!p) throw new Error('participant missing');
+    return p;
+  }
+
+  test('a participant whose removal from the game fails is not marked as gone', async () => {
+    const tb = await table();
+    const id = tb.players[0] ?? '';
+    const failing = {
+      execute: () => Promise.resolve({ ok: false, error: 'UNAVAILABLE' }),
+      onCommit: () => undefined,
+    } as unknown as GameService;
+    const flaky = new RoomService({
+      db: t.db.db,
+      config: testConfig(),
+      games: failing,
+      now: clock.fn,
+      random: Math.random,
+    });
+    await expect(flaky.leave(await participantRow(id))).rejects.toMatchObject({ code: 'UNAVAILABLE' });
+    expect((await participantRow(id)).kickedAt).toBeNull();
+    expect((await tb.state()).players.map((p) => p.id)).toContain(id);
+
+    await rooms.leave(await participantRow(id));
+    expect((await participantRow(id)).kickedAt).not.toBeNull();
+    expect((await tb.state()).players.map((p) => p.id)).not.toContain(id);
+  });
+
+  test('without an active game leaving still ends the participation', async () => {
+    const tb = await table();
+    const id = tb.players[1] ?? '';
+    await t.db.pool.query("UPDATE listrix.game_sessions SET status = 'aborted' WHERE room_id = $1", [
+      tb.roomId,
+    ]);
+    await rooms.leave(await participantRow(id));
+    expect((await participantRow(id)).kickedAt).not.toBeNull();
   });
 });

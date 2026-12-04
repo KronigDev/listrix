@@ -7,13 +7,14 @@ Schema `drizzle`.
 
 ## Rollen und Rechte
 
-| Rolle           | Verwendet von                      | Rechte                                                                                                                                           |
-| --------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `listrix_owner` | `listrix-migrate`, Backup, Restore | Eigentümer der Datenbank (im Container Superuser)                                                                                                |
-| `listrix_app`   | `listrix-app` zur Laufzeit         | `USAGE` auf Schema `listrix`, `SELECT/INSERT/UPDATE/DELETE` auf Tabellen, Sequenzen lesen; kein `CREATE`, `CONNECT` nur auf die eigene Datenbank |
+| Rolle           | Verwendet von                                 | Rechte                                                                                                                                           |
+| --------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `postgres`      | Backup, Restore, Probe-Restore (im Container) | Bootstrap-Superuser des Images; nie von App oder Migration verwendet                                                                             |
+| `listrix_owner` | `listrix-migrate`                             | Eigentümer der Datenbank, **kein Superuser** (`NOSUPERUSER NOCREATEDB NOCREATEROLE`); Restore legt Objekte als `listrix_owner` an                |
+| `listrix_app`   | `listrix-app` zur Laufzeit                    | `USAGE` auf Schema `listrix`, `SELECT/INSERT/UPDATE/DELETE` auf Tabellen, Sequenzen lesen; kein `CREATE`, `CONNECT` nur auf die eigene Datenbank |
 
-`listrix_app` legt `docker/postgres-init/10-runtime-role.sh` beim ersten Start des Volumes an und entzieht `PUBLIC`
-das Verbindungsrecht. Die Tabellenrechte vergibt jeder Migrationslauf neu (`apps/server/src/db/migrate.ts`), auch für
+`listrix_owner` und `listrix_app` legt `docker/postgres-init/10-roles.sh` beim ersten Start des Volumes an, macht
+`listrix_owner` zum Eigentümer der Datenbank und entzieht `PUBLIC` das Verbindungsrecht. Die Tabellenrechte vergibt jeder Migrationslauf neu (`apps/server/src/db/migrate.ts`), auch für
 künftig angelegte Tabellen (`ALTER DEFAULT PRIVILEGES`).
 
 ## Tabellen
@@ -39,6 +40,12 @@ Gemeinsame Konventionen: Primärschlüssel `id uuid` mit `gen_random_uuid()` (Au
 | `answers`               | Lösungen mit Position, optional Punkten und Rang                                           | FK `question_id` (CASCADE); eindeutig `(question_id, position)`; CHECK Punkte 1–100, Rang 1–500                                                                                               |
 | `answer_aliases`        | Alternative Schreibweisen                                                                  | FK `answer_id` (CASCADE); eindeutig `(answer_id, lower(alias))`                                                                                                                               |
 | `question_set_versions` | Unveränderlicher JSONB-Snapshot je Veröffentlichung                                        | FK `set_id` (CASCADE); eindeutig `(set_id, version_no)`                                                                                                                                       |
+| `seed_tombstones`       | `seed_key` gelöschter mitgelieferter Sets mit Löschzeitpunkt                               | PK `seed_key`                                                                                                                                                                                 |
+
+Wer ein Set nicht bearbeiten darf (fremdes, instanzweit veröffentlichtes Set), sieht ausschließlich dessen neueste
+veröffentlichte Version, nie die Arbeitskopie. Wird ein mitgeliefertes Set gelöscht, landet sein `seed_key` in
+`seed_tombstones`; der Seed-Import beim Start überspringt diese Schlüssel. Zurückholen:
+`DELETE FROM listrix.seed_tombstones WHERE seed_key = '<dateiname ohne .json>';` und Listrix neu starten.
 
 Gespielt wird immer die neueste veröffentlichte Version eines Sets. Ein Spiel speichert seinen eigenen
 Fragen-Snapshot im Spielzustand; spätere Änderungen am Set wirken sich auf laufende Spiele nicht aus.
@@ -83,7 +90,13 @@ Der Server löscht stündlich (und beim Start) nach den Fristen der Instanzeinst
 | `sessions`                                | nach Ablauf oder nach `SESSION_IDLE_HOURS` ohne Aktivität |
 | `setup_tokens`                            | nach Ablauf oder Verwendung                               |
 | widerrufene oder abgelaufene `api_tokens` | 30 Tage nach Widerruf bzw. Ablauf                         |
-| geschlossene `rooms` (ohne aktives Spiel) | 7 Tage nach dem Schließen                                 |
+| geschlossene `rooms` (ohne aktives Spiel) | `EVENTS_RETENTION_DAYS` nach dem Schließen (s. u.)        |
+
+Ein geschlossener Raum wird mitsamt seinen Spieldaten gelöscht (Kaskade: `game_sessions`, `game_events`,
+`score_transactions`, `answer_attempts`, `private_notes`, `room_participants`). Dafür gilt dieselbe Frist wie für
+Ereignisprotokolle, `EVENTS_RETENTION_DAYS` (bzw. der in der Verwaltung gesetzte Wert), gerechnet ab dem Schließen –
+so bleiben Protokolle nie kürzer erhalten als eingestellt. `game_history` hat keinen Fremdschlüssel auf den Raum und
+folgt allein `HISTORY_RETENTION_DAYS`.
 
 ## Migrationen
 

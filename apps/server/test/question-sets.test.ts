@@ -93,6 +93,53 @@ describe('crud and permissions', () => {
     expect((await tom.post(`/api/question-sets/${id}/duplicate`)).statusCode).toBe(201);
   });
 
+  test('patching one field keeps all other metadata', async () => {
+    const id = await importSet(mia, sampleFile({ description: 'Bleibt', difficulty: 'hard', tags: ['x'] }));
+    await mia.patch(`/api/question-sets/${id}`, { visibility: 'instance', language: 'en' });
+    expect((await mia.patch(`/api/question-sets/${id}`, { title: 'Nur Titel' })).statusCode).toBe(200);
+    const s = (await mia.get(`/api/question-sets/${id}`)).json<{ set: Record<string, unknown> }>().set;
+    expect(s).toMatchObject({
+      title: 'Nur Titel',
+      description: 'Bleibt',
+      difficulty: 'hard',
+      tags: ['x'],
+      language: 'en',
+      visibility: 'instance',
+    });
+  });
+
+  test("others only see the published version of a shared set, never the owner's working copy", async () => {
+    const id = await importSet(mia, sampleFile({ title: 'Geteilt' }));
+    await mia.patch(`/api/question-sets/${id}`, { visibility: 'instance' });
+    await mia.post(`/api/question-sets/${id}/publish`);
+    // Unveröffentlichte Arbeit der Eigentümerin: neuer Titel und geänderte erste Frage.
+    await mia.patch(`/api/question-sets/${id}`, { title: 'Geheimer Entwurf' });
+    const changed = sampleFile().questions.map((q, i) => (i === 0 ? { ...q, prompt: 'Noch geheim' } : q));
+    await mia.put(`/api/question-sets/${id}/questions`, { questions: changed });
+
+    const own = (await mia.get(`/api/question-sets/${id}`)).json<SetDetail>();
+    expect(own.set.title).toBe('Geheimer Entwurf');
+    expect(own.questions[0]?.prompt).toBe('Noch geheim');
+
+    const foreign = await tom.get(`/api/question-sets/${id}`);
+    expect(foreign.statusCode).toBe(200);
+    expect(foreign.body).not.toContain('Noch geheim');
+    expect(foreign.body).not.toContain('Geheimer Entwurf');
+    const seen = foreign.json<SetDetail & { set: { hasUnpublishedChanges: boolean } }>();
+    expect(seen.set.title).toBe('Geteilt');
+    expect(seen.questions[0]?.prompt).toBe('Nenne die Grundfarben');
+    expect(seen.set.hasUnpublishedChanges).toBe(false);
+
+    const exported = await tom.get(`/api/question-sets/${id}/export`);
+    expect(exported.body).not.toContain('Noch geheim');
+    const listed = (await tom.get('/api/question-sets')).body;
+    expect(listed).not.toContain('Geheimer Entwurf');
+    const dup = (await tom.post(`/api/question-sets/${id}/duplicate`)).json<{ id: string }>().id;
+    const copy = (await tom.get(`/api/question-sets/${dup}`)).json<SetDetail>();
+    expect(copy.set.title).toBe('Geteilt (Kopie)');
+    expect(copy.questions[0]?.prompt).toBe('Nenne die Grundfarben');
+  });
+
   test('list filters by search text and status', async () => {
     await importSet(mia, sampleFile({ title: 'Einzigartiger Titel XYZ' }));
     const r = (await mia.get('/api/question-sets?q=xyz')).json<{
@@ -255,5 +302,31 @@ describe('seed', () => {
     expect(list.map((s) => s.title)).toContain('Deutschland');
     const de = list.find((s) => s.title === 'Deutschland');
     expect(de?.owner).toBeNull();
+  });
+
+  test('a deleted shipped set stays deleted after a restart', async () => {
+    await seedContent(t.db.db, CONTENT);
+    const keyed = async () =>
+      (
+        await t.db.pool.query<{ id: string; seed_key: string }>(
+          'SELECT id, seed_key FROM listrix.question_sets WHERE seed_key IS NOT NULL ORDER BY seed_key',
+        )
+      ).rows;
+    const before = await keyed();
+    const victim = before[0];
+    if (!victim) throw new Error('no seeded set');
+    expect((await admin.delete(`/api/question-sets/${victim.id}`)).statusCode).toBe(204);
+
+    // Neustart: neue App-Instanz auf derselben Datenbank, Seed-Import wie in main.ts beim Start.
+    const restarted = await testApp(t);
+    try {
+      const again = await seedContent(t.db.db, CONTENT);
+      expect(again.imported).toBe(0);
+      const after = await keyed();
+      expect(after.map((r) => r.seed_key)).not.toContain(victim.seed_key);
+      expect(after).toHaveLength(before.length - 1);
+    } finally {
+      await restarted.close();
+    }
   });
 });

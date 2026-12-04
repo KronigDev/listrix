@@ -15,7 +15,6 @@ import {
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
-export const CLOSED_ROOM_DAYS = 7;
 export const DEAD_TOKEN_DAYS = 30;
 
 export interface RetentionReport {
@@ -87,12 +86,15 @@ export class RetentionService {
       .delete(apiTokens)
       .where(or(lt(apiTokens.revokedAt, tokenCutoff), lt(apiTokens.expiresAt, tokenCutoff)))
       .returning({ id: apiTokens.id });
+    // Geschlossene Räume samt Spieldaten (Spielstände, Ereignisse, Punkte, Antwortversuche, Teilnehmer) gelten als
+    // Ereignisprotokoll: sie werden nach `eventsRetentionDays` ab dem Schließen gelöscht, nie früher.
+    // Die Spielhistorie (game_history) ist davon unabhängig und folgt `historyRetentionDays`.
     const oldRooms = await db
       .delete(rooms)
       .where(
         and(
           sql`${rooms.status} = 'closed'`,
-          lt(rooms.closedAt, new Date(now - CLOSED_ROOM_DAYS * DAY)),
+          lt(rooms.closedAt, new Date(now - s.eventsRetentionDays * DAY)),
           sql`not exists (select 1 from ${gameSessions} g where g.room_id = ${rooms.id} and g.status = 'active')`,
         ),
       )

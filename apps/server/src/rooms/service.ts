@@ -545,14 +545,22 @@ export class RoomService {
     return r?.name ?? '';
   }
 
+  /**
+   * Freiwilliges Verlassen. Die Teilnahme endet (kicked_at) nur, wenn der Spieler aus dem Spiel entfernt wurde oder
+   * es kein aktives Spiel bzw. keinen Spieler darin gibt (NOT_FOUND). Scheitert das Entfernen, bleibt alles beim
+   * Alten und der Aufrufer erhält einen Fehler – sonst stünde ein Geist im Spielzustand.
+   */
   async leave(p: ParticipantRow): Promise<void> {
-    await this.#d.games.execute({
+    const r = await this.#d.games.execute({
       roomId: p.roomId,
       actor: { role: 'system' },
       actorRef: p.id,
       actionId: randomUUID(),
       command: { type: 'player.remove', playerId: p.id },
     });
+    if (!r.ok && r.error !== 'NOT_FOUND') {
+      throw new AppError('UNAVAILABLE', 503, 'Verlassen gerade nicht möglich – bitte erneut versuchen');
+    }
     await this.#d.db
       .update(roomParticipants)
       .set({ kickedAt: new Date(this.#d.now()) })

@@ -72,6 +72,7 @@ jobs:
         run: |
           umask 077
           cp .env.example .env
+          sed -i "s/^LISTRIX_DB_SUPERUSER_PASSWORD=$/LISTRIX_DB_SUPERUSER_PASSWORD=$(openssl rand -hex 32)/" .env
           sed -i "s/^LISTRIX_DB_OWNER_PASSWORD=$/LISTRIX_DB_OWNER_PASSWORD=$(openssl rand -hex 32)/" .env
           sed -i "s/^LISTRIX_DB_APP_PASSWORD=$/LISTRIX_DB_APP_PASSWORD=$(openssl rand -hex 32)/" .env
       - name: Start stack

@@ -104,8 +104,9 @@ Details zum Betrieb und zur Verantwortung der Betreiber: [docs/operations.md](do
 - Rate-Limits und die PIN-Sperre liegen im Speicher des einen App-Prozesses; nach einem Neustart beginnen sie neu.
 - Ohne HTTPS (reiner LAN-Betrieb mit `http://`) sind Cookies nicht `Secure` und der Verkehr ist unverschlüsselt.
   Das ist nur in einem vertrauenswürdigen Netz vertretbar.
-- `listrix_owner` ist Superuser des Datenbank-Containers (Modell des offiziellen Images); er wird nur von Migration,
-  Backup und Restore verwendet und ist von außen nicht erreichbar.
+- Im Datenbank-Container existiert der Bootstrap-Superuser `postgres` (Modell des offiziellen Images); ihn verwenden
+  nur die Betriebsskripte im Container, er ist von außen nicht erreichbar. `listrix_owner` (Migrationen) und
+  `listrix_app` (Laufzeit) sind keine Superuser.
 - Datenbankpasswörter stehen als Umgebungsvariablen in den Containern und sind für jeden sichtbar, der den
   Docker-Daemon steuern darf.
 - Administratoren können alle Räume und Fragensets einsehen und steuern, auch die Lösungen. Private Spielerlisten

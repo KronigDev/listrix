@@ -25,6 +25,8 @@ export async function setup(project: TestProject): Promise<void> {
     .withDatabase(TEMPLATE_DB)
     .withUsername('listrix_owner')
     .withPassword('test-owner-password')
+    // Unter Docker-Last (andere Container, parallele Builds) braucht der Start länger als der Standard.
+    .withStartupTimeout(180_000)
     .start();
   const ownerUrl = container.getConnectionUri();
   const admin = new pg.Client({ connectionString: ownerUrl });

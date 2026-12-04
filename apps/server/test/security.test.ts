@@ -5,6 +5,7 @@ import { io as connect, type Socket } from 'socket.io-client';
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vitest';
 import { Browser, createUser, errorCode, loggedIn, ORIGIN, testApp } from './helpers/app.ts';
 import { createTestDatabase, type TestDatabase } from './helpers/db.ts';
+import { WAIT_MS } from './helpers/timing.ts';
 import { sampleFile } from './helpers/fixtures.ts';
 
 let t: TestDatabase;
@@ -85,7 +86,7 @@ function open(
 }
 
 function command(socket: Socket, cmd: Record<string, unknown>): Promise<Ack> {
-  return socket.timeout(3000).emitWithAck('game:command', { actionId: randomUUID(), command: cmd });
+  return socket.timeout(WAIT_MS).emitWithAck('game:command', { actionId: randomUUID(), command: cmd });
 }
 
 /** Zeichnet alle Nachrichten eines Sockets auf und prüft jede gegen die zu diesem Zeitpunkt verdeckten Lösungen. */
@@ -202,7 +203,7 @@ describe('private notes', () => {
     const marker = `Marker-${randomUUID()}`;
     expect(
       await pa.socket
-        .timeout(3000)
+        .timeout(WAIT_MS)
         .emitWithAck('notes:update', { items: [{ id: randomUUID(), text: marker, used: false }] }),
     ).toEqual({ ok: true });
     v = (await hostA.get(`/api/rooms/${r.id}`)).json<{ game: HostView }>().game.version;
@@ -210,7 +211,7 @@ describe('private notes', () => {
     await new Promise((res) => setTimeout(res, 200));
     expect(seen.join('\n')).not.toContain(marker);
     expect((await hostA.get(`/api/rooms/${r.id}`)).body).not.toContain(marker);
-    const hostNotes: unknown = await h.socket.timeout(3000).emitWithAck('notes:update', { items: [] });
+    const hostNotes: unknown = await h.socket.timeout(WAIT_MS).emitWithAck('notes:update', { items: [] });
     expect(hostNotes).toMatchObject({ ok: false, error: 'FORBIDDEN' });
   });
 });

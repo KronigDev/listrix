@@ -232,3 +232,38 @@ describe('machine-readable descriptions', () => {
     expect(doc.components.securitySchemes).toHaveProperty('bearer');
   });
 });
+
+describe('pending password change (must_change_password)', () => {
+  test('only me, password change and logout work until the password is changed; tokens are refused', async () => {
+    const id = await createUser(t, 'otp', 'moderator');
+    const br = await loggedIn(app, 'otp');
+    const { token: tk } = await token(br);
+    await t.db.pool.query('UPDATE listrix.users SET must_change_password = true WHERE id = $1', [id]);
+
+    for (const url of ['/api/rooms', '/api/question-sets', '/api/auth/sessions', '/api/auth/api-tokens']) {
+      const r = await br.get(url);
+      expect(r.statusCode, url).toBe(403);
+      expect(errorCode(r), url).toBe('PASSWORD_CHANGE_REQUIRED');
+    }
+    const create = await br.post('/api/auth/api-tokens', { name: 'x', scopes: ['question-sets:read'] });
+    expect(errorCode(create)).toBe('PASSWORD_CHANGE_REQUIRED');
+    const viaToken = await api('GET', '/api/v1/question-sets', tk);
+    expect(viaToken.statusCode).toBe(403);
+    expect(errorCode(viaToken)).toBe('PASSWORD_CHANGE_REQUIRED');
+
+    const me = await br.get('/api/auth/me');
+    expect(me.statusCode).toBe(200);
+    expect(me.json<{ user: { mustChangePassword: boolean } }>().user.mustChangePassword).toBe(true);
+    const changed = await br.post('/api/auth/password', {
+      current: 'test-password-123',
+      next: 'a-brand-new-password',
+    });
+    expect(changed.statusCode).toBe(204);
+    expect((await br.get('/api/rooms')).statusCode).toBe(200);
+    expect((await api('GET', '/api/v1/question-sets', tk)).statusCode).toBe(200);
+
+    await t.db.pool.query('UPDATE listrix.users SET must_change_password = true WHERE id = $1', [id]);
+    expect((await br.post('/api/auth/logout')).statusCode).toBe(204);
+    expect((await br.get('/api/auth/me')).statusCode).toBe(401);
+  });
+});

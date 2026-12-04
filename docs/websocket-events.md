@@ -64,6 +64,11 @@ getrennt.
 
 Welche Felder genau enthalten sind: [roles.md](roles.md) und `packages/game-engine/src/projection.ts`.
 
+Reihenfolge: Erstzustand nach dem Verbinden, Broadcasts nach Kommandos und serverseitige Lobby-Änderungen laufen in
+derselben Warteschlange pro Raum. Ein Client erhält `game:state` daher nie mit kleinerer `view.version` nach einer
+größeren desselben Spiels (nach einem Neustart beginnt ein neues Spiel mit eigener `view.gameId`). Clients ordnen trotzdem
+nach Version.
+
 `serverNow` ist die Serverzeit in Millisekunden beim Senden. Clients zeigen Countdowns aus `view.timer.deadlineAt`
 und ihrem Versatz zur Serverzeit; es gibt keine Nachricht pro Sekunde.
 
@@ -85,7 +90,9 @@ socket.emit(
 
 - `actionId`: UUID, die der Client für jede beabsichtigte Aktion einmal erzeugt. Wird dieselbe `actionId` erneut
   gesendet (Doppelklick, Wiederholung nach Verbindungsabbruch), liefert der Server das gespeicherte Ergebnis und führt
-  die Aktion nicht noch einmal aus.
+  die Aktion nicht noch einmal aus. War das gespeicherte Ergebnis ein Erfolg, sendet der Server zusätzlich den
+  aktuellen Stand (`game:state`, ohne `game:events`) erneut an den Raum und plant einen laufenden Timer neu – falls
+  der erste Versuch zwar committet wurde, Bestätigung und Broadcast aber verloren gingen (mehrdeutiges COMMIT).
 - `command`: ein Kommando der Engine (`type` plus Felder, siehe
   [game-state-machine.md](game-state-machine.md#kommandos) und `packages/game-engine/src/command-schema.ts`).
   `expectedVersion` ist für Regie-Kommandos Pflicht; passt sie nicht, scheitert das Kommando mit `STALE_VERSION`.

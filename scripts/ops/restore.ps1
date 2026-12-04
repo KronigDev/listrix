@@ -64,13 +64,15 @@ try {
   Write-Host 'Stoppe listrix-app ...'
   Invoke-Compose stop listrix-app
   Write-Host "Lege Datenbank `"$target`" neu an ..."
-  Invoke-Compose exec -T $Service sh -c 'dropdb --force -U $POSTGRES_USER $POSTGRES_DB && createdb -U $POSTGRES_USER -O $POSTGRES_USER $POSTGRES_DB'
+  # Eigentuemer wird wieder der Owner (kein Superuser); aeltere Volumes ohne LISTRIX_DB_OWNER_USER: der Superuser.
+  Invoke-Compose exec -T $Service sh -c 'dropdb --force -U $POSTGRES_USER $POSTGRES_DB && createdb -U $POSTGRES_USER -O ${LISTRIX_DB_OWNER_USER:-$POSTGRES_USER} $POSTGRES_DB'
   $acl = "REVOKE ALL ON DATABASE $target FROM PUBLIC;`nGRANT CONNECT, TEMPORARY ON DATABASE $target TO $AppRole;`n"
   $acl | & docker compose exec -T $Service sh -c 'psql -v ON_ERROR_STOP=1 --no-psqlrc -q -U $POSTGRES_USER -d $POSTGRES_DB'
   if ($LASTEXITCODE -ne 0) { throw 'Datenbankrechte konnten nicht gesetzt werden' }
 
   Write-Host 'Spiele Backup ein ...'
-  & docker compose exec -T $Service sh -c ('pg_restore -U $POSTGRES_USER -d $POSTGRES_DB --no-owner --exit-on-error --single-transaction ' + $inner)
+  # --role: alle Objekte entstehen als Owner, damit spaetere Migrationen (ohne Superuser) sie aendern duerfen.
+  & docker compose exec -T $Service sh -c ('pg_restore -U $POSTGRES_USER --role=${LISTRIX_DB_OWNER_USER:-$POSTGRES_USER} -d $POSTGRES_DB --no-owner --exit-on-error --single-transaction ' + $inner)
   if ($LASTEXITCODE -ne 0) {
     throw "pg_restore fehlgeschlagen. Die Datenbank ist leer; das Sicherheitsbackup liegt in $(Join-Path $BackupDir 'pre-restore')."
   }

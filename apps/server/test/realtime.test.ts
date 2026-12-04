@@ -5,6 +5,7 @@ import { io as connect, type Socket } from 'socket.io-client';
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vitest';
 import { Browser, createUser, loggedIn, ORIGIN, testApp } from './helpers/app.ts';
 import { createTestDatabase, type TestDatabase } from './helpers/db.ts';
+import { WAIT_MS } from './helpers/timing.ts';
 import { sampleFile } from './helpers/fixtures.ts';
 
 let t: TestDatabase;
@@ -83,7 +84,7 @@ function open(
   });
 }
 
-function next<T>(socket: Socket, event: string, timeout = 3000): Promise<T> {
+function next<T>(socket: Socket, event: string, timeout = WAIT_MS): Promise<T> {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => {
       reject(new Error(`timeout waiting for ${event}`));
@@ -101,8 +102,8 @@ function send<T = { ok: boolean; error?: string; version?: number }>(
   payload?: unknown,
 ): Promise<T> {
   return payload === undefined
-    ? socket.timeout(3000).emitWithAck(event)
-    : socket.timeout(3000).emitWithAck(event, payload);
+    ? socket.timeout(WAIT_MS).emitWithAck(event)
+    : socket.timeout(WAIT_MS).emitWithAck(event, payload);
 }
 
 function command(socket: Socket, cmd: Record<string, unknown>) {

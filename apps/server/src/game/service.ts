@@ -95,6 +95,26 @@ function storedResult(r: ExecuteResult): ExecuteResult {
     : { ok: false, error: r.error, ...(r.message === undefined ? {} : { message: r.message }) };
 }
 
+/** Timer-Absicht, die den aktuellen Zustand absichert: laufende Frist (neu) planen, sonst nichts. */
+function timerFor(state: GameState): TimerIntent {
+  const t = state.timer;
+  return t?.running && t.deadlineAt !== null
+    ? { kind: 'set', deadlineAt: t.deadlineAt, version: state.version }
+    : { kind: 'none' };
+}
+
+/** Erneute Veröffentlichung des aktuellen Zustands ohne Ereignisse (keine doppelten Animationen). */
+function republish(roomId: string, game: ActiveGame): Committed {
+  return {
+    roomId,
+    gameId: game.id,
+    state: game.state,
+    timer: timerFor(game.state),
+    events: [],
+    commands: [],
+  };
+}
+
 /**
  * Autoritativer Spielbetrieb: Warteschlange pro Raum → Transaktion mit Zeilensperre →
  * Idempotenzprüfung → Engine → Persistenz → COMMIT → erst dann Benachrichtigung.
@@ -195,17 +215,21 @@ export class GameService {
       game: ActiveGame,
     ) => Promise<{ state: GameState; questionSetVersionId?: string } | null>,
   ): Promise<GameState | null> {
-    const committed = await this.queue.run(roomId, () => this.#replaceLobbyTx(roomId, mutate));
-    if (committed) {
-      await this.#notify({
-        roomId,
-        gameId: committed.gameId,
-        state: committed.state,
-        timer: { kind: 'none' },
-        events: [],
-        commands: [],
-      });
-    }
+    // Benachrichtigung innerhalb der Warteschlange: Broadcasts eines Raums erreichen Clients in Commit-Reihenfolge.
+    const committed = await this.queue.run(roomId, async () => {
+      const c = await this.#replaceLobbyTx(roomId, mutate);
+      if (c) {
+        await this.#notify({
+          roomId,
+          gameId: c.gameId,
+          state: c.state,
+          timer: { kind: 'none' },
+          events: [],
+          commands: [],
+        });
+      }
+      return c;
+    });
     return committed?.state ?? null;
   }
 
@@ -332,15 +356,17 @@ export class GameService {
 
   /** Sendet den aktuellen Zustand erneut an alle Listener (z. B. nach einem Neustart des Spiels) und räumt Timer ab. */
   async publishCurrent(roomId: string): Promise<void> {
-    const game = await this.active(roomId);
-    if (!game) return;
-    await this.#notify({
-      roomId,
-      gameId: game.id,
-      state: game.state,
-      timer: { kind: 'clear' },
-      events: [],
-      commands: [],
+    await this.queue.run(roomId, async () => {
+      const game = await this.active(roomId);
+      if (!game) return;
+      await this.#notify({
+        roomId,
+        gameId: game.id,
+        state: game.state,
+        timer: { kind: 'clear' },
+        events: [],
+        commands: [],
+      });
     });
   }
 
@@ -379,10 +405,12 @@ export class GameService {
         const known = new Map(prior.map((p) => [p.actionId, storedResult(p.result as ExecuteResult)]));
         let state = game.state;
         const steps: Step[] = [];
+        let replayed = false;
         for (const [i, input] of inputs.entries()) {
           const seen = known.get(input.actionId) ?? this.#failures.get(`${game.id}:${input.actionId}`);
           if (seen) {
             results[i] = seen;
+            if (seen.ok) replayed = true;
             continue;
           }
           // Ein beendetes Spiel ist nicht mehr aktiv; einzeln ausgeführt fänden spätere Kommandos es nicht.
@@ -420,7 +448,9 @@ export class GameService {
           known.set(input.actionId, ok);
         }
         const last = steps.at(-1);
-        if (!last) return { committed: null, cache: game };
+        // Wiederholung einer erfolgreichen Aktion: Der erste Versuch kann committet haben, ohne dass Broadcast und
+        // Timer stattfanden (mehrdeutiges COMMIT). Ohne neue Schritte den aktuellen Stand erneut veröffentlichen.
+        if (!last) return { committed: replayed ? republish(roomId, game) : null, cache: game };
 
         const inserted = await tx
           .insert(gameEvents)

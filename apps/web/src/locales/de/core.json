@@ -75,6 +75,7 @@
     "VALIDATION": "Bitte prüfe die markierten Felder.",
     "UNAUTHORIZED": "Bitte melde dich an.",
     "FORBIDDEN": "Dafür fehlen dir die Rechte.",
+    "PASSWORD_CHANGE_REQUIRED": "Lege zuerst ein eigenes Passwort fest – das bisherige war ein Einmalpasswort.",
     "NOT_FOUND": "Nicht gefunden.",
     "CONFLICT": "Das wurde inzwischen geändert. Lade neu und versuche es erneut.",
     "CSRF": "Sicherheitsprüfung fehlgeschlagen. Lade die Seite neu.",

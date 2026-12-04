@@ -51,7 +51,8 @@ Werden je Plan mit Befehl und tatsächlichem Ergebnis eingetragen.
   übrig bleiben; Passwörter nur als Hex, weil sie in Datenbank-URLs stehen; `pnpm install` in Image und CI mit
   `--config.strict-dep-builds=false`, weil pnpm 12 nicht freigegebene Build-Skripte sonst als Fehler wertet (die
   betroffenen Pakete – esbuild, protobufjs, ssh2, cpu-features – brauchen ihre Skripte für Build und Tests nicht).
-- Offen: Workflows wurden lokal nicht ausgeführt (kein actionlint); `listrix_owner` ist Superuser des DB-Containers.
+- Offen: Workflows wurden lokal nicht ausgeführt (kein actionlint). Erledigt: `listrix_owner` ist kein Superuser mehr
+  (eigener Bootstrap-Superuser `postgres`, siehe `docs/decisions/plan-4-rulings.md`).
 
 ## Kleinigkeiten aus Review Plan 1 (erledigt)
 

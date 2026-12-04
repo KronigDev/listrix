@@ -7,9 +7,14 @@ Jede Zeile: Entscheidung — Grund — Kosten, falls falsch.
 - Server läuft TypeScript direkt; Image behält pnpm-Workspace-Layout (gefiltertes `--prod`), kein `pnpm deploy` — Node führt kein TS aus `node_modules` aus — etwas größeres Image (72,5 MB komprimiert).
 - `pnpm install` in Image/CI mit `--config.strict-dep-builds=false` — pnpm 12 bricht sonst bei esbuild/protobufjs/ssh2/cpu-features ab — braucht eine Abhängigkeit doch ihr Install-Skript, bricht der Build leise; sauberer wäre eine Allow-List in `pnpm-workspace.yaml`.
 - Migrationen als One-Shot-Dienst `listrix-migrate` (Owner-Rechte), App wartet darauf — Rechtetrennung §5 — keine.
-- Init-Skript legt `listrix_app` an, entzieht PUBLIC CONNECT; läuft nur beim ersten Start des Volumes — Modell des offiziellen Images — Passwortwechsel später per `ALTER ROLE` (dokumentiert).
+- Init-Skript (`10-roles.sh`) legt `listrix_owner` (ohne Superuser) und `listrix_app` an, entzieht PUBLIC CONNECT; läuft nur beim ersten Start des Volumes — Modell des offiziellen Images — Passwortwechsel später per `ALTER ROLE` (dokumentiert).
 - DB-Passwörter hex (`openssl rand -hex 32`) — stehen in `DATABASE_URL` — Sonderzeichen führen zu Verbindungsfehlern.
-- `listrix_owner` bleibt Superuser des Containers — offizielles Image-Modell, nur für Migrate/Backup/Restore — schwächeres Least-Privilege (dokumentiert).
+- ~~`listrix_owner` bleibt Superuser des Containers~~ — abgelöst in `eb5d52c`: eigener Bootstrap-Superuser `postgres`
+  (`LISTRIX_DB_SUPERUSER_PASSWORD`) nur für Init und Betriebsskripte im Container; `listrix_owner` ist Eigentümer der
+  DB ohne `SUPERUSER/CREATEDB/CREATEROLE`; Restore legt Objekte per `pg_restore --role=listrix_owner` an — verifiziert
+  mit `docker compose up -d --build --wait` (migrate exit 0, App healthy, `/api/ready` 200, `rolsuper = f`) sowie
+  Backup/Probe-Restore/Restore (sh und ps1) gegen diesen Stack — Kosten: eine Pflichtvariable mehr; alte Volumes
+  ziehen einmalig per Backup/Restore um (Bootstrap-Superuser lässt sich nicht herabstufen, `docs/operations.md`).
 - Härtung: App/Migrate read-only, `cap_drop: ALL`, `no-new-privileges`, tmpfs `/tmp` 64 MB, Speicherlimits; DB nur nötige Capabilities; Backend-Netz `internal`, kein DB-Port — keine beobachtet.
 - App-Port bindet standardmäßig `0.0.0.0` (`LISTRIX_BIND`/`LISTRIX_PORT`) — LAN-Hauptfall — kein IPv6 per Default.
 - Restore: DB drop/create, dann `pg_restore --single-transaction --exit-on-error --no-owner` — `--clean` hinterlässt neuere Objekte — schlägt `pg_restore` fehl, ist die DB leer (Sicherheits-Backup existiert immer).
@@ -21,4 +26,5 @@ Jede Zeile: Entscheidung — Grund — Kosten, falls falsch.
 - Release nur bei `v*.*.*`-Tags, amd64+arm64, `ghcr.io/<owner>/listrix`, SBOM/Provenance, Actions auf Commit-SHAs gepinnt — falscher Pin bricht ersten Lauf.
 - Healthcheck per `node -e fetch('/api/ready')` — kein curl im Image — Compose startet bei DB-Ausfall nicht neu.
 
-Offen: Workflows nie gelaufen (actionlint nicht ausgeführt); Health-Requests im Info-Log alle 15 s; kein Dev-Compose (optional laut Auftrag).
+Offen: Workflows nie gelaufen (actionlint nicht ausgeführt); Health-Requests im Info-Log alle 15 s; kein Dev-Compose
+(optional laut Auftrag). Erledigt: `listrix_owner` ist kein Superuser mehr (`eb5d52c`).

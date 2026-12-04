@@ -5,6 +5,7 @@ import { io as connect, type Socket } from 'socket.io-client';
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
 import { Browser, createUser, loggedIn, ORIGIN, testApp } from './helpers/app.ts';
 import { createTestDatabase, type TestDatabase } from './helpers/db.ts';
+import { WAIT_MS } from './helpers/timing.ts';
 import { sampleFile } from './helpers/fixtures.ts';
 
 let t: TestDatabase;
@@ -85,7 +86,7 @@ function open(
   });
 }
 
-function next<T>(socket: Socket, event: string, timeout = 3000): Promise<T> {
+function next<T>(socket: Socket, event: string, timeout = WAIT_MS): Promise<T> {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => {
       reject(new Error(`timeout waiting for ${event}`));
@@ -98,7 +99,7 @@ function next<T>(socket: Socket, event: string, timeout = 3000): Promise<T> {
 }
 
 function command(socket: Socket, cmd: Record<string, unknown>): Promise<Ack> {
-  return socket.timeout(3000).emitWithAck('game:command', { actionId: randomUUID(), command: cmd });
+  return socket.timeout(WAIT_MS).emitWithAck('game:command', { actionId: randomUUID(), command: cmd });
 }
 
 function svc() {
@@ -115,7 +116,7 @@ describe('database errors outside game commands', () => {
     const p = await open({ kind: 'player', roomId: r.id }, anna.browser.cookieHeader());
     vi.spyOn(svc().notes, 'update').mockRejectedValueOnce(new Error('db down'));
     const ack: unknown = await p.socket
-      .timeout(3000)
+      .timeout(WAIT_MS)
       .emitWithAck('notes:update', { items: [{ id: randomUUID(), text: 'x', used: false }] });
     expect(ack).toEqual({ ok: false, error: 'UNAVAILABLE' });
     expect((await app.inject({ url: '/api/health' })).statusCode).toBe(200);
@@ -151,6 +152,55 @@ describe('database errors outside game commands', () => {
   });
 });
 
+describe('host checks during a database outage', () => {
+  test('a transient database error neither disconnects the host nor stops the check for other hosts', async () => {
+    const a = await room();
+    const b = await room();
+    const ha = await open({ kind: 'host', roomId: a.id }, host.cookieHeader());
+    const hb = await open({ kind: 'host', roomId: b.id }, host.cookieHeader());
+    const rooms = svc().rooms;
+    const original = rooms.hostRoom.bind(rooms);
+    const spy = vi
+      .spyOn(rooms, 'hostRoom')
+      .mockImplementation((actor, id) =>
+        id === a.id ? Promise.reject(new Error('db down')) : original(actor, id),
+      );
+    // Raum b wird zwischendurch geschlossen: dessen Regie muss trotz des Fehlers bei Raum a getrennt werden.
+    await t.db.pool.query("UPDATE listrix.rooms SET status = 'closed' WHERE id = $1", [b.id]);
+    const bGone = next<unknown>(hb.socket, 'disconnect');
+    await expect(svc().realtime.revalidateHosts()).resolves.toBeUndefined();
+    await bGone;
+    expect(ha.socket.connected).toBe(true);
+    // Die Sitzung ist über eine Minute alt: Der Schnellweg übergibt an die volle Prüfung, die auf den Fehler trifft.
+    await t.db.pool.query("UPDATE listrix.sessions SET last_seen_at = now() - interval '2 minutes'");
+    expect(await command(ha.socket, { type: 'game.start', expectedVersion: version(ha.first) })).toEqual({
+      ok: false,
+      error: 'UNAVAILABLE',
+    });
+    expect(ha.socket.connected).toBe(true);
+    spy.mockRestore();
+    expect(
+      await command(ha.socket, { type: 'game.start', expectedVersion: version(ha.first) }),
+    ).toMatchObject({
+      ok: false,
+      error: 'NOT_ENOUGH_PLAYERS',
+    });
+  });
+  test('a database error in the quick host check answers UNAVAILABLE and keeps the host connected', async () => {
+    const a = await room();
+    const ha = await open({ kind: 'host', roomId: a.id }, host.cookieHeader());
+    const spy = vi.spyOn(t.db.db, 'select').mockImplementationOnce(() => {
+      throw new Error('db down');
+    });
+    expect(await command(ha.socket, { type: 'game.start', expectedVersion: version(ha.first) })).toEqual({
+      ok: false,
+      error: 'UNAVAILABLE',
+    });
+    spy.mockRestore();
+    expect(ha.socket.connected).toBe(true);
+  });
+});
+
 describe('revoked host sessions', () => {
   test('logging out disconnects the host socket', async () => {
     const me = await loggedIn(app, 'host');
@@ -174,6 +224,109 @@ describe('revoked host sessions', () => {
     const gone = next<unknown>(h.socket, 'disconnect');
     expect((await admin.request('PATCH', `/api/admin/users/${id}`, { disabled: true })).statusCode).toBe(200);
     await gone;
+  });
+
+  test('an account with a pending password change cannot control rooms over the socket', async () => {
+    const id = await createUser(t, `otp${String(ipn++)}`, 'moderator');
+    const [u] = (
+      await t.db.pool.query<{ username: string }>('SELECT username FROM listrix.users WHERE id = $1', [id])
+    ).rows;
+    const me = await loggedIn(app, u?.username ?? '');
+    const own = (await me.post('/api/question-sets/import/json', sampleFile())).json<{ id: string }>().id;
+    await me.post(`/api/question-sets/${own}/publish`);
+    const r = await room(me, own);
+    const h = await open({ kind: 'host', roomId: r.id }, me.cookieHeader());
+    const gone = next<unknown>(h.socket, 'disconnect');
+    await t.db.pool.query('UPDATE listrix.users SET must_change_password = true WHERE id = $1', [id]);
+    await svc().realtime.revalidateHosts();
+    await gone;
+    await expect(open({ kind: 'host', roomId: r.id }, me.cookieHeader())).rejects.toBeTruthy();
+  });
+});
+
+describe('several tabs of one player', () => {
+  test('tabs connecting at the same instant end with exactly one live connection', async () => {
+    const r = await room();
+    const anna = await join(r, 'Anna');
+    const rooms = svc().rooms;
+    const original = rooms.participant.bind(rooms);
+    for (let round = 0; round < 3; round++) {
+      // Alle Handshakes werden gleichzeitig fertig – so verbinden die Tabs im selben Moment.
+      let release: () => void = () => undefined;
+      const gate = new Promise<void>((res) => (release = res));
+      let waiting = 0;
+      const spy = vi.spyOn(rooms, 'participant').mockImplementation(async (roomId, token) => {
+        const p = await original(roomId, token);
+        if (++waiting === 3) release();
+        await gate;
+        return p;
+      });
+      const tabs = Array.from({ length: 3 }, () => {
+        const s = connect(url, {
+          path: '/socket.io',
+          transports: ['websocket'],
+          reconnection: false,
+          auth: { kind: 'player', roomId: r.id },
+          extraHeaders: { origin: ORIGIN, cookie: anna.browser.cookieHeader() },
+        });
+        sockets.push(s);
+        return s;
+      });
+      await Promise.all(tabs.map((s) => next(s, 'connect')));
+      spy.mockRestore();
+      await new Promise((res) => setTimeout(res, 300));
+      expect(
+        tabs.filter((s) => s.connected),
+        `round ${String(round)}`,
+      ).toHaveLength(1);
+      const server = (await svc().realtime.io.fetchSockets()).filter(
+        (s) => s.data.conn.kind === 'player' && s.data.conn.participantId === anna.id,
+      );
+      expect(server, `round ${String(round)}`).toHaveLength(1);
+      for (const s of tabs) s.disconnect();
+      await new Promise((res) => setTimeout(res, 50));
+    }
+  });
+});
+
+describe('ordering of states', () => {
+  test('the initial state never arrives after a newer broadcast', async () => {
+    const r = await room();
+    const anna = await join(r, 'Anna');
+    await join(r, 'Ben');
+    const games = svc().games;
+    const original = games.active.bind(games);
+    vi.spyOn(games, 'active').mockImplementationOnce(async (roomId, db) => {
+      const g = await original(roomId, db);
+      // Während der Erstzustand unterwegs ist, ändert die Regie den Stand.
+      void games.execute({
+        roomId: r.id,
+        actor: { role: 'host' },
+        actorRef: null,
+        actionId: randomUUID(),
+        command: {
+          type: 'player.rename',
+          playerId: anna.id,
+          name: 'Anna B',
+          expectedVersion: g?.state.version,
+        },
+      });
+      await new Promise((res) => setTimeout(res, 200));
+      return g;
+    });
+    const versions: number[] = [];
+    const s = connect(url, {
+      path: '/socket.io',
+      transports: ['websocket'],
+      reconnection: false,
+      auth: { kind: 'player', roomId: r.id },
+      extraHeaders: { origin: ORIGIN, cookie: anna.browser.cookieHeader() },
+    });
+    sockets.push(s);
+    s.on('game:state', (m: StateMsg<PlayerView>) => versions.push(m.view.version));
+    await new Promise((res) => setTimeout(res, 800));
+    expect(versions).toHaveLength(2);
+    expect(versions).toEqual([...versions].sort((a, b) => a - b));
   });
 });
 

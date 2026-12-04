@@ -132,6 +132,12 @@ export const questionSets = listrix.table(
   ],
 );
 
+/** Gelöschte mitgelieferte Sets: ihr `seed_key` wird beim Start nicht erneut importiert. */
+export const seedTombstones = listrix.table('seed_tombstones', {
+  seedKey: varchar('seed_key', { length: 80 }).primaryKey(),
+  deletedAt: ts('deleted_at').notNull().defaultNow(),
+});
+
 export const questions = listrix.table(
   'questions',
   {

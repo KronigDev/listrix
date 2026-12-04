@@ -30,6 +30,7 @@ import { sessionPolicy } from '../auth/routes.ts';
 import { resolveSession } from '../auth/sessions.ts';
 import { hashToken } from '../auth/tokens.ts';
 import type { Config } from '../config.ts';
+import { AppError } from '../http/errors.ts';
 import type { Db } from '../db/pool.ts';
 import { rooms as roomsTable, sessions, users } from '../db/schema.ts';
 import type { NoteItem, NotesService } from '../game/notes.ts';
@@ -150,13 +151,21 @@ export class RealtimeHub {
     });
   }
 
-  /** Trennt Regie-Sockets, deren Sitzung widerrufen, abgelaufen oder deren Konto gesperrt ist. */
+  /**
+   * Trennt Regie-Sockets, deren Sitzung widerrufen, abgelaufen oder deren Konto gesperrt ist. Lässt sich die Prüfung
+   * wegen eines Datenbankfehlers nicht durchführen, bleibt der Socket verbunden (nächste Prüfung spätestens beim
+   * nächsten Kommando bzw. nach 30 s); die übrigen Sockets werden trotzdem geprüft.
+   */
   async revalidateHosts(): Promise<void> {
     const hosts = (await this.io.fetchSockets()).filter((s) => s.data.conn.kind === 'host');
     for (const socket of hosts) {
       const { conn } = socket.data;
       if (conn.kind !== 'host') continue;
-      if (!(await this.#hostStillValid(conn))) socket.disconnect(true);
+      try {
+        if (!(await this.#hostStillValid(conn))) socket.disconnect(true);
+      } catch (err) {
+        this.#d.log.error({ err, roomId: conn.roomId }, 'host revalidation skipped');
+      }
     }
   }
 
@@ -171,6 +180,7 @@ export class RealtimeHub {
         userId: users.id,
         role: users.role,
         disabled: users.disabled,
+        mustChangePassword: users.mustChangePassword,
         lastSeenAt: sessions.lastSeenAt,
         expiresAt: sessions.expiresAt,
         hostUserId: roomsTable.hostUserId,
@@ -180,7 +190,7 @@ export class RealtimeHub {
       .leftJoin(roomsTable, and(eq(roomsTable.id, conn.roomId), ne(roomsTable.status, 'closed')))
       .where(eq(sessions.tokenHash, hashToken(conn.sessionToken)))
       .limit(1);
-    if (!row) return false;
+    if (!row || row.mustChangePassword) return false;
     const policy = sessionPolicy(this.#d.config, this.#d.now);
     const now = policy.now();
     const needsWrite =
@@ -193,18 +203,23 @@ export class RealtimeHub {
     return row.hostUserId === row.userId || row.role === 'admin';
   }
 
+  /**
+   * true/false nur bei einer belastbaren Antwort. Datenbank- und andere unerwartete Fehler werden weitergeworfen –
+   * ein vorübergehender Ausfall darf die Regie nicht trennen. Nur „Raum nicht (mehr) zugänglich“ zählt als ungültig.
+   */
   async #hostStillValid(conn: Extract<Conn, { kind: 'host' }>): Promise<boolean> {
     const session = await resolveSession(
       this.#d.db,
       sessionPolicy(this.#d.config, this.#d.now),
       conn.sessionToken,
     );
-    if (session?.user.id !== conn.userId) return false;
+    if (session?.user.id !== conn.userId || session.user.mustChangePassword) return false;
     try {
       await this.#d.rooms.hostRoom({ id: session.user.id, role: session.user.role }, conn.roomId);
       return true;
-    } catch {
-      return false;
+    } catch (err) {
+      if (err instanceof AppError && err.status === 404) return false;
+      throw err;
     }
   }
 
@@ -234,7 +249,7 @@ export class RealtimeHub {
         sessionPolicy(this.#d.config, this.#d.now),
         sessionToken,
       );
-      if (!session) throw new Error('session');
+      if (!session || session.user.mustChangePassword) throw new Error('session');
       await rooms.hostRoom({ id: session.user.id, role: session.user.role }, auth.roomId);
       conn = { kind: 'host', roomId: auth.roomId, userId: session.user.id, sessionToken };
     } else if (auth.kind === 'player') {
@@ -259,8 +274,11 @@ export class RealtimeHub {
   async #onConnection(socket: LxSocket): Promise<void> {
     const { conn } = socket.data;
     if (conn.kind === 'player') {
-      const previous = await this.io.in(ROOM.participant(conn.participantId)).fetchSockets();
-      for (const old of previous) {
+      // Ersetzung synchron, vor dem ersten await: Verbinden mehrere Tabs im selben Moment, sieht jede neue Verbindung
+      // alle älteren (Socket.IO trägt Sockets vor dem connection-Ereignis ein) – am Ende bleibt genau die neueste.
+      for (const old of this.io.sockets.sockets.values()) {
+        const c = old.id === socket.id ? null : old.data.conn;
+        if (c?.kind !== 'player' || c.participantId !== conn.participantId) continue;
         old.emit(SERVER_EVENTS.replaced);
         old.disconnect(true);
       }
@@ -287,9 +305,14 @@ export class RealtimeHub {
       this.#guard(this.#onDisconnect(conn), 'socket disconnect handling failed');
     });
 
-    const game = await this.#d.games.active(conn.roomId);
-    if (game)
-      socket.emit(SERVER_EVENTS.state, { view: this.#view(conn, game.state), serverNow: this.#d.now() });
+    // Erstzustand in der Raum-Warteschlange lesen und senden: Commits (und ihre Broadcasts) laufen in derselben
+    // Warteschlange, daher kann kein neuerer Stand vor diesem älteren beim Client ankommen.
+    await this.#d.games.queue.run(conn.roomId, async () => {
+      const game = await this.#d.games.active(conn.roomId);
+      if (game && socket.connected) {
+        socket.emit(SERVER_EVENTS.state, { view: this.#view(conn, game.state), serverNow: this.#d.now() });
+      }
+    });
     if (conn.kind === 'player') {
       socket.emit(SERVER_EVENTS.notes, { items: await this.#d.notes.get(conn.roomId, conn.participantId) });
     }
