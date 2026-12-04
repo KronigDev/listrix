@@ -67,7 +67,7 @@ export function PlayerHeader({ view, roomName, status, serverOffsetMs, onLeave }
           />
         ) : null}
         {me ? (
-          <p className="grid justify-items-end leading-none">
+          <p className="grid shrink-0 justify-items-end leading-none">
             <span className="sr-only">{`${t('player.score')}: ${String(me.score)}`}</span>
             <span aria-hidden className="lx-num font-display text-xl font-semibold">
               {me.score}
@@ -81,7 +81,7 @@ export function PlayerHeader({ view, roomName, status, serverOffsetMs, onLeave }
           role="img"
           aria-label={live ? t('player.connected') : t(`realtime.${status}`)}
           title={live ? t('player.connected') : t(`realtime.${status}`)}
-          className={cx('grid size-8 place-items-center', live ? 'text-success' : 'text-warning')}
+          className={cx('grid size-8 shrink-0 place-items-center', live ? 'text-success' : 'text-warning')}
         >
           {live ? (
             <Wifi aria-hidden strokeWidth={1.5} className="size-4" />

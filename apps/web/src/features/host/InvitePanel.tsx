@@ -211,7 +211,7 @@ export function InvitePanel({ room }: { room: RoomInfo }) {
         >
           <Field
             label={`${t('lobby.pin')} · ${room.hasPin ? t('lobby.pinSet') : t('lobby.pinNone')}`}
-            className="grid flex-1 gap-1.5"
+            className="grid min-w-32 flex-1 gap-1.5"
           >
             <Input
               value={pin}

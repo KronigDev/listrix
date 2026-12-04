@@ -124,6 +124,29 @@ describe('live control desk', () => {
     expect(judges()).toHaveLength(1);
   });
 
+  test('selected revealed rows get a frame and focus ring that contrast with the board', async () => {
+    const user = userEvent.setup();
+    const view = hostView(
+      ['Anna', 'Ben'],
+      [...SUBMITTED, { type: 'answer.judge', verdict: 'correct', answerId: 'a1' }, { type: 'round.end' }],
+    );
+    await openControl(view);
+    const revealed = screen.getByRole('button', { name: /^Rot/u });
+    const open = screen.getByRole('button', { name: /^Orange/u });
+    await user.click(revealed);
+    await user.click(open);
+    await user.click(revealed);
+    const row = revealed.closest('li');
+    expect(row?.className).toContain('bg-board');
+    // Außen: Textfarbe statt Fokusblau (Blau auf Blau wäre unsichtbar); innen: Fokusring in board-ink.
+    expect(row?.className).toContain('outline-ink');
+    expect(row?.className).not.toContain('outline-focus');
+    expect(revealed.className).toContain('[--lx-focus:var(--lx-board-ink)]');
+    await user.click(open);
+    expect(open.closest('li')?.className).toContain('outline-focus');
+    expect(open.className).not.toContain('--lx-focus');
+  });
+
   test('after undo the same attempt can be judged again', async () => {
     const user = userEvent.setup();
     const view = hostView(['Anna', 'Ben'], SUBMITTED);
