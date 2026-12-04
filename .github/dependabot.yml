@@ -12,6 +12,15 @@ updates:
       day: monday
     open-pull-requests-limit: 10
     versioning-strategy: increase
+    ignore:
+      # TypeScript 7: typescript-eslint verlangt <6.1 (docs/FINAL_REPORT.md, „Abweichungen“). Erst mit dessen
+      # Unterstützung anheben.
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
+      # @types/node bleibt auf der kleinsten unterstützten Node-Version (engines: >=24.11), damit keine
+      # Node-26-APIs verwendet werden, die unter Node 24 fehlen.
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
     commit-message:
       prefix: build
       include: scope
