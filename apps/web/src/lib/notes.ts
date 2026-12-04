@@ -61,6 +61,21 @@ function load(roomId: string, scope: string): { items: NoteItem[]; touched: bool
   }
 }
 
+/** Scope der privaten Liste: Spiel + Runde, eine wiederholte Runde (`round.repeat`) zählt als neue Liste. */
+export function notesScope(v: { gameId: string; roundNumber: number | null; roundRepeat?: number }): string {
+  const base = `${v.gameId}:${String(v.roundNumber ?? 0)}`;
+  return v.roundRepeat ? `${base}:r${String(v.roundRepeat)}` : base;
+}
+
+/** Löscht die lokal gespeicherte Liste eines Raums (Verlassen, Entfernen, Raum geschlossen). */
+export function clearNotes(roomId: string): void {
+  try {
+    sessionStorage.removeItem(keyOf(roomId));
+  } catch {
+    /* Speicher gesperrt: nichts zu löschen */
+  }
+}
+
 function store(roomId: string, scope: string, items: NoteItem[], touched: boolean): void {
   try {
     sessionStorage.setItem(keyOf(roomId), JSON.stringify({ scope, items, touched } satisfies Stored));

@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import { api, ApiError } from '../../lib/api.ts';
 import { errorMessage } from '../../lib/errors.ts';
-import { useNotes, type NoteItem } from '../../lib/notes.ts';
+import { clearNotes, notesScope, useNotes, type NoteItem } from '../../lib/notes.ts';
 import { useSocketFactory } from '../../lib/socket-context.tsx';
 import { useGameSocket, type Command } from '../../lib/socket.ts';
 import { Button, ConfirmDialog, Skeleton, Spinner, toast } from '../../ui/index.ts';
@@ -85,6 +85,11 @@ function PlayerGame({ roomId, roomName }: { roomId: string; roomName: string }) 
   const connect = useSocketFactory();
   const game = useGameSocket<PlayerView>({ kind: 'player', roomId }, { connect });
   const [leaving, setLeaving] = useState(false);
+  // Aus dem Raum entfernt oder Raum geschlossen: die private Liste hat hier nichts mehr verloren.
+  const gone = game.status === 'kicked' || game.status === 'closed';
+  useEffect(() => {
+    if (gone) clearNotes(roomId);
+  }, [gone, roomId]);
 
   if (TERMINAL.includes(game.status)) {
     return (
@@ -101,6 +106,7 @@ function PlayerGame({ roomId, roomName }: { roomId: string; roomName: string }) 
       toast(errorMessage(t, e), 'danger');
       return;
     }
+    clearNotes(roomId);
     void navigate('/', { replace: true });
   };
 
@@ -176,7 +182,7 @@ function GameBody({ roomId, view, send, notesIn, saveNotes }: BodyProps) {
     notesIn,
     saveNotes,
     editable: view.me.notesEditable,
-    scope: `${view.gameId}:${String(view.roundNumber ?? 0)}`,
+    scope: notesScope(view),
   });
 
   const myTurn = view.activePlayerId === meId && TURN_PHASES.includes(phase);

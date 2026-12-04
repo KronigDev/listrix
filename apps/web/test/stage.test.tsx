@@ -53,6 +53,7 @@ function makeView(patch: Partial<PublicView> = {}): PublicView {
     pausedFrom: null,
     config: { mode: 'classic', rounds: 5, showAnswerCount: true, answerSeconds: 30, thinkingSeconds: 60 },
     roundNumber: 2,
+    roundRepeat: 0,
     totalRounds: 5,
     tiebreak: false,
     question: {

@@ -36,6 +36,7 @@ function makeView(patch: Partial<PlayerView> = {}, me: Partial<PlayerView['me']>
     pausedFrom: null,
     config: { mode: 'classic', rounds: 3, showAnswerCount: true, answerSeconds: 30, thinkingSeconds: 60 },
     roundNumber: null,
+    roundRepeat: 0,
     totalRounds: 3,
     tiebreak: false,
     question: null,
@@ -271,6 +272,56 @@ describe('player view', () => {
     expect(screen.getByText(/Liste ist gesperrt/u)).toBeTruthy();
     // Abhaken bleibt möglich.
     expect(screen.getByRole('checkbox', { name: 'Rom als verwendet markieren' })).toBeTruthy();
+  });
+
+  test('leaving the room deletes the local notes', async () => {
+    const user = userEvent.setup();
+    sessionStorage.setItem(
+      'listrix.notes.r1',
+      JSON.stringify({ scope: 'g1:1', items: [{ id: 'n-rom', text: 'Rom', used: false }] }),
+    );
+    const { connect, router, calls } = renderPlayer();
+    await connect(roundView({ version: 3 }, { notesEditable: true }));
+    expect(await screen.findByText('Rom')).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Raum verlassen' }));
+    await user.click(await screen.findByRole('button', { name: 'Verlassen' }));
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/');
+    });
+    expect(calls.some((c) => c.method === 'POST' && c.url === '/api/play/r1/leave')).toBe(true);
+    expect(sessionStorage.getItem('listrix.notes.r1')).toBeNull();
+  });
+
+  test('being removed from the room deletes the local notes', async () => {
+    sessionStorage.setItem(
+      'listrix.notes.r1',
+      JSON.stringify({ scope: 'g1:1', items: [{ id: 'n-rom', text: 'Rom', used: false }] }),
+    );
+    const { connect, sock } = renderPlayer();
+    await connect(roundView({ version: 3 }, { notesEditable: true }));
+    expect(await screen.findByText('Rom')).toBeTruthy();
+    act(() => {
+      sock.fire(SERVER_EVENTS.kicked);
+    });
+    await screen.findByRole('alert');
+    expect(sessionStorage.getItem('listrix.notes.r1')).toBeNull();
+  });
+
+  test('a repeated round starts with a fresh list', async () => {
+    sessionStorage.setItem(
+      'listrix.notes.r1',
+      JSON.stringify({ scope: 'g1:1', items: [{ id: 'n-rom', text: 'Rom', used: true }] }),
+    );
+    const { connect, push } = renderPlayer();
+    await connect(roundView({ version: 9, phase: 'round_resolution', roundRepeat: 0 }));
+    expect(await screen.findByText('Rom')).toBeTruthy();
+    // round.repeat: dieselbe Runde (roundNumber bleibt 1) beginnt neu, der Server hat die Liste geleert.
+    push(roundView({ version: 11, phase: 'round_intro', roundRepeat: 1 }, { notesEditable: true }));
+    await waitFor(() => {
+      expect(screen.queryByText('Rom')).toBeNull();
+    });
+    const stored = JSON.parse(sessionStorage.getItem('listrix.notes.r1') ?? '{}') as { items?: unknown[] };
+    expect(stored.items).toEqual([]);
   });
 
   test('ready toggle in the lobby sends player.ready', async () => {

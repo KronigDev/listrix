@@ -75,6 +75,8 @@ export interface RoundState {
   reveals: Reveal[];
   assignedAnswerId: string | null;
   endReason: RoundEndReason | null;
+  /** Wie oft diese Runde per `round.repeat` neu begonnen wurde; fehlt bei älteren Spielständen (= 0). */
+  repeats?: number;
 }
 
 export interface RoundScore {

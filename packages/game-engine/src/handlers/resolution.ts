@@ -79,7 +79,7 @@ export const resolutionHandlers: Handlers = {
     }
     for (const [playerId, pts] of totals) addScore(s, out, playerId, -pts, 'round_repeat');
     s.roundScores = s.roundScores.filter((x) => x.roundIndex !== r.index);
-    s.round = newRound(r.index, r.questionIndex, r.tiebreak);
+    s.round = { ...newRound(r.index, r.questionIndex, r.tiebreak), repeats: (r.repeats ?? 0) + 1 };
     s.timer = null;
     s.undoStack = [];
     s.phase = 'round_prep';
