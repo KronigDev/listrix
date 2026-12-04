@@ -33,7 +33,30 @@
     "rules": "Game rules",
     "rulesHint": "The defaults fit most rounds.",
     "submit": "Open room",
-    "fixErrors": "Please check the highlighted rules."
+    "fixErrors": "Please check the highlighted rules.",
+    "q": {
+      "title": "Questions",
+      "summaryAll_one": "The set's only question",
+      "summaryAll_other": "All {{count}} questions in set order",
+      "summarySome": "{{selected}} of {{total}} questions selected",
+      "shuffled": "shuffled",
+      "loading": "Loading questions …",
+      "loadError": "The questions could not be loaded. Without a selection, every question is played.",
+      "counter": "{{selected}} of {{total}} selected",
+      "all": "All",
+      "none": "None",
+      "orderHint": "The order is the playing order. Use the arrows or Alt + arrow key to move a question.",
+      "orderShuffled": "The selected questions are shuffled when the game starts.",
+      "answers_one": "{{count}} answer",
+      "answers_other": "{{count}} answers",
+      "moveUp": "Move “{{prompt}}” up",
+      "moveDown": "Move “{{prompt}}” down",
+      "tooFew_one": "{{count}} round needs at least one question.",
+      "tooFew_other": "{{count}} rounds need at least {{count}} questions. Select more questions or reduce the rounds.",
+      "spareHint": "Questions beyond the number of rounds serve as replacements when skipping and for a tiebreak.",
+      "shuffle": "Shuffle questions",
+      "shuffleHint": "Random order, fixed when the game starts."
+    }
   },
   "config": {
     "groups": {
