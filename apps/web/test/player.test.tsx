@@ -129,10 +129,24 @@ function renderPlayer() {
       </SocketFactoryProvider>
     </Providers>,
   );
+  // Drahtformat wie vom Server: eine für alle Spieler gleiche Ansicht, die eigene ID nur beim Verbinden.
+  let named = false;
   const push = (view: PlayerView) => {
+    const { me, ...pub } = view;
+    const wire = {
+      ...pub,
+      answeringPlayerId: me.canAnswer ? me.playerId : null,
+      notesEditable: me.notesEditable,
+    };
     act(() => {
-      sock.fire(SERVER_EVENTS.state, { view, serverNow: Date.now() });
+      sock.fire(SERVER_EVENTS.state, {
+        view: wire,
+        serverNow: Date.now(),
+        events: [],
+        ...(named ? {} : { playerId: me.playerId }),
+      });
     });
+    named = true;
   };
   const connect = async (view: PlayerView) => {
     await waitFor(() => {

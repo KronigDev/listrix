@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { HostView, PublicView } from '@listrix/game-engine';
+import type { CatalogPayload } from '@listrix/shared';
 import type { FastifyInstance } from 'fastify';
 import { io as connect, type Socket } from 'socket.io-client';
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vitest';
@@ -67,8 +68,9 @@ function open(
   auth: Record<string, unknown>,
   cookie: string | null,
   origin = ORIGIN,
-): Promise<{ socket: Socket; first: unknown }> {
+): Promise<{ socket: Socket; first: unknown; catalogs: CatalogPayload[] }> {
   return new Promise((resolve, reject) => {
+    const catalogs: CatalogPayload[] = [];
     const socket = connect(url, {
       path: '/socket.io',
       transports: ['websocket'],
@@ -77,8 +79,11 @@ function open(
       extraHeaders: { origin, ...(cookie ? { cookie } : {}) },
     });
     sockets.push(socket);
+    socket.on('game:catalog', (c: CatalogPayload) => {
+      catalogs.push(c);
+    });
     socket.once('game:state', (first: unknown) => {
-      resolve({ socket, first });
+      resolve({ socket, first, catalogs });
     });
     socket.once('connect_error', reject);
   });
@@ -117,7 +122,7 @@ describe('no solution leaks', () => {
     const ben = await join(r, 'Ben');
     const h = await open({ kind: 'host', roomId: r.id }, hostA.cookieHeader());
     const hv = (h.first as { view: HostView }).view;
-    const secrets = hv.questions.flatMap((q) =>
+    const secrets = (h.catalogs[0]?.questions ?? []).flatMap((q) =>
       q.answers.map((a) => ({ id: a.id, forms: [a.text, ...a.aliases] })),
     );
     const pa = await open({ kind: 'player', roomId: r.id }, anna.browser.cookieHeader());
@@ -167,6 +172,7 @@ describe('no solution leaks', () => {
       }
     }
     await new Promise((res) => setTimeout(res, 200));
+    expect(secrets.length).toBeGreaterThan(0);
     for (const rec of recorders) {
       expect(rec.count()).toBeGreaterThan(10);
       expect(rec.leaks).toEqual([]);

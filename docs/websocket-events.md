@@ -41,28 +41,43 @@ getrennt.
 
 ## Server → Client
 
-| Ereignis           | Payload                                  | Empfänger                                                  | Bedeutung                                                                                                                               |
-| ------------------ | ---------------------------------------- | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `game:state`       | `{ view, serverNow }`                    | alle, je Rolle eigene `view`                               | Aktueller Spielzustand als Projektion der Rolle; nach dem Verbinden und nach jeder erfolgreichen Aktion                                 |
-| `game:events`      | `DomainEvent[]`                          | Regie: alle; Spieler, Öffentlich: nur `audience: "public"` | Domänenereignisse der letzten Aktion (für Animationen und Protokoll)                                                                    |
-| `notes:state`      | `{ items: [{ id, text, used }] }`        | nur der Spieler selbst                                     | Eigene private Antwortliste: nach dem Verbinden, nach Änderungen aus einem anderen Tab und nach der Wertung einer Antwort aus der Liste |
-| `room:presence`    | `{ connected: string[], hostConnected }` | Regie, Spieler, Öffentlich                                 | IDs der verbundenen Spieler und ob die Regie verbunden ist                                                                              |
-| `room:closed`      | –                                        | alle Verbindungen des Raums                                | Raum wurde geschlossen; Verbindungen werden getrennt                                                                                    |
-| `room:kicked`      | –                                        | der entfernte Spieler                                      | Spieler wurde aus dem Raum entfernt; Verbindung wird getrennt                                                                           |
-| `session:replaced` | –                                        | ältere Verbindung desselben Spielers                       | Eine neuere Verbindung hat übernommen                                                                                                   |
+| Ereignis           | Payload                                  | Empfänger                            | Bedeutung                                                                                                                               |
+| ------------------ | ---------------------------------------- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `game:state`       | `{ view, serverNow, events, playerId? }` | alle, je Rolle eigene `view`         | Aktueller Spielzustand als Projektion der Rolle plus die Domänenereignisse dieses Commits; nach dem Verbinden und nach jedem Commit     |
+| `game:catalog`     | `{ gameId, key, questions }`             | nur Regie                            | Fragenkatalog des Spiels mit Lösungen und Aliassen; vor dem ersten Zustand und danach nur, wenn er sich ändert                          |
+| `notes:state`      | `{ items: [{ id, text, used }] }`        | nur der Spieler selbst               | Eigene private Antwortliste: nach dem Verbinden, nach Änderungen aus einem anderen Tab und nach der Wertung einer Antwort aus der Liste |
+| `room:presence`    | `{ connected: string[], hostConnected }` | Regie, Spieler, Öffentlich           | IDs der verbundenen Spieler und ob die Regie verbunden ist                                                                              |
+| `room:closed`      | –                                        | alle Verbindungen des Raums          | Raum wurde geschlossen; Verbindungen werden getrennt                                                                                    |
+| `room:kicked`      | –                                        | der entfernte Spieler                | Spieler wurde aus dem Raum entfernt; Verbindung wird getrennt                                                                           |
+| `session:replaced` | –                                        | ältere Verbindung desselben Spielers | Eine neuere Verbindung hat übernommen                                                                                                   |
+
+Je Commit und Empfänger gibt es **eine** `game:state`-Nachricht. `events` enthält die Domänenereignisse dieses Commits
+(für Animationen und Protokoll): für die Regie alle, für Spieler, Zuschauer und Präsentation nur die mit
+`audience: "public"`; im ersten Zustand nach dem Verbinden ist die Liste leer. (Bis 2026-12-04 kamen die Ereignisse
+getrennt als `game:events`; dieses Ereignis gibt es nicht mehr.)
 
 `view` ist je nach Rolle:
 
-- **Regie:** `projectHost(state)` – der vollständige Spielzustand mit Fragen, Lösungen und Aliassen, ohne den
-  Undo-Stapel, dazu `undoAvailable`, `lastUndoable`, `pendingMatch` (Erkennungsvorschläge zur offenen Antwort) und
-  `results`.
-- **Spieler:** `projectPlayer(state, participantId)` – die öffentliche Sicht plus
-  `me: { playerId, canAnswer, notesEditable }`.
+- **Regie:** `projectHostState(state, catalogKey)` – der Spielzustand **ohne** den Fragenkatalog und ohne den
+  Undo-Stapel, dazu `catalogKey`, `undoAvailable`, `lastUndoable`, `pendingMatch` (Erkennungsvorschläge zur offenen
+  Antwort) und `results`. Die Fragen mit Lösungen und Aliassen kommen getrennt als `game:catalog`: einmal vor dem
+  ersten Zustand nach dem Verbinden und danach nur, wenn sich der Katalog ändert (neues Spiel, gemischter Start,
+  ausgetauschtes Fragenset). Der Server sendet einen neuen Katalog immer **vor** dem ersten Zustand, der ihn nutzt.
+  `key` ist `<gameId>:<Inhalts-Hash>`; der Client ergänzt `questions` aus dem Katalog mit `key === view.catalogKey`
+  (der Web-Client hält die letzten vier Kataloge und hält einen Zustand mit unbekanntem Schlüssel zurück, bis sein
+  Katalog da ist). Ergebnis ist dieselbe Ansicht wie `projectHost(state)`, die auch `GET /api/rooms/:id` liefert.
+- **Spieler:** eine für **alle** Spieler des Raums gleiche Ansicht `projectPlayersFrom(projectPublic(state), state)`:
+  die öffentliche Sicht plus `answeringPlayerId` (wer gerade antworten darf, sonst `null`) und `notesEditable`. Der
+  erste Zustand nach dem Verbinden trägt zusätzlich `playerId` (die eigene Teilnehmer-ID). Daraus bildet der Client
+  `me: { playerId, canAnswer, notesEditable }` mit `playerViewOf(view, playerId)` – das Ergebnis ist gleich
+  `projectPlayer(state, playerId)`.
 - **Zuschauer und Präsentation:** `projectPublic(state)` – Phase, Frage (ab der Einführung), aufgedeckte Antworten,
   Plätze, Spieler mit Punkten, Timer, letzter Versuch, Ergebnisse. Unaufgedeckte Lösungen, Aliasse und private Listen
   sind nie enthalten.
 
-Welche Felder genau enthalten sind: [roles.md](roles.md) und `packages/game-engine/src/projection.ts`.
+Unaufgedeckte Lösungen und Aliasse verlassen den Server nur in `game:catalog` und in Regie-Zuständen; `game:catalog`
+geht ausschließlich an den Socket.IO-Raum `host:<roomId>`. Welche Felder genau enthalten sind: [roles.md](roles.md)
+und `packages/game-engine/src/projection.ts`.
 
 `serverNow` ist die Serverzeit in Millisekunden beim Senden. Clients zeigen Countdowns aus `view.timer.deadlineAt`
 und ihrem Versatz zur Serverzeit; es gibt keine Nachricht pro Sekunde.
@@ -108,6 +123,11 @@ Nur für Spieler. Ersetzt die eigene private Liste (höchstens 200 Einträge, Te
 gesperrt (nach der Überlegungsphase mit `lockNotesAfterThinking`), wird nur das Ändern von `used` bei gleichen IDs,
 Texten und gleicher Reihenfolge angenommen; sonst `NOTES_LOCKED`. In Lobby, nach Spielende und nach Abbruch ist
 die Liste ganz gesperrt.
+
+Speichervorgänge eines Spielers werden in Eingangsreihenfolge geschrieben. Der Normalfall braucht eine einzige
+Datenbankanweisung: Sie schreibt nur, wenn das Spiel noch genau die Version hat, auf der die Prüfung beruht, und wartet
+dafür eine laufende Spielaktion ab (`FOR SHARE` auf der Spielzeile). Andernfalls entscheidet der Server in der
+Warteschlange des Raums neu.
 
 ### `time:sync`
 

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { Question } from './schemas/question.ts';
 
 /**
  * Echtzeitprotokoll zwischen Browser und Server (Socket.IO, Pfad `/socket.io`).
@@ -36,6 +37,31 @@ export interface TimeSyncAck {
   serverNow: number;
 }
 
+/**
+ * `game:state`: Projektion der Rolle plus die Domänenereignisse des Commits, die diese Rolle sehen darf
+ * (Regie: alle, sonst nur `audience: "public"`; beim Verbinden leer). Eine Nachricht je Commit und Empfänger.
+ */
+export interface StatePayload<V = unknown, E = unknown> {
+  view: V;
+  serverNow: number;
+  events: E[];
+  /**
+   * Nur Spieler, nur im ersten Zustand nach dem Verbinden: die eigene Teilnehmer-ID. Spieler erhalten danach eine
+   * für alle Spieler des Raums gleiche Ansicht (`PlayersView`) und bilden daraus `me` (`playerViewOf`).
+   */
+  playerId?: string;
+}
+
+/**
+ * `game:catalog` (nur Regie): der Fragenkatalog des Spiels mit Lösungen und Aliassen. Wird vor dem ersten Zustand
+ * und danach nur bei Änderung gesendet; Regie-Zustände verweisen über `view.catalogKey` darauf.
+ */
+export interface CatalogPayload {
+  gameId: string;
+  key: string;
+  questions: Question[];
+}
+
 export interface PresencePayload {
   connected: string[];
   hostConnected: boolean;
@@ -44,7 +70,7 @@ export interface PresencePayload {
 /** Ereignisnamen Server → Client. */
 export const SERVER_EVENTS = {
   state: 'game:state',
-  events: 'game:events',
+  catalog: 'game:catalog',
   notes: 'notes:state',
   presence: 'room:presence',
   closed: 'room:closed',

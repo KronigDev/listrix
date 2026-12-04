@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import type { HostView, PlayerView, PublicView } from '@listrix/game-engine';
+import type { HostStateView, HostView, PlayersView, PublicView } from '@listrix/game-engine';
+import type { CatalogPayload } from '@listrix/shared';
 import type { FastifyInstance } from 'fastify';
 import { io as connect, type Socket } from 'socket.io-client';
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vitest';
@@ -14,7 +15,12 @@ let host: Browser;
 let setId: string;
 const sockets: Socket[] = [];
 
-type StateMsg<V> = { view: V; serverNow: number };
+type StateMsg<V> = {
+  view: V;
+  serverNow: number;
+  events: { type: string; audience: string }[];
+  playerId?: string;
+};
 
 beforeAll(async () => {
   t = await createTestDatabase();
@@ -64,8 +70,9 @@ function open(
   auth: Record<string, unknown>,
   cookie: string | null,
   origin = ORIGIN,
-): Promise<{ socket: Socket; first: StateMsg<unknown> }> {
+): Promise<{ socket: Socket; first: StateMsg<unknown>; catalogs: CatalogPayload[] }> {
   return new Promise((resolve, reject) => {
+    const catalogs: CatalogPayload[] = [];
     const socket = connect(url, {
       path: '/socket.io',
       transports: ['websocket'],
@@ -74,8 +81,11 @@ function open(
       extraHeaders: { origin, ...(cookie ? { cookie } : {}) },
     });
     sockets.push(socket);
+    socket.on('game:catalog', (c: CatalogPayload) => {
+      catalogs.push(c);
+    });
     socket.once('game:state', (first: StateMsg<unknown>) => {
-      resolve({ socket, first });
+      resolve({ socket, first, catalogs });
     });
     socket.once('connect_error', (e) => {
       reject(e);
@@ -118,10 +128,16 @@ describe('connections and projections', () => {
     const p = await open({ kind: 'player', roomId: r.id }, anna.browser.cookieHeader());
     const spec = await open({ kind: 'spectator', token: r.spectatorToken }, null);
     const disp = await open({ kind: 'display', token: r.displayToken }, null);
-    const hv = h.first.view as HostView;
-    expect(hv.questions[0]?.answers.length).toBeGreaterThan(0);
-    const pv = p.first.view as PlayerView;
-    expect(pv.me.playerId).toBe(anna.id);
+    const hv = h.first.view as HostStateView;
+    expect('questions' in hv).toBe(false);
+    expect(h.catalogs).toHaveLength(1);
+    expect(h.catalogs[0]?.key).toBe(hv.catalogKey);
+    expect(h.catalogs[0]?.gameId).toBe(hv.id);
+    expect(h.catalogs[0]?.questions[0]?.answers.length).toBeGreaterThan(0);
+    expect(h.first.events).toEqual([]);
+    const pv = p.first.view as PlayersView;
+    expect(p.first.playerId).toBe(anna.id);
+    expect(pv.notesEditable).toBe(false);
     expect(JSON.stringify(pv)).not.toContain('Gelb');
     expect((spec.first.view as PublicView).players).toHaveLength(2);
     expect(JSON.stringify(disp.first.view)).not.toContain('aliases');
@@ -151,6 +167,78 @@ describe('connections and projections', () => {
   });
 });
 
+describe('host question catalog', () => {
+  test('is sent once before the first state and again only when the questions change', async () => {
+    const r = await room();
+    const anna = await join(r, 'Anna');
+    await join(r, 'Ben');
+    const h = await open({ kind: 'host', roomId: r.id }, host.cookieHeader());
+    const p = await open({ kind: 'player', roomId: r.id }, anna.browser.cookieHeader());
+    const d = await open({ kind: 'display', token: r.displayToken }, null);
+    const states: StateMsg<HostStateView>[] = [];
+    h.socket.on('game:state', (m: StateMsg<HostStateView>) => states.push(m));
+    let v = (h.first.view as HostStateView).version;
+    const run = async (cmd: Record<string, unknown>) => {
+      const a = await command(h.socket, { ...cmd, expectedVersion: v });
+      expect(a, JSON.stringify(cmd)).toMatchObject({ ok: true });
+      v = a.version ?? v;
+    };
+    // Ohne Mischen bleibt der Katalog beim Start derselbe.
+    await run({ type: 'game.start' });
+    await run({ type: 'round.intro' });
+    await run({ type: 'thinking.start' });
+    await new Promise((res) => setTimeout(res, 100));
+    expect(h.catalogs).toHaveLength(1);
+    expect(states.length).toBeGreaterThanOrEqual(3);
+    for (const st of states) {
+      expect('questions' in st.view).toBe(false);
+      expect(st.view.catalogKey).toBe(h.catalogs[0]?.key);
+    }
+    // Regie bekommt alle Ereignisse eines Commits in derselben Nachricht.
+    expect(states.flatMap((st) => st.events.map((e) => e.type))).toContain('round.intro');
+    expect(p.catalogs).toEqual([]);
+    expect(d.catalogs).toEqual([]);
+  });
+
+  test('a shuffled start sends the new catalog before the state that uses it', async () => {
+    const r = await room({ shuffleQuestions: true });
+    await join(r, 'Anna');
+    await join(r, 'Ben');
+    const h = await open({ kind: 'host', roomId: r.id }, host.cookieHeader());
+    const order: string[] = [];
+    h.socket.on('game:catalog', (c: CatalogPayload) => order.push(`catalog:${c.key}`));
+    h.socket.on('game:state', (m: StateMsg<HostStateView>) => order.push(`state:${m.view.catalogKey}`));
+    const v = (h.first.view as HostStateView).version;
+    expect(await command(h.socket, { type: 'game.start', expectedVersion: v })).toMatchObject({ ok: true });
+    await new Promise((res) => setTimeout(res, 100));
+    const before = h.catalogs[0]?.key;
+    const last = h.catalogs.at(-1);
+    expect(order.at(-1)).toBe(`state:${String(last?.key)}`);
+    if (last?.key !== before) expect(order.at(-2)).toBe(`catalog:${String(last?.key)}`);
+  });
+});
+
+describe('player broadcasts', () => {
+  test('all players get one identical view; only the first state after connecting names the player', async () => {
+    const r = await room();
+    const anna = await join(r, 'Anna');
+    const ben = await join(r, 'Ben');
+    const h = await open({ kind: 'host', roomId: r.id }, host.cookieHeader());
+    const pa = await open({ kind: 'player', roomId: r.id }, anna.browser.cookieHeader());
+    const pb = await open({ kind: 'player', roomId: r.id }, ben.browser.cookieHeader());
+    expect(pa.first.playerId).toBe(anna.id);
+    expect(pb.first.playerId).toBe(ben.id);
+    const aNext = next<StateMsg<PlayersView>>(pa.socket, 'game:state');
+    const bNext = next<StateMsg<PlayersView>>(pb.socket, 'game:state');
+    const v = (h.first.view as HostStateView).version;
+    expect(await command(h.socket, { type: 'game.start', expectedVersion: v })).toMatchObject({ ok: true });
+    const [a, b] = await Promise.all([aNext, bNext]);
+    expect(JSON.stringify(a)).toBe(JSON.stringify(b));
+    expect(a.playerId).toBeUndefined();
+    expect('me' in a.view).toBe(false);
+  });
+});
+
 describe('commands', () => {
   test('host commands broadcast new state to every role', async () => {
     const r = await room();
@@ -160,7 +248,7 @@ describe('commands', () => {
     const p = await open({ kind: 'player', roomId: r.id }, anna.browser.cookieHeader());
     const d = await open({ kind: 'display', token: r.displayToken }, null);
     const version = (h.first.view as HostView).version;
-    const pNext = next<StateMsg<PlayerView>>(p.socket, 'game:state');
+    const pNext = next<StateMsg<PlayersView>>(p.socket, 'game:state');
     const dNext = next<StateMsg<PublicView>>(d.socket, 'game:state');
     const ack = await command(h.socket, { type: 'game.start', expectedVersion: version });
     expect(ack).toEqual({ ok: true, version: version + 1 });

@@ -2,7 +2,8 @@ import { act, renderHook } from '@testing-library/react';
 import { CLIENT_EVENTS, SERVER_EVENTS } from '@listrix/shared';
 import { describe, expect, test, vi } from 'vitest';
 import { offsetFromSamples } from '../src/lib/clock.ts';
-import { GameClient, useGameSocket } from '../src/lib/socket.ts';
+import { playerViewOf, type PlayersView } from '@listrix/game-engine';
+import { composePlayerView, GameClient, useGameSocket } from '../src/lib/socket.ts';
 import { FakeSocket } from './fake-socket.ts';
 
 type V = { gameId: string; version: number; phase: string };
@@ -100,24 +101,86 @@ describe('game socket', () => {
 
   test('a new game clears the event log of the previous one', () => {
     const { client, sock } = hostClient();
-    sock.fire(SERVER_EVENTS.state, { view: { id: 'g1', version: 5 }, serverNow: 0 });
-    sock.fire(SERVER_EVENTS.events, [{ type: 'old' }]);
-    sock.fire(SERVER_EVENTS.state, { view: { id: 'g1', version: 6 }, serverNow: 0 });
+    sock.fire(SERVER_EVENTS.state, {
+      view: { id: 'g1', version: 5 },
+      serverNow: 0,
+      events: [{ type: 'old' }],
+    });
+    sock.fire(SERVER_EVENTS.state, { view: { id: 'g1', version: 6 }, serverNow: 0, events: [] });
     expect(client.getSnapshot().events).toEqual([{ type: 'old' }]);
-    sock.fire(SERVER_EVENTS.state, { view: { id: 'g2', version: 1 }, serverNow: 0 });
+    sock.fire(SERVER_EVENTS.state, { view: { id: 'g2', version: 1 }, serverNow: 0, events: [] });
     expect(client.getSnapshot().events).toEqual([]);
-    sock.fire(SERVER_EVENTS.events, [{ type: 'new' }]);
+    sock.fire(SERVER_EVENTS.state, {
+      view: { id: 'g2', version: 2 },
+      serverNow: 0,
+      events: [{ type: 'new' }],
+    });
     expect(client.getSnapshot().events).toEqual([{ type: 'new' }]);
   });
 
   test('events keep the last 50 and presence is tracked', () => {
     const { client, sock } = hostClient();
-    for (let i = 0; i < 60; i++) sock.fire(SERVER_EVENTS.events, [{ type: 'x', n: i }]);
+    for (let i = 0; i < 60; i++)
+      sock.fire(SERVER_EVENTS.state, { view: view(i + 1), serverNow: 0, events: [{ type: 'x', n: i }] });
     sock.fire(SERVER_EVENTS.presence, { connected: ['p1'], hostConnected: true });
     const s = client.getSnapshot();
     expect(s.events).toHaveLength(50);
     expect(s.events.at(-1)).toMatchObject({ n: 59 });
     expect(s.presence).toEqual({ connected: ['p1'], hostConnected: true });
+  });
+
+  test('host states are completed with the question catalog they refer to', () => {
+    const { client, sock } = hostClient();
+    const q1 = [{ id: 'q1' }];
+    const q2 = [{ id: 'q2' }];
+    sock.fire(SERVER_EVENTS.catalog, { gameId: 'g1', key: 'k1', questions: q1 });
+    sock.fire(SERVER_EVENTS.state, { view: { ...view(1), catalogKey: 'k1' }, serverNow: 0, events: [] });
+    expect(client.getSnapshot().view).toEqual({ ...view(1), questions: q1 });
+    // Ein Zustand mit unbekanntem Katalog wartet auf diesen, statt ohne Fragen angezeigt zu werden.
+    sock.fire(SERVER_EVENTS.state, {
+      view: { ...view(2), catalogKey: 'k2' },
+      serverNow: 0,
+      events: [{ type: 'e' }],
+    });
+    expect(client.getSnapshot().view).toEqual({ ...view(1), questions: q1 });
+    sock.fire(SERVER_EVENTS.catalog, { gameId: 'g1', key: 'k2', questions: q2 });
+    expect(client.getSnapshot().view).toEqual({ ...view(2), questions: q2 });
+    expect(client.getSnapshot().events).toEqual([{ type: 'e' }]);
+    // Ein früher gesendeter Katalog bleibt nutzbar (Verbindungsaufbau überschneidet sich mit einem Broadcast).
+    sock.fire(SERVER_EVENTS.state, { view: { ...view(3), catalogKey: 'k1' }, serverNow: 0, events: [] });
+    expect(client.getSnapshot().view).toEqual({ ...view(3), questions: q1 });
+  });
+
+  test('players build `me` from the shared view exactly like the engine', () => {
+    const base = { gameId: 'g1', version: 3, phase: 'answering' } as unknown as PlayersView;
+    for (const answeringPlayerId of ['p1', 'p2', null])
+      for (const notesEditable of [true, false])
+        for (const id of ['p1', 'p2']) {
+          const shared = { ...base, answeringPlayerId, notesEditable };
+          expect(composePlayerView(shared, id)).toEqual(playerViewOf(shared, id));
+        }
+  });
+
+  test('a player broadcast that arrives before the own first state waits for the player id', () => {
+    const sock = new FakeSocket();
+    const client = new GameClient<V & { me?: unknown }>({ kind: 'player', roomId: 'r1' }, () => sock, {
+      syncSamples: 0,
+    });
+    const shared = (version: number) => ({ ...view(version), answeringPlayerId: 'p1', notesEditable: false });
+    sock.fire(SERVER_EVENTS.state, { view: shared(6), serverNow: 0, events: [{ type: 'e' }] });
+    expect(client.getSnapshot().view).toBeNull();
+    sock.fire(SERVER_EVENTS.state, { view: shared(5), serverNow: 0, events: [], playerId: 'p1' });
+    expect(client.getSnapshot().view).toEqual({
+      ...view(6),
+      me: { playerId: 'p1', canAnswer: true, notesEditable: false },
+    });
+    expect(client.getSnapshot().events).toEqual([{ type: 'e' }]);
+    sock.fire(SERVER_EVENTS.state, {
+      view: { ...shared(7), answeringPlayerId: 'p2' },
+      serverNow: 0,
+      events: [],
+    });
+    expect(client.getSnapshot().view).toMatchObject({ version: 7, me: { playerId: 'p1', canAnswer: false } });
   });
 
   test('server offset from time sync median', async () => {
