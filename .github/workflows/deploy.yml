@@ -34,29 +34,44 @@ jobs:
     env:
       APP_DIR: /opt/listrix/app
       ENV_FILE: /opt/listrix/.env
-      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+      # Commit, den die CI geprüft hat (bei manuellem Start: der aktuelle Stand von main).
+      TESTED_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
     steps:
+      # Geholt wird immer der aktuelle Stand von main aus diesem Repository – nie ein Ref aus dem auslösenden
+      # Ereignis. Deployt wird nur, wenn er genau der geprüfte Commit ist; ein neuerer Stand hat eigene CI und
+      # einen eigenen Deploy-Lauf.
       - name: Stand holen
+        id: fetch
         run: |
           set -euo pipefail
           if [ ! -d "$APP_DIR/.git" ]; then
             git clone --no-checkout "https://github.com/${GITHUB_REPOSITORY}.git" "$APP_DIR"
           fi
           cd "$APP_DIR"
-          git fetch --depth 1 origin "$SHA"
+          git fetch --depth 1 origin refs/heads/main
+          head=$(git rev-parse FETCH_HEAD)
+          if [ "$head" != "$TESTED_SHA" ]; then
+            echo "main steht auf $head, geprüft wurde $TESTED_SHA – übersprungen (neuerer Lauf folgt)."
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           git checkout --force --detach FETCH_HEAD
           git clean -ffdx
           git log -1 --format='%h %s'
+          echo "deploy=true" >> "$GITHUB_OUTPUT"
 
       - name: Image bauen
+        if: steps.fetch.outputs.deploy == 'true'
         working-directory: /opt/listrix/app
         run: docker compose --env-file "$ENV_FILE" build listrix-app
 
       - name: Migrieren und starten
+        if: steps.fetch.outputs.deploy == 'true'
         working-directory: /opt/listrix/app
         run: docker compose --env-file "$ENV_FILE" up -d --wait --wait-timeout 300
 
       - name: Bereitschaft prüfen
+        if: steps.fetch.outputs.deploy == 'true'
         run: |
           for _ in $(seq 1 30); do
             if curl -fsS http://127.0.0.1:8080/api/ready; then echo; exit 0; fi

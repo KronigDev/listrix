@@ -146,7 +146,7 @@ describe('QuestionSchema', () => {
   });
   test('rejects __proto__ keys instead of polluting prototypes', () => {
     const payload: unknown = JSON.parse(
-      JSON.stringify(question()).replace('{', '{"__proto__":{"polluted":true},'),
+      `{"__proto__":{"polluted":true},${JSON.stringify(question()).slice(1)}`,
     );
     expect(QuestionSchema.safeParse(payload).success).toBe(false);
     expect(({} as Record<string, unknown>).polluted).toBeUndefined();

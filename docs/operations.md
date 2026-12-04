@@ -389,6 +389,7 @@ Einrichtung auf dem Server (Debian, Docker installiert):
 4. Im Repository unter _Settings → Actions → General_ „Require approval for all external contributors“ wählen,
    damit Workflows aus Forks nie ohne Freigabe laufen.
 
-Ein Lauf holt genau den Commit, für den die CI grün war, baut das Image, startet den Stack (`listrix-migrate` läuft
+Ein Lauf holt den aktuellen Stand von `main` und deployt nur, wenn das genau der Commit ist, für den die CI grün
+war (sonst wird er übersprungen; der neuere Commit hat einen eigenen Lauf). Dann baut er das Image, startet den Stack (`listrix-migrate` läuft
 vor der App), wartet auf `healthy` und prüft `/api/ready`. Schlägt etwas fehl, bleibt der Lauf rot und die Logs
 der App stehen im Lauf. Manuell lässt er sich über _Actions → Deploy → Run workflow_ auf `main` starten.

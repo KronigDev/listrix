@@ -165,7 +165,7 @@ function licenseText(dir: string): string | null {
     .join('\n\n---\n\n');
 }
 
-const cell = (s: string) => s.replace(/\|/gu, '\\|');
+const cell = (s: string) => s.replace(/[\\|]/gu, '\\$&');
 const id = (p: Pkg) => `${p.name}@${p.version}`;
 
 function render(pkgs: Pkg[]): string {

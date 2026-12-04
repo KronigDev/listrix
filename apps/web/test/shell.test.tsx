@@ -49,7 +49,7 @@ describe('app shell', () => {
     const d = within(dialog);
     expect(d.getByText('1.0.0')).toBeTruthy();
     expect(d.getByRole('link', { name: 'Jane Doe' }).getAttribute('href')).toBe('https://example.org');
-    expect(d.getByRole('link', { name: /github\.com\/KronigDev\/listrix/u }).getAttribute('href')).toBe(
+    expect(d.getByRole('link', { name: 'github.com/KronigDev/listrix' }).getAttribute('href')).toBe(
       'https://github.com/KronigDev/listrix',
     );
     expect(d.getByText(/MIT/u)).toBeTruthy();
