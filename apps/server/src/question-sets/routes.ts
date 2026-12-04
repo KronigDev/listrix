@@ -16,6 +16,7 @@ import {
   importFile,
   ListFilterSchema,
   listSets,
+  publishedQuestions,
   publishSet,
   replaceQuestions,
   SetMetaPatchSchema,
@@ -65,6 +66,9 @@ export function registerQuestionSets(app: FastifyInstance, db: Db): void {
     });
 
     s.get<IdParams>('/api/question-sets/:id', (req) => getSet(db, actorOf(req), req.params.id));
+    s.get<IdParams>('/api/question-sets/:id/published-questions', (req) =>
+      publishedQuestions(db, actorOf(req), req.params.id),
+    );
 
     s.patch<IdParams>('/api/question-sets/:id', async (req) => {
       await updateSetMeta(db, actorOf(req), req.params.id, parseBody(SetMetaPatchSchema, req.body));
