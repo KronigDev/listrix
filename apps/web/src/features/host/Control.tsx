@@ -65,26 +65,33 @@ export function Control({ view, socket, cmd }: Props) {
   const [selected, setSelected] = useState<string | null>(null);
   const [help, setHelp] = useState(false);
   const [confirm, setConfirm] = useState<ControlAction | null>(null);
-  const judged = useRef<string | null>(null);
+  // Sperre je Versuch: solange das Urteil unterwegs ist („in flight“, `until` = ∞) und danach bis einschließlich der
+  // bestätigten Version. Erst ein neuerer Stand mit demselben offenen Versuch (nach „Rückgängig“) gibt ihn wieder frei.
+  const judging = useRef<{ attemptId: string; until: number } | null>(null);
 
   const perform = async (a: ControlAction): Promise<boolean> => {
     if (a.group === 'judge') {
       const attempt = pendingAttempt(view);
       if (!attempt) return false;
-      // Sperre je Versuch und Version: Doppeldruck bleibt wirkungslos, nach „Rückgängig“ (neue Version) wieder frei.
-      const key = `${attempt.id}@${String(view.version)}`;
-      if (judged.current === key) return false;
-      judged.current = key;
-      const ok = await cmd.run(a.command, 'judge');
-      if (!ok) judged.current = null;
-      return ok;
+      const lock = judging.current;
+      if (lock?.attemptId === attempt.id && view.version <= lock.until) return false;
+      judging.current = { attemptId: attempt.id, until: Number.POSITIVE_INFINITY };
+      const ack = await cmd.runAck(a.command, 'judge');
+      if (ack === null) {
+        judging.current = lock;
+        return false;
+      }
+      judging.current = ack.ok ? { attemptId: attempt.id, until: ack.version } : null;
+      return ack.ok;
     }
     return cmd.run(a.command, keyOf(a));
   };
-  const trigger = (a: ControlAction | undefined) => {
-    if (!a || a.disabled) return;
+  /** Löst eine Aktion aus; `false`, wenn es keine (aktive) gibt – das Kürzel behält dann seine Standardwirkung. */
+  const trigger = (a: ControlAction | undefined): boolean => {
+    if (!a || a.disabled) return false;
     if (a.confirm) setConfirm(a);
     else void perform(a);
+    return true;
   };
   const find = (pred: (a: ControlAction) => boolean) => actions.find(pred);
   const accept = (answerId: string) => {
@@ -98,34 +105,26 @@ export function Control({ view, socket, cmd }: Props) {
   };
 
   useShortcuts({
-    Enter: () => {
-      trigger(find((a) => a.id === 'judge.correct'));
-    },
-    F: () => {
-      trigger(find((a) => a.id === 'judge.wrong'));
-    },
-    D: () => {
-      trigger(find((a) => a.id === 'judge.duplicate'));
-    },
-    Space: () => {
-      trigger(find((a) => a.shortcut === 'Space'));
-    },
-    N: () => {
-      trigger(find((a) => a.primary === true && a.shortcut === 'N'));
-    },
-    U: () => {
-      trigger(find((a) => a.group === 'undo'));
-    },
+    Enter: () => trigger(find((a) => a.id === 'judge.correct')),
+    F: () => trigger(find((a) => a.id === 'judge.wrong')),
+    D: () => trigger(find((a) => a.id === 'judge.duplicate')),
+    // Nur abfangen, wenn die Leertaste den Timer schaltet; sonst scrollt die Seite wie gewohnt.
+    Space: () => trigger(find((a) => a.shortcut === 'Space')),
+    N: () => trigger(find((a) => a.primary === true && a.shortcut === 'N')),
+    U: () => trigger(find((a) => a.group === 'undo')),
     R: () => {
-      if (view.phase !== 'round_resolution' || !selected) return;
-      if (view.round?.reveals.some((x) => x.answerId === selected)) return;
+      if (view.phase !== 'round_resolution' || !selected) return false;
+      if (view.round?.reveals.some((x) => x.answerId === selected)) return false;
       void cmd.run({ type: 'reveal.one', answerId: selected }, `reveal:${selected}`);
+      return true;
     },
     '?': () => {
       setHelp(true);
+      return true;
     },
     Esc: () => {
       setSelected(null);
+      return true;
     },
   });
 

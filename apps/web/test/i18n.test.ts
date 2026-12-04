@@ -1,4 +1,6 @@
 import { describe, expect, test } from 'vitest';
+import { ERROR_CODES } from '@listrix/shared';
+import { CLIENT_ERROR_CODES } from '../src/lib/errors.ts';
 import { de, en } from '../src/lib/locales.ts';
 
 function flatten(obj: unknown, prefix = ''): Map<string, unknown> {
@@ -29,5 +31,15 @@ describe('locales', () => {
     const b = flatten(en);
     const vars = (s: unknown) => [...String(s).matchAll(/\{\{(\w+)\}\}/gu)].map((m) => m[1]).sort();
     for (const [k, v] of a) expect(vars(b.get(k)), k).toEqual(vars(v));
+  });
+
+  test('every shared and client error code has a text in both languages', () => {
+    const a = flatten(de);
+    const b = flatten(en);
+    const missing = [...ERROR_CODES, ...CLIENT_ERROR_CODES].flatMap((code) => [
+      ...(a.has(`errors.${code}`) ? [] : [`de:${code}`]),
+      ...(b.has(`errors.${code}`) ? [] : [`en:${code}`]),
+    ]);
+    expect(missing).toEqual([]);
   });
 });

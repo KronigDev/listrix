@@ -1,23 +1,28 @@
 import { createBrowserRouter, type RouteObject } from 'react-router';
-import { Admin } from '../features/admin/Admin.tsx';
-import { History } from '../features/history/History.tsx';
-import { Settings } from '../features/settings/Settings.tsx';
 import { ErrorPage } from '../features/system/ErrorPage.tsx';
 import { NotFound } from '../features/system/NotFound.tsx';
-import { Dashboard } from '../features/host/Dashboard.tsx';
-import { RoomPage } from '../features/host/RoomPage.tsx';
-import { Join } from '../features/public/Join.tsx';
-import { Landing } from '../features/public/Landing.tsx';
-import { Login } from '../features/public/Login.tsx';
-import { Setup } from '../features/public/Setup.tsx';
-import { Library } from '../features/sets/Library.tsx';
-import { SetDetails } from '../features/sets/SetDetails.tsx';
-import { SetEditor } from '../features/sets/SetEditor.tsx';
-import { PlayerPage } from '../features/player/PlayerPage.tsx';
-import { DisplayPage } from '../features/stage/DisplayPage.tsx';
-import { WatchPage } from '../features/stage/WatchPage.tsx';
+import { lazyPage } from './lazy.tsx';
 import { RequireAuth } from './RequireAuth.tsx';
 import { PublicShell, Shell } from './Shell.tsx';
+
+// Bereiche werden je als eigener Chunk erst bei Bedarf geladen (öffentlich, Moderation, Spieler, Bühne, Admin).
+const publicArea = () => import('./areas/public.ts');
+const hostArea = () => import('./areas/host.ts');
+const Landing = lazyPage(publicArea, 'Landing');
+const Setup = lazyPage(publicArea, 'Setup');
+const Login = lazyPage(publicArea, 'Login');
+const Join = lazyPage(publicArea, 'Join');
+const Dashboard = lazyPage(hostArea, 'Dashboard');
+const RoomPage = lazyPage(hostArea, 'RoomPage');
+const Library = lazyPage(hostArea, 'Library');
+const SetDetails = lazyPage(hostArea, 'SetDetails');
+const SetEditor = lazyPage(hostArea, 'SetEditor');
+const History = lazyPage(hostArea, 'History');
+const Settings = lazyPage(hostArea, 'Settings');
+const PlayerPage = lazyPage(() => import('./areas/player.ts'), 'PlayerPage');
+const WatchPage = lazyPage(() => import('./areas/stage.ts'), 'WatchPage');
+const DisplayPage = lazyPage(() => import('./areas/stage.ts'), 'DisplayPage');
+const Admin = lazyPage(() => import('./areas/admin.ts'), 'Admin');
 
 export const routes: RouteObject[] = [
   {

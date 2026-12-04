@@ -29,6 +29,25 @@ export default defineConfig(
     },
   },
   { files: ['apps/web/**/*.{ts,tsx}'], extends: [reactHooks.configs.flat.recommended] },
+  {
+    // Das Web bündelt keinen Engine-Laufzeitcode: nur Typen aus der Engine, geteilte Konstanten aus @listrix/shared.
+    files: ['apps/web/src/**/*.{ts,tsx}'],
+    rules: {
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@listrix/game-engine',
+              allowTypeImports: true,
+              message:
+                'Nur Typen aus der Engine importieren; Laufzeitkonstanten gehören nach @listrix/shared.',
+            },
+          ],
+        },
+      ],
+    },
+  },
   { files: ['*.js', 'apps/web/public/**/*.js'], extends: [tseslint.configs.disableTypeChecked] },
   {
     files: ['apps/web/public/**/*.js'],

@@ -31,6 +31,7 @@
   --color-danger-soft: var(--lx-danger-soft);
   --color-warning: var(--lx-warning);
   --color-warning-soft: var(--lx-warning-soft);
+  --color-focus: var(--lx-focus);
   --font-sans: var(--lx-font-ui);
   --font-display: var(--lx-font-display);
   --font-mono: var(--lx-font-mono);
@@ -46,8 +47,11 @@
 
 @layer base {
   /* Einspaltige Grids ohne eigene Spalten dürfen nicht mit langem Inhalt (Namen, Links, Tabellen) über den Viewport
-     wachsen: die implizite auto-Spalte wird wie minmax(0, 1fr) begrenzt. */
-  .grid:not([class*='grid-cols-'], [class*='grid-flow-col']) {
+     wachsen: die implizite auto-Spalte wird wie minmax(0, 1fr) begrenzt. Ausgenommen sind nur unpräfixierte
+     `grid-cols-*` (Klassenanfang oder nach Leerzeichen); Grids, die erst ab einem Breakpoint Spalten setzen
+     (`lg:grid-cols-*`), sind darunter einspaltig und werden ebenfalls begrenzt – ab dem Breakpoint gewinnt die
+     Utility (Layer utilities > base). Spaltenfluss (`grid-flow-col`, auch präfixiert) bleibt unberührt. */
+  .grid:not([class^='grid-cols-'], [class*=' grid-cols-'], [class*='grid-flow-col']) {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -105,6 +109,10 @@
     --lx-border-strong: rgb(255 255 255 / 0.55);
     --lx-accent-ink: var(--lx-board-ink);
     --lx-focus: var(--lx-board-ink);
+    /* Eingabe-/Zustandsgrenzen ≥ 3:1 auf Tafelblau (hell 4,65:1, dunkel 5,3:1); Schild-Kanten nur dekorativ. */
+    --lx-border-state: var(--lx-board-muted);
+    --lx-plate-edge: rgb(255 255 255 / 0.18);
+    --lx-plate-shade: rgb(0 0 0 / 0.22);
     background: var(--lx-board);
     color: var(--lx-text);
   }

@@ -1,6 +1,6 @@
 import { CLIENT_EVENTS, SERVER_EVENTS } from '@listrix/shared';
 import type { HostView } from '@listrix/game-engine';
-import { act, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, test } from 'vitest';
 import { availableActions } from '../src/features/host/actions.ts';
@@ -119,6 +119,60 @@ describe('live control desk', () => {
     ]);
   });
 
+  test('a second enter while the verdict is in flight sends no second judge, even after a version bump', async () => {
+    const user = userEvent.setup();
+    const view = hostView(['Anna', 'Ben'], SUBMITTED);
+    const { sock, commands } = await openControl(view);
+    // Urteil bleibt unbeantwortet, bis der Test es freigibt.
+    const pending: ((ack: unknown) => void)[] = [];
+    sock.reply = (event, payload) => {
+      if (event !== CLIENT_EVENTS.command) return undefined;
+      const { command } = payload as { command: { type: string } };
+      return command.type === 'answer.judge' ? undefined : { ok: true, version: view.version + 1 };
+    };
+    const judges = () => commands().filter((c) => c.type === 'answer.judge');
+    await user.keyboard('{Enter}');
+    expect(judges()).toHaveLength(1);
+    const first = sock.sent.filter((s) => s.event === CLIENT_EVENTS.command).at(-1);
+    pending.push(first?.args.at(-1) as (ack: unknown) => void);
+    // Anderer Zustand (z. B. Anwesenheit/Timer) hebt die Version, der Versuch ist weiter offen.
+    act(() => {
+      sock.fire(SERVER_EVENTS.state, { view: { ...view, version: view.version + 1 }, serverNow: 1_000_000 });
+    });
+    await user.keyboard('{Enter}');
+    // Bestätigung kommt vor dem neuen Zustand an; danach noch einmal Enter.
+    await act(async () => {
+      pending[0]?.({ ok: true, version: view.version + 2 });
+      await Promise.resolve();
+    });
+    await user.keyboard('{Enter}');
+    await new Promise((r) => setTimeout(r, 30));
+    expect(judges()).toHaveLength(1);
+  });
+
+  test('selected revealed rows get a frame and focus ring that contrast with the board', async () => {
+    const user = userEvent.setup();
+    const view = hostView(
+      ['Anna', 'Ben'],
+      [...SUBMITTED, { type: 'answer.judge', verdict: 'correct', answerId: 'a1' }, { type: 'round.end' }],
+    );
+    await openControl(view);
+    const revealed = screen.getByRole('button', { name: /^Rot/u });
+    const open = screen.getByRole('button', { name: /^Orange/u });
+    await user.click(revealed);
+    await user.click(open);
+    await user.click(revealed);
+    const row = revealed.closest('li');
+    expect(row?.className).toContain('bg-board');
+    // Außen: Textfarbe statt Fokusblau (Blau auf Blau wäre unsichtbar); innen: Fokusring in board-ink.
+    expect(row?.className).toContain('outline-ink');
+    expect(row?.className).not.toContain('outline-focus');
+    expect(revealed.className).toContain('[--lx-focus:var(--lx-board-ink)]');
+    await user.click(open);
+    expect(open.closest('li')?.className).toContain('outline-focus');
+    expect(open.className).not.toContain('--lx-focus');
+  });
+
   test('after undo the same attempt can be judged again', async () => {
     const user = userEvent.setup();
     const view = hostView(['Anna', 'Ben'], SUBMITTED);
@@ -136,6 +190,18 @@ describe('live control desk', () => {
     await waitFor(() => {
       expect(commands().filter((c) => c.type === 'answer.judge')).toHaveLength(2);
     });
+  });
+
+  test('space is only captured when it toggles the timer, otherwise the page scrolls', async () => {
+    const { commands } = await openControl(hostView(['Anna', 'Ben'], TO.roundPrep));
+    expect(fireEvent.keyDown(document.body, { key: ' ' })).toBe(true);
+    cleanup();
+    const live = await openControl(hostView(['Anna', 'Ben'], TO.thinking));
+    expect(fireEvent.keyDown(document.body, { key: ' ' })).toBe(false);
+    await waitFor(() => {
+      expect(live.commands().map((c) => c.type)).toContain('timer.pause');
+    });
+    expect(commands()).toEqual([]);
   });
 
   test('space does not toggle timer while typing in the manual answer field', async () => {

@@ -35,7 +35,8 @@ export function shouldIgnore(e: KeyboardEvent, key: ShortcutKey): boolean {
   return document.querySelector('[role="dialog"], [role="alertdialog"]') !== null;
 }
 
-export type ShortcutMap = Partial<Record<ShortcutKey, () => void>>;
+/** Gibt ein Kürzel `false` zurück, hat es nichts ausgelöst: dann bleibt die Standardaktion (z. B. Scrollen) erhalten. */
+export type ShortcutMap = Partial<Record<ShortcutKey, () => boolean | undefined>>;
 
 /** Globale Tastenkürzel; die Map darf sich jedes Rendern ändern. */
 export function useShortcuts(map: ShortcutMap): void {
@@ -49,8 +50,7 @@ export function useShortcuts(map: ShortcutMap): void {
       if (!key || shouldIgnore(e, key)) return;
       const fn = ref.current[key];
       if (!fn) return;
-      e.preventDefault();
-      fn();
+      if (fn() !== false) e.preventDefault();
     };
     window.addEventListener('keydown', onKey);
     return () => {

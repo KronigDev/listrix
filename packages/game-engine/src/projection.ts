@@ -58,6 +58,8 @@ export interface PublicView {
   pausedFrom: Phase | null;
   config: Pick<GameConfig, 'mode' | 'rounds' | 'showAnswerCount' | 'answerSeconds' | 'thinkingSeconds'>;
   roundNumber: number | null;
+  /** Wiederholungen der laufenden Runde (`round.repeat`): gleiche Rundennummer, aber neu begonnen. */
+  roundRepeat: number;
   totalRounds: number;
   tiebreak: boolean;
   question: PublicQuestion | null;
@@ -151,6 +153,7 @@ export function projectPublic(s: GameState): PublicView {
       thinkingSeconds: s.config.thinkingSeconds,
     },
     roundNumber: s.round ? s.round.index + 1 : null,
+    roundRepeat: s.round?.repeats ?? 0,
     totalRounds: Math.min(s.config.rounds, s.questions.length),
     tiebreak: s.round?.tiebreak ?? false,
     question: visible

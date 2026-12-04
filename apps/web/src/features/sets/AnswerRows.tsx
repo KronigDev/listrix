@@ -62,7 +62,7 @@ export function ChipInput({
             onClick={() => {
               onChange(values.filter((x) => x !== v));
             }}
-            className="grid size-7 place-items-center rounded-sm text-muted hover:text-ink"
+            className="grid size-7 shrink-0 place-items-center rounded-sm text-muted hover:text-ink"
           >
             <X aria-hidden strokeWidth={1.5} className="size-3.5" />
           </button>
@@ -253,7 +253,7 @@ export function AnswerRows({
         />
       ) : null}
       <div className="flex flex-wrap items-center gap-1.5 rounded-sm border border-dashed border-line-strong p-1.5">
-        <span className="grid size-8 place-items-center text-faint">
+        <span className="grid size-8 shrink-0 place-items-center text-faint">
           <Plus aria-hidden strokeWidth={1.5} className="size-4" />
         </span>
         <Input

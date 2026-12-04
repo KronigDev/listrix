@@ -98,6 +98,18 @@ describe('game socket', () => {
     expect(client.getSnapshot().status).toBe('denied');
   });
 
+  test('a new game clears the event log of the previous one', () => {
+    const { client, sock } = hostClient();
+    sock.fire(SERVER_EVENTS.state, { view: { id: 'g1', version: 5 }, serverNow: 0 });
+    sock.fire(SERVER_EVENTS.events, [{ type: 'old' }]);
+    sock.fire(SERVER_EVENTS.state, { view: { id: 'g1', version: 6 }, serverNow: 0 });
+    expect(client.getSnapshot().events).toEqual([{ type: 'old' }]);
+    sock.fire(SERVER_EVENTS.state, { view: { id: 'g2', version: 1 }, serverNow: 0 });
+    expect(client.getSnapshot().events).toEqual([]);
+    sock.fire(SERVER_EVENTS.events, [{ type: 'new' }]);
+    expect(client.getSnapshot().events).toEqual([{ type: 'new' }]);
+  });
+
   test('events keep the last 50 and presence is tracked', () => {
     const { client, sock } = hostClient();
     for (let i = 0; i < 60; i++) sock.fire(SERVER_EVENTS.events, [{ type: 'x', n: i }]);

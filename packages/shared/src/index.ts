@@ -5,3 +5,5 @@ export * from './schemas/game-config.ts';
 export * from './schemas/question.ts';
 export * from './schemas/question-selection.ts';
 export * from './protocol.ts';
+export * from './phases.ts';
+export * from './transitions.ts';

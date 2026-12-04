@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { apply, computeResults, type GameState } from '../src/index.ts';
+import { apply, computeResults, projectPlayer, projectPublic, type GameState } from '../src/index.ts';
 import {
   answering,
   BUNDESLAENDER,
@@ -96,6 +96,17 @@ describe('resolution', () => {
     expect(r.state.players[0]?.stats.correct).toBe(0);
     expect(r.state.phase).toBe('round_prep');
     expect(r.state.round).toMatchObject({ index: 0, questionIndex: 0, reveals: [], attempts: [] });
+  });
+
+  test('round.repeat counts the repetition in the views so clients can start a fresh list', () => {
+    let s = step(ok(judge(submit(answering(), 'A', 'Bayern'), 'correct', 'by')), { type: 'round.end' });
+    expect(projectPlayer(s, 'A').roundRepeat).toBe(0);
+    s = step(s, { type: 'round.repeat' });
+    expect(projectPlayer(s, 'A')).toMatchObject({ roundNumber: 1, roundRepeat: 1 });
+    expect(projectPublic(s).roundRepeat).toBe(1);
+    s = step(step(s, { type: 'round.intro' }), { type: 'round.end' });
+    s = step(s, { type: 'round.repeat' });
+    expect(projectPublic(s).roundRepeat).toBe(2);
   });
 
   test('round.repeat after standings also drops the recorded round score', () => {

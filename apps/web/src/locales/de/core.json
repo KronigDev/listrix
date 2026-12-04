@@ -70,6 +70,7 @@
   "errors": {
     "UNKNOWN": "Unerwarteter Fehler. Bitte versuche es erneut.",
     "NETWORK": "Keine Verbindung zum Server. Prüfe das Netzwerk.",
+    "TIMEOUT": "Der Server hat nicht rechtzeitig geantwortet. Bitte versuche es erneut.",
     "BAD_REQUEST": "Die Anfrage war ungültig.",
     "VALIDATION": "Bitte prüfe die markierten Felder.",
     "UNAUTHORIZED": "Bitte melde dich an.",

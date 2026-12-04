@@ -32,7 +32,7 @@ function RecordForm({ run }: { run: Props['run'] }) {
       }}
     >
       <div className="flex items-end gap-2">
-        <Field label={t('control.record')} className="grid flex-1 gap-1.5">
+        <Field label={t('control.record')} className="grid min-w-32 flex-1 gap-1.5">
           <Input
             value={text}
             maxLength={200}
@@ -138,7 +138,9 @@ export function ControlQuestion({ view, selected, onSelect, onAccept, run }: Pro
                   status === 'open' && 'lx-state-pending',
                   status === 'revealed' && 'border-board bg-board text-board-ink',
                   (status === 'exact' || status === 'assigned') && 'border-2 border-accent',
-                  isSelected && 'outline-2 outline-offset-1 outline-focus',
+                  // Auswahlrahmen: auf Tafelblau in Textfarbe (≥ 3:1 gegen Blau und Seite), sonst Fokusfarbe.
+                  isSelected && 'outline-2 outline-offset-1',
+                  isSelected && (status === 'revealed' ? 'outline-ink' : 'outline-focus'),
                 )}
               >
                 <span
@@ -155,7 +157,11 @@ export function ControlQuestion({ view, selected, onSelect, onAccept, run }: Pro
                   onClick={() => {
                     onSelect(isSelected ? null : a.id);
                   }}
-                  className="grid min-w-0 flex-1 rounded-sm text-left"
+                  className={cx(
+                    'grid min-w-0 flex-1 rounded-sm text-left',
+                    // Fokusring liegt auf der blauen Zeile: board-ink statt Fokusblau.
+                    status === 'revealed' && '[--lx-focus:var(--lx-board-ink)]',
+                  )}
                 >
                   <span className={cx('truncate font-medium', status === 'open' && 'text-muted')}>
                     {a.text}

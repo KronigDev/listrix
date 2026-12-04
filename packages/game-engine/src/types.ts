@@ -1,39 +1,8 @@
-import type { ErrorCode, GameConfig, MatchResult, Question } from '@listrix/shared';
+import type { ErrorCode, GameConfig, MatchResult, Phase, Question } from '@listrix/shared';
 import type { z } from 'zod';
 import type { CommandSchema } from './command-schema.ts';
 
-export type Phase =
-  | 'lobby'
-  | 'round_prep'
-  | 'round_intro'
-  | 'thinking'
-  | 'thinking_done'
-  | 'player_select'
-  | 'answering'
-  | 'answer_submitted'
-  | 'answer_review'
-  | 'round_resolution'
-  | 'standings'
-  | 'finished'
-  | 'paused'
-  | 'aborted';
-
-export const PHASES: readonly Phase[] = [
-  'lobby',
-  'round_prep',
-  'round_intro',
-  'thinking',
-  'thinking_done',
-  'player_select',
-  'answering',
-  'answer_submitted',
-  'answer_review',
-  'round_resolution',
-  'standings',
-  'finished',
-  'paused',
-  'aborted',
-];
+export { PHASES, type Phase } from '@listrix/shared';
 
 export type Actor = { role: 'host' } | { role: 'player'; playerId: string } | { role: 'system' };
 export type Role = Actor['role'];
@@ -111,6 +80,8 @@ export interface RoundState {
   reveals: Reveal[];
   assignedAnswerId: string | null;
   endReason: RoundEndReason | null;
+  /** Wie oft diese Runde per `round.repeat` neu begonnen wurde; fehlt bei älteren Spielständen (= 0). */
+  repeats?: number;
 }
 
 export interface RoundScore {
