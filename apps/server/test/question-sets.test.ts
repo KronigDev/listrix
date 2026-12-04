@@ -93,6 +93,21 @@ describe('crud and permissions', () => {
     expect((await tom.post(`/api/question-sets/${id}/duplicate`)).statusCode).toBe(201);
   });
 
+  test('patching one field keeps all other metadata', async () => {
+    const id = await importSet(mia, sampleFile({ description: 'Bleibt', difficulty: 'hard', tags: ['x'] }));
+    await mia.patch(`/api/question-sets/${id}`, { visibility: 'instance', language: 'en' });
+    expect((await mia.patch(`/api/question-sets/${id}`, { title: 'Nur Titel' })).statusCode).toBe(200);
+    const s = (await mia.get(`/api/question-sets/${id}`)).json<{ set: Record<string, unknown> }>().set;
+    expect(s).toMatchObject({
+      title: 'Nur Titel',
+      description: 'Bleibt',
+      difficulty: 'hard',
+      tags: ['x'],
+      language: 'en',
+      visibility: 'instance',
+    });
+  });
+
   test('list filters by search text and status', async () => {
     await importSet(mia, sampleFile({ title: 'Einzigartiger Titel XYZ' }));
     const r = (await mia.get('/api/question-sets?q=xyz')).json<{

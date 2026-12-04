@@ -23,17 +23,26 @@ export interface Actor {
   role: 'admin' | 'moderator';
 }
 
-export const SetMetaSchema = z.strictObject({
+const SetMetaFields = {
   title: z.string().trim().min(1).max(120),
-  description: z.string().max(2000).default(''),
+  description: z.string().max(2000),
   category: z.string().trim().min(1).max(80),
-  difficulty: z.enum(['easy', 'medium', 'hard']).default('medium'),
-  tags: z.array(z.string().trim().min(1).max(40)).max(20).default([]),
-  language: z.enum(['de', 'en']).default('de'),
-  visibility: z.enum(['private', 'instance']).default('private'),
+  difficulty: z.enum(['easy', 'medium', 'hard']),
+  tags: z.array(z.string().trim().min(1).max(40)).max(20),
+  language: z.enum(['de', 'en']),
+  visibility: z.enum(['private', 'instance']),
+};
+export const SetMetaSchema = z.strictObject({
+  ...SetMetaFields,
+  description: SetMetaFields.description.default(''),
+  difficulty: SetMetaFields.difficulty.default('medium'),
+  tags: SetMetaFields.tags.default([]),
+  language: SetMetaFields.language.default('de'),
+  visibility: SetMetaFields.visibility.default('private'),
 });
 export type SetMeta = z.infer<typeof SetMetaSchema>;
-export const SetMetaPatchSchema = SetMetaSchema.partial();
+/** Ohne Standardwerte: Zod 4 setzt Defaults auch in `.partial()`, ein Teil-Update würde sonst Felder zurücksetzen. */
+export const SetMetaPatchSchema = z.strictObject(SetMetaFields).partial();
 
 export const ListFilterSchema = z.object({
   q: z.string().max(100).optional(),
