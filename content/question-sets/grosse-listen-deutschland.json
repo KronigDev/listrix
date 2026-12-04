@@ -1,0 +1,2214 @@
+{
+  "format": "listrix.question-set",
+  "version": 1,
+  "title": "Große Listen: Deutschland",
+  "description": "Große Listen rund um Deutschland: Länder und Hauptstädte, die 50 größten Städte, kreisfreie Städte, Landkreise und Bistümer. Städtezahlen nach amtlicher Fortschreibung, Stand 31.12.2025.",
+  "category": "Deutschland",
+  "difficulty": "medium",
+  "tags": ["Große Listen", "Deutschland", "Geografie", "Städte", "Landkreise", "Verwaltung"],
+  "language": "de",
+  "questions": [
+    {
+      "id": "de-laender-und-hauptstaedte",
+      "prompt": "Nenne die 16 deutschen Bundesländer und ihre Landeshauptstädte – jeder Name zählt einmal, insgesamt 29 Namen.",
+      "category": "Politik",
+      "description": "Berlin, Bremen und Hamburg sind Land und Hauptstadt zugleich und zählen deshalb nur einmal: 16 Länder + 13 weitere Hauptstädte = 29.",
+      "hints": ["Drei Stadtstaaten sind zugleich ihre eigene Hauptstadt."],
+      "source": "Statistisches Bundesamt (Destatis), Gemeindeverzeichnis: Bundesländer mit Hauptstädten",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Baden-Württemberg",
+          "aliases": ["BW"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Bayern",
+          "aliases": ["Freistaat Bayern"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Berlin",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Brandenburg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Bremen",
+          "aliases": ["Freie Hansestadt Bremen"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Hamburg",
+          "aliases": ["Freie und Hansestadt Hamburg"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Hessen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Mecklenburg-Vorpommern",
+          "aliases": ["MV", "Meck-Pomm"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Niedersachsen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Nordrhein-Westfalen",
+          "aliases": ["NRW"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Rheinland-Pfalz",
+          "aliases": ["RLP"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Saarland",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Sachsen",
+          "aliases": ["Freistaat Sachsen"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Sachsen-Anhalt",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Schleswig-Holstein",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Thüringen",
+          "aliases": ["Freistaat Thüringen"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Stuttgart",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "München",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Potsdam",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Wiesbaden",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Schwerin",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Hannover",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Düsseldorf",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Mainz",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Saarbrücken",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Dresden",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Magdeburg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Kiel",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "Erfurt",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "de-50-groesste-staedte",
+      "prompt": "Nenne die 50 einwohnerreichsten Städte Deutschlands (Stand 31.12.2025).",
+      "category": "Städte",
+      "description": "Platz 50 ist Osnabrück (rund 166.000 Einwohner); knapp dahinter folgen Solingen, Herne und Heidelberg.",
+      "hints": ["Platz 50 hat rund 166.000 Einwohner."],
+      "source": "Wikipedia, Liste der Großstädte in Deutschland (amtliche Fortschreibung der Statistischen Landesämter auf Basis des Zensus 2022), Stand 31.12.2025",
+      "asOf": "2025-12-31",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Berlin",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Hamburg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "München",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Köln",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Frankfurt am Main",
+          "aliases": ["Frankfurt"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Düsseldorf",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Leipzig",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Stuttgart",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Dortmund",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Bremen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Essen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Dresden",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Nürnberg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Hannover",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Duisburg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Bochum",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Wuppertal",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Bielefeld",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Bonn",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Mannheim",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Karlsruhe",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Münster",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Augsburg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Wiesbaden",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Mönchengladbach",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Gelsenkirchen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Aachen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Braunschweig",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "Kiel",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a30",
+          "text": "Chemnitz",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a31",
+          "text": "Magdeburg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a32",
+          "text": "Freiburg im Breisgau",
+          "aliases": ["Freiburg"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a33",
+          "text": "Krefeld",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a34",
+          "text": "Halle (Saale)",
+          "aliases": ["Halle", "Halle an der Saale"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a35",
+          "text": "Mainz",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a36",
+          "text": "Erfurt",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a37",
+          "text": "Lübeck",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a38",
+          "text": "Oberhausen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a39",
+          "text": "Rostock",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a40",
+          "text": "Kassel",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a41",
+          "text": "Hagen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a42",
+          "text": "Potsdam",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a43",
+          "text": "Saarbrücken",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a44",
+          "text": "Hamm",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a45",
+          "text": "Oldenburg (Oldb)",
+          "aliases": ["Oldenburg"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a46",
+          "text": "Ludwigshafen am Rhein",
+          "aliases": ["Ludwigshafen"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a47",
+          "text": "Mülheim an der Ruhr",
+          "aliases": ["Mülheim"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a48",
+          "text": "Leverkusen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a49",
+          "text": "Darmstadt",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a50",
+          "text": "Osnabrück",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "de-kreisfreie-staedte-bayern",
+      "prompt": "Nenne die 25 kreisfreien Städte Bayerns.",
+      "category": "Verwaltung",
+      "description": null,
+      "hints": [],
+      "source": "Bayerisches Landesamt für Statistik, Gemeindeverzeichnis Bayern; Wikipedia, Liste der kreisfreien Städte in Deutschland",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Amberg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Ansbach",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Aschaffenburg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Augsburg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Bamberg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Bayreuth",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Coburg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Erlangen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Fürth",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Hof",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Ingolstadt",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Kaufbeuren",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Kempten (Allgäu)",
+          "aliases": ["Kempten"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Landshut",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Memmingen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "München",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Nürnberg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Passau",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Regensburg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Rosenheim",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Schwabach",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Schweinfurt",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Straubing",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Weiden in der Oberpfalz",
+          "aliases": ["Weiden"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Würzburg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "de-kreisfreie-staedte-nrw",
+      "prompt": "Nenne die 22 kreisfreien Städte Nordrhein-Westfalens.",
+      "category": "Verwaltung",
+      "description": "Aachen gehört zur Städteregion Aachen und ist deshalb nicht kreisfrei.",
+      "hints": [],
+      "source": "IT.NRW, Kommunalprofile; Wikipedia, Liste der kreisfreien Städte in Deutschland",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Bielefeld",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Bochum",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Bonn",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Bottrop",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Dortmund",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Duisburg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Düsseldorf",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Essen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Gelsenkirchen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Hagen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Hamm",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Herne",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Köln",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Krefeld",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Leverkusen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Mönchengladbach",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Mülheim an der Ruhr",
+          "aliases": ["Mülheim"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Münster",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Oberhausen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Remscheid",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Solingen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Wuppertal",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "de-kreise-nrw",
+      "prompt": "Nenne die 31 Kreise Nordrhein-Westfalens (einschließlich der Städteregion Aachen).",
+      "category": "Verwaltung",
+      "description": null,
+      "hints": [],
+      "source": "IT.NRW, Kommunalprofile; Wikipedia, Liste der Kreise und kreisfreien Städte in Nordrhein-Westfalen",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Borken",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Coesfeld",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Recklinghausen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Steinfurt",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Warendorf",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Gütersloh",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Herford",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Höxter",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Lippe",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Minden-Lübbecke",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Paderborn",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Ennepe-Ruhr-Kreis",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Hochsauerlandkreis",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Märkischer Kreis",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Olpe",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Siegen-Wittgenstein",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Soest",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Unna",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Kleve",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Mettmann",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Rhein-Kreis Neuss",
+          "aliases": ["Neuss"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Viersen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Wesel",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Düren",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Euskirchen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Heinsberg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Oberbergischer Kreis",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Rhein-Erft-Kreis",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "Rheinisch-Bergischer Kreis",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a30",
+          "text": "Rhein-Sieg-Kreis",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a31",
+          "text": "Städteregion Aachen",
+          "aliases": ["Aachen"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "de-landkreise-bw",
+      "prompt": "Nenne die 35 Landkreise Baden-Württembergs.",
+      "category": "Verwaltung",
+      "description": "Gemeint sind die Landkreise, nicht die neun Stadtkreise.",
+      "hints": [],
+      "source": "Statistisches Landesamt Baden-Württemberg; Wikipedia, Liste der Landkreise in Deutschland",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Alb-Donau-Kreis",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Biberach",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Böblingen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Bodenseekreis",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Breisgau-Hochschwarzwald",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Calw",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Emmendingen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Enzkreis",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Esslingen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Freudenstadt",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Göppingen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Heidenheim",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Heilbronn",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Hohenlohekreis",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Karlsruhe",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Konstanz",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Lörrach",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Ludwigsburg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Main-Tauber-Kreis",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Neckar-Odenwald-Kreis",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Ortenaukreis",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Ostalbkreis",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Rastatt",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Ravensburg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Rems-Murr-Kreis",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Reutlingen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Rhein-Neckar-Kreis",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Rottweil",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "Schwäbisch Hall",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a30",
+          "text": "Schwarzwald-Baar-Kreis",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a31",
+          "text": "Sigmaringen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a32",
+          "text": "Tübingen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a33",
+          "text": "Tuttlingen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a34",
+          "text": "Waldshut",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a35",
+          "text": "Zollernalbkreis",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "de-landkreise-niedersachsen",
+      "prompt": "Nenne die 36 Landkreise Niedersachsens (ohne die Region Hannover).",
+      "category": "Verwaltung",
+      "description": "Die Region Hannover ist ein Kommunalverband besonderer Art und zählt hier nicht mit.",
+      "hints": [],
+      "source": "Landesamt für Statistik Niedersachsen; Wikipedia, Liste der Landkreise in Deutschland",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Ammerland",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Aurich",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Celle",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Cloppenburg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Cuxhaven",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Diepholz",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Emsland",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Friesland",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Gifhorn",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Goslar",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Göttingen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Grafschaft Bentheim",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Hameln-Pyrmont",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Harburg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Heidekreis",
+          "aliases": ["Soltau-Fallingbostel"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Helmstedt",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Hildesheim",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Holzminden",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Leer",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Lüchow-Dannenberg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Lüneburg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Nienburg/Weser",
+          "aliases": ["Nienburg"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Northeim",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Oldenburg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Osnabrück",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Osterholz",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Peine",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Rotenburg (Wümme)",
+          "aliases": ["Rotenburg"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "Schaumburg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a30",
+          "text": "Stade",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a31",
+          "text": "Uelzen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a32",
+          "text": "Vechta",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a33",
+          "text": "Verden",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a34",
+          "text": "Wesermarsch",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a35",
+          "text": "Wittmund",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a36",
+          "text": "Wolfenbüttel",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "de-landkreise-hessen",
+      "prompt": "Nenne die 21 Landkreise Hessens.",
+      "category": "Verwaltung",
+      "description": "Gemeint sind die Landkreise; die fünf kreisfreien Städte zählen nicht.",
+      "hints": [],
+      "source": "Hessisches Statistisches Landesamt; Wikipedia, Liste der Landkreise in Deutschland",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Bergstraße",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Darmstadt-Dieburg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Groß-Gerau",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Hochtaunuskreis",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Main-Kinzig-Kreis",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Main-Taunus-Kreis",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Odenwaldkreis",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Offenbach",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Rheingau-Taunus-Kreis",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Wetteraukreis",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Gießen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Lahn-Dill-Kreis",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Limburg-Weilburg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Marburg-Biedenkopf",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Vogelsbergkreis",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Fulda",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Hersfeld-Rotenburg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Kassel",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Schwalm-Eder-Kreis",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Waldeck-Frankenberg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Werra-Meißner-Kreis",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "de-landkreise-oberbayern",
+      "prompt": "Nenne die 20 Landkreise des Regierungsbezirks Oberbayern.",
+      "category": "Verwaltung",
+      "description": "Gemeint sind die Landkreise; die kreisfreien Städte München, Ingolstadt und Rosenheim zählen nicht.",
+      "hints": [],
+      "source": "Regierung von Oberbayern; Bayerisches Landesamt für Statistik, Gemeindeverzeichnis Bayern",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Altötting",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Bad Tölz-Wolfratshausen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Berchtesgadener Land",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Dachau",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Ebersberg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Eichstätt",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Erding",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Freising",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Fürstenfeldbruck",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Garmisch-Partenkirchen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Landsberg am Lech",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Miesbach",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Mühldorf am Inn",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "München",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Neuburg-Schrobenhausen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Pfaffenhofen an der Ilm",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Rosenheim",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Starnberg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Traunstein",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Weilheim-Schongau",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "de-bistuemer",
+      "prompt": "Nenne die 27 römisch-katholischen Bistümer und Erzbistümer in Deutschland.",
+      "category": "Religion",
+      "description": "7 Erzbistümer (Bamberg, Berlin, Freiburg, Hamburg, Köln, München und Freising, Paderborn) und 20 Bistümer; genannt wird der Name des Bistums.",
+      "hints": [],
+      "source": "Deutsche Bischofskonferenz, Bistümer in Deutschland (dbk.de)",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Aachen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Augsburg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Bamberg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Berlin",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Dresden-Meißen",
+          "aliases": ["Dresden", "Meißen"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Eichstätt",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Erfurt",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Essen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Freiburg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Fulda",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Görlitz",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Hamburg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Hildesheim",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Köln",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Limburg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Magdeburg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Mainz",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "München und Freising",
+          "aliases": ["München", "Freising", "München-Freising"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Münster",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Osnabrück",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Paderborn",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Passau",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Regensburg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Rottenburg-Stuttgart",
+          "aliases": ["Rottenburg", "Stuttgart"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Speyer",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Trier",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Würzburg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    }
+  ]
+}

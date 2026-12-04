@@ -30,6 +30,9 @@ Erste Version, noch ohne Release-Tag.
 - **Fragensets:** Editor, Entwürfe und veröffentlichte Versionen, Sichtbarkeit privat oder instanzweit, Duplizieren,
   Archivieren, Import und Export als JSON (`listrix.question-set`, Version 1) und CSV, fünf mitgelieferte Sets;
   gelöschte mitgelieferte Sets bleiben gelöscht. Fremde sehen nur die veröffentlichte Version.
+- **Große Listen:** fünf zusätzliche mitgelieferte Sets „Große Listen: …“ (Deutschland, Geografie, Geschichte,
+  Sport & Spiele, Wissenschaft & Natur) mit 53 Fragen zu je 20–50 Antworten und Quellenangabe – zum Hochbieten;
+  ein Inhaltstest prüft Mindestlänge und kollisionsfreie Antworten und Aliasse.
 - **KI-Unterstützung:** Prompt „Mit KI erstellen“ zum Kopieren, persönliche API-Tokens (`lxp_…`) mit Scopes und die
   versionierte Fragenset-API `/api/v1` mit OpenAPI-3.1-Beschreibung und JSON Schema. Listrix ruft selbst keine KI auf.
 - **Oberfläche:** Regiepult mit Tastenkürzeln, mobile Spieleransicht mit privater Antwortliste, Präsentation für

@@ -1,0 +1,2472 @@
+{
+  "format": "listrix.question-set",
+  "version": 1,
+  "title": "Große Listen: Sport & Spiele",
+  "description": "Große Listen aus Sport und Spiel: Olympia-Gastgeberstädte, Bundesliga, WM und EM, Europapokal-Sieger, Weltmeister-Kader 2014, Formel 1, Wimbledon, NBA, NFL und Monopoly.",
+  "category": "Sport",
+  "difficulty": "medium",
+  "tags": ["Große Listen", "Sport", "Spiele", "Fußball", "Olympia", "Formel 1", "Tennis", "US-Sport"],
+  "language": "de",
+  "questions": [
+    {
+      "id": "sp-olympia-gastgeberstaedte",
+      "prompt": "Nenne die 44 Städte, die Olympische Sommer- oder Winterspiele ausgetragen haben (1896–2026).",
+      "category": "Olympia",
+      "description": "23 Sommer- und 22 Winter-Gastgeberstädte; Peking war beides und zählt einmal. Die Winterspiele 2026 fanden in Mailand und Cortina d’Ampezzo statt. Die Reiterwettbewerbe 1956 in Stockholm machen Stockholm nicht doppelt.",
+      "hints": [],
+      "source": "Internationales Olympisches Komitee, Olympic Games (olympics.com); Wikipedia, Liste der Olympischen Spiele",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Athen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Paris",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "St. Louis",
+          "aliases": ["Saint Louis"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "London",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Stockholm",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Antwerpen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Amsterdam",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Los Angeles",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Berlin",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Helsinki",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Melbourne",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Rom",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Tokio",
+          "aliases": ["Tokyo"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Mexiko-Stadt",
+          "aliases": ["Mexico City"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "München",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Montreal",
+          "aliases": ["Montréal"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Moskau",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Seoul",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Barcelona",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Atlanta",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Sydney",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Peking",
+          "aliases": ["Beijing"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Rio de Janeiro",
+          "aliases": ["Rio"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Chamonix",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "St. Moritz",
+          "aliases": ["Sankt Moritz"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Lake Placid",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Garmisch-Partenkirchen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Oslo",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "Cortina d’Ampezzo",
+          "aliases": ["Cortina d'Ampezzo", "Cortina"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a30",
+          "text": "Squaw Valley",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a31",
+          "text": "Innsbruck",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a32",
+          "text": "Grenoble",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a33",
+          "text": "Sapporo",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a34",
+          "text": "Sarajevo",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a35",
+          "text": "Calgary",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a36",
+          "text": "Albertville",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a37",
+          "text": "Lillehammer",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a38",
+          "text": "Nagano",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a39",
+          "text": "Salt Lake City",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a40",
+          "text": "Turin",
+          "aliases": ["Torino"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a41",
+          "text": "Vancouver",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a42",
+          "text": "Sotschi",
+          "aliases": ["Sochi"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a43",
+          "text": "Pyeongchang",
+          "aliases": ["PyeongChang"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a44",
+          "text": "Mailand",
+          "aliases": ["Milano"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "sp-bundesliga-2025-26",
+      "prompt": "Nenne die 36 Vereine der 1. und 2. Fußball-Bundesliga in der Saison 2025/26.",
+      "category": "Fußball",
+      "description": "18 Vereine der Bundesliga und 18 der 2. Bundesliga in der abgeschlossenen Saison 2025/26.",
+      "hints": [],
+      "source": "DFL Deutsche Fußball Liga, Saison 2025/26; Wikipedia, Fußball-Bundesliga 2025/26 und 2. Fußball-Bundesliga 2025/26",
+      "asOf": "2026-05-31",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "FC Bayern München",
+          "aliases": ["Bayern München", "Bayern"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Borussia Dortmund",
+          "aliases": ["BVB", "Dortmund"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "RB Leipzig",
+          "aliases": ["Leipzig"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "VfB Stuttgart",
+          "aliases": ["Stuttgart"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "TSG Hoffenheim",
+          "aliases": ["Hoffenheim", "TSG 1899 Hoffenheim"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Bayer 04 Leverkusen",
+          "aliases": ["Bayer Leverkusen", "Leverkusen"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "SC Freiburg",
+          "aliases": ["Freiburg"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Eintracht Frankfurt",
+          "aliases": ["Frankfurt"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "FC Augsburg",
+          "aliases": ["Augsburg"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "1. FSV Mainz 05",
+          "aliases": ["Mainz 05", "Mainz"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "1. FC Union Berlin",
+          "aliases": ["Union Berlin"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Borussia Mönchengladbach",
+          "aliases": ["Mönchengladbach", "Gladbach"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Hamburger SV",
+          "aliases": ["HSV"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "1. FC Köln",
+          "aliases": ["Köln"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "SV Werder Bremen",
+          "aliases": ["Werder Bremen", "Werder", "Bremen"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "VfL Wolfsburg",
+          "aliases": ["Wolfsburg"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "1. FC Heidenheim",
+          "aliases": ["Heidenheim"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "FC St. Pauli",
+          "aliases": ["St. Pauli"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "FC Schalke 04",
+          "aliases": ["Schalke 04", "Schalke"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "SV Elversberg",
+          "aliases": ["Elversberg"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "SC Paderborn 07",
+          "aliases": ["SC Paderborn", "Paderborn"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Hannover 96",
+          "aliases": ["Hannover"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "SV Darmstadt 98",
+          "aliases": ["Darmstadt 98", "Darmstadt"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "1. FC Kaiserslautern",
+          "aliases": ["Kaiserslautern", "FCK"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Hertha BSC",
+          "aliases": ["Hertha"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "1. FC Nürnberg",
+          "aliases": ["Nürnberg"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "VfL Bochum",
+          "aliases": ["Bochum"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Karlsruher SC",
+          "aliases": ["KSC", "Karlsruhe"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "Dynamo Dresden",
+          "aliases": ["Dresden"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a30",
+          "text": "Holstein Kiel",
+          "aliases": ["Kiel"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a31",
+          "text": "Arminia Bielefeld",
+          "aliases": ["Bielefeld"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a32",
+          "text": "1. FC Magdeburg",
+          "aliases": ["Magdeburg"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a33",
+          "text": "Eintracht Braunschweig",
+          "aliases": ["Braunschweig"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a34",
+          "text": "SpVgg Greuther Fürth",
+          "aliases": ["Greuther Fürth", "Fürth"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a35",
+          "text": "Fortuna Düsseldorf",
+          "aliases": ["Düsseldorf"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a36",
+          "text": "Preußen Münster",
+          "aliases": ["Münster"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "sp-wm-2022-teilnehmer",
+      "prompt": "Nenne die 32 Nationalmannschaften, die an der Fußball-WM 2022 in Katar teilnahmen.",
+      "category": "Fußball",
+      "description": null,
+      "hints": [],
+      "source": "FIFA, FIFA World Cup Qatar 2022 – Teams (fifa.com)",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Katar",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Ecuador",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Senegal",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Niederlande",
+          "aliases": ["Holland"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "England",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Iran",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "USA",
+          "aliases": ["Vereinigte Staaten"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Wales",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Argentinien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Saudi-Arabien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Mexiko",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Polen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Frankreich",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Australien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Dänemark",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Tunesien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Spanien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Costa Rica",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Deutschland",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Japan",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Belgien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Kanada",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Marokko",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Kroatien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Brasilien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Serbien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Schweiz",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Kamerun",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "Portugal",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a30",
+          "text": "Ghana",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a31",
+          "text": "Uruguay",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a32",
+          "text": "Südkorea",
+          "aliases": ["Korea"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "sp-em-2024-teilnehmer",
+      "prompt": "Nenne die 24 Nationalmannschaften, die an der Fußball-Europameisterschaft 2024 in Deutschland teilnahmen.",
+      "category": "Fußball",
+      "description": null,
+      "hints": [],
+      "source": "UEFA, UEFA EURO 2024 – Teams (uefa.com)",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Deutschland",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Schottland",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Ungarn",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Schweiz",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Spanien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Kroatien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Italien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Albanien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Slowenien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Dänemark",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Serbien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "England",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Polen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Niederlande",
+          "aliases": ["Holland"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Österreich",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Frankreich",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Belgien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Slowakei",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Rumänien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Ukraine",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Türkei",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Georgien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Portugal",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Tschechien",
+          "aliases": ["Tschechische Republik"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "sp-landesmeister-cl-sieger",
+      "prompt": "Nenne die 24 Vereine, die den Europapokal der Landesmeister bzw. die UEFA Champions League gewonnen haben (1956–2025).",
+      "category": "Fußball",
+      "description": "Berücksichtigt sind alle Endspiele bis einschließlich 2025 (Sieger 2025: Paris Saint-Germain).",
+      "hints": [],
+      "source": "UEFA, European Champion Clubs' Cup / UEFA Champions League – Sieger (uefa.com); Wikipedia, Liste der Endspiele im Europapokal der Landesmeister und der UEFA Champions League",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Real Madrid",
+          "aliases": ["Real"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "AC Mailand",
+          "aliases": ["AC Milan"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "FC Bayern München",
+          "aliases": ["Bayern München", "Bayern"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "FC Liverpool",
+          "aliases": ["Liverpool"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "FC Barcelona",
+          "aliases": ["Barcelona", "Barça"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Ajax Amsterdam",
+          "aliases": ["Ajax"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Inter Mailand",
+          "aliases": ["Inter", "Internazionale"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Manchester United",
+          "aliases": ["Man United"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Juventus Turin",
+          "aliases": ["Juventus", "Juve"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Benfica Lissabon",
+          "aliases": ["Benfica"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "FC Chelsea",
+          "aliases": ["Chelsea"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Nottingham Forest",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "FC Porto",
+          "aliases": ["Porto"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Celtic Glasgow",
+          "aliases": ["Celtic"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Hamburger SV",
+          "aliases": ["HSV"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Steaua Bukarest",
+          "aliases": ["Steaua"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Olympique Marseille",
+          "aliases": ["Marseille"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Feyenoord Rotterdam",
+          "aliases": ["Feyenoord"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Aston Villa",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "PSV Eindhoven",
+          "aliases": ["PSV"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Roter Stern Belgrad",
+          "aliases": ["Roter Stern"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Borussia Dortmund",
+          "aliases": ["BVB", "Dortmund"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Manchester City",
+          "aliases": ["Man City"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Paris Saint-Germain",
+          "aliases": ["PSG", "Paris St. Germain"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "sp-wm-kader-2014",
+      "prompt": "Nenne die 23 Spieler des deutschen Kaders bei der Fußball-WM 2014 in Brasilien.",
+      "category": "Fußball",
+      "description": "Endgültiger Kader; Shkodran Mustafi rückte für den verletzten Marco Reus nach.",
+      "hints": [],
+      "source": "DFB, WM-Kader 2014 (dfb.de); FIFA, 2014 FIFA World Cup Brazil – Squad Germany",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Manuel Neuer",
+          "aliases": ["Neuer"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Roman Weidenfeller",
+          "aliases": ["Weidenfeller"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Ron-Robert Zieler",
+          "aliases": ["Zieler"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Philipp Lahm",
+          "aliases": ["Lahm"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Jérôme Boateng",
+          "aliases": ["Boateng"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Mats Hummels",
+          "aliases": ["Hummels"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Per Mertesacker",
+          "aliases": ["Mertesacker"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Benedikt Höwedes",
+          "aliases": ["Höwedes"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Erik Durm",
+          "aliases": ["Durm"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Kevin Großkreutz",
+          "aliases": ["Großkreutz"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Matthias Ginter",
+          "aliases": ["Ginter"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Shkodran Mustafi",
+          "aliases": ["Mustafi"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Bastian Schweinsteiger",
+          "aliases": ["Schweinsteiger"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Toni Kroos",
+          "aliases": ["Kroos"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Sami Khedira",
+          "aliases": ["Khedira"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Mesut Özil",
+          "aliases": ["Özil"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Mario Götze",
+          "aliases": ["Götze"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "André Schürrle",
+          "aliases": ["Schürrle"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Julian Draxler",
+          "aliases": ["Draxler"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Christoph Kramer",
+          "aliases": ["Kramer"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Thomas Müller",
+          "aliases": ["Müller"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Lukas Podolski",
+          "aliases": ["Podolski"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Miroslav Klose",
+          "aliases": ["Klose"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "sp-f1-weltmeister",
+      "prompt": "Nenne die 35 Fahrer, die Formel-1-Weltmeister geworden sind (1950–2025).",
+      "category": "Motorsport",
+      "description": "Fahrerweltmeister bis einschließlich 2025 (Lando Norris). Bei Hill und Rosberg ist der Vorname nötig.",
+      "hints": [],
+      "source": "FIA / Formula 1, World Champions (formula1.com); Wikipedia, Liste der Formel-1-Weltmeister",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Giuseppe Farina",
+          "aliases": ["Nino Farina", "Farina"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Juan Manuel Fangio",
+          "aliases": ["Fangio"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Alberto Ascari",
+          "aliases": ["Ascari"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Mike Hawthorn",
+          "aliases": ["Hawthorn"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Jack Brabham",
+          "aliases": ["Brabham"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Phil Hill",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Graham Hill",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Jim Clark",
+          "aliases": ["Clark"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "John Surtees",
+          "aliases": ["Surtees"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Denis Hulme",
+          "aliases": ["Denny Hulme", "Hulme"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Jackie Stewart",
+          "aliases": ["Stewart"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Jochen Rindt",
+          "aliases": ["Rindt"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Emerson Fittipaldi",
+          "aliases": ["Fittipaldi"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Niki Lauda",
+          "aliases": ["Lauda"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "James Hunt",
+          "aliases": ["Hunt"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Mario Andretti",
+          "aliases": ["Andretti"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Jody Scheckter",
+          "aliases": ["Scheckter"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Alan Jones",
+          "aliases": ["Jones"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Nelson Piquet",
+          "aliases": ["Piquet"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Keke Rosberg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Alain Prost",
+          "aliases": ["Prost"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Ayrton Senna",
+          "aliases": ["Senna"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Nigel Mansell",
+          "aliases": ["Mansell"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Michael Schumacher",
+          "aliases": ["Schumacher"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Damon Hill",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Jacques Villeneuve",
+          "aliases": ["Villeneuve"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Mika Häkkinen",
+          "aliases": ["Häkkinen"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Fernando Alonso",
+          "aliases": ["Alonso"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "Kimi Räikkönen",
+          "aliases": ["Räikkönen"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a30",
+          "text": "Lewis Hamilton",
+          "aliases": ["Hamilton"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a31",
+          "text": "Jenson Button",
+          "aliases": ["Button"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a32",
+          "text": "Sebastian Vettel",
+          "aliases": ["Vettel"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a33",
+          "text": "Nico Rosberg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a34",
+          "text": "Max Verstappen",
+          "aliases": ["Verstappen"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a35",
+          "text": "Lando Norris",
+          "aliases": ["Norris"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "sp-wimbledon-herren",
+      "prompt": "Nenne die 23 Spieler, die in der Open Era das Herreneinzel in Wimbledon gewonnen haben (1968–2025).",
+      "category": "Tennis",
+      "description": "Turniere 1968 bis 2025 (2020 ausgefallen); Sieger 2025: Jannik Sinner.",
+      "hints": [],
+      "source": "The All England Lawn Tennis Club, Wimbledon – Gentlemen's Singles Champions (wimbledon.com)",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Rod Laver",
+          "aliases": ["Laver"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "John Newcombe",
+          "aliases": ["Newcombe"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Stan Smith",
+          "aliases": ["Smith"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Jan Kodeš",
+          "aliases": ["Kodeš"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Jimmy Connors",
+          "aliases": ["Connors"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Arthur Ashe",
+          "aliases": ["Ashe"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Björn Borg",
+          "aliases": ["Borg"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "John McEnroe",
+          "aliases": ["McEnroe"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Boris Becker",
+          "aliases": ["Becker"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Pat Cash",
+          "aliases": ["Cash"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Stefan Edberg",
+          "aliases": ["Edberg"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Michael Stich",
+          "aliases": ["Stich"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Andre Agassi",
+          "aliases": ["Agassi"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Pete Sampras",
+          "aliases": ["Sampras"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Richard Krajicek",
+          "aliases": ["Krajicek"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Goran Ivanišević",
+          "aliases": ["Ivanišević"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Lleyton Hewitt",
+          "aliases": ["Hewitt"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Roger Federer",
+          "aliases": ["Federer"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Rafael Nadal",
+          "aliases": ["Nadal"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Novak Djokovic",
+          "aliases": ["Djokovic", "Đoković"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Andy Murray",
+          "aliases": ["Murray"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Carlos Alcaraz",
+          "aliases": ["Alcaraz"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Jannik Sinner",
+          "aliases": ["Sinner"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "sp-nba-teams",
+      "prompt": "Nenne die 30 Teams der NBA (Stand Saison 2026/27).",
+      "category": "Basketball",
+      "description": null,
+      "hints": [],
+      "source": "National Basketball Association, Teams (nba.com/teams), Stand 2026",
+      "asOf": "2026-10-01",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Atlanta Hawks",
+          "aliases": ["Hawks"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Boston Celtics",
+          "aliases": ["Celtics"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Brooklyn Nets",
+          "aliases": ["Nets"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Charlotte Hornets",
+          "aliases": ["Hornets"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Chicago Bulls",
+          "aliases": ["Bulls"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Cleveland Cavaliers",
+          "aliases": ["Cavaliers", "Cavs"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Dallas Mavericks",
+          "aliases": ["Mavericks", "Mavs"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Denver Nuggets",
+          "aliases": ["Nuggets"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Detroit Pistons",
+          "aliases": ["Pistons"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Golden State Warriors",
+          "aliases": ["Warriors"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Houston Rockets",
+          "aliases": ["Rockets"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Indiana Pacers",
+          "aliases": ["Pacers"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Los Angeles Clippers",
+          "aliases": ["LA Clippers", "Clippers"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Los Angeles Lakers",
+          "aliases": ["LA Lakers", "Lakers"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Memphis Grizzlies",
+          "aliases": ["Grizzlies"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Miami Heat",
+          "aliases": ["Heat"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Milwaukee Bucks",
+          "aliases": ["Bucks"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Minnesota Timberwolves",
+          "aliases": ["Timberwolves"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "New Orleans Pelicans",
+          "aliases": ["Pelicans"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "New York Knicks",
+          "aliases": ["Knicks"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Oklahoma City Thunder",
+          "aliases": ["Thunder"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Orlando Magic",
+          "aliases": ["Magic"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Philadelphia 76ers",
+          "aliases": ["76ers", "Sixers"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Phoenix Suns",
+          "aliases": ["Suns"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Portland Trail Blazers",
+          "aliases": ["Trail Blazers", "Blazers"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Sacramento Kings",
+          "aliases": ["Kings"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "San Antonio Spurs",
+          "aliases": ["Spurs"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Toronto Raptors",
+          "aliases": ["Raptors"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "Utah Jazz",
+          "aliases": ["Jazz"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a30",
+          "text": "Washington Wizards",
+          "aliases": ["Wizards"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "sp-nfl-teams",
+      "prompt": "Nenne die 32 Teams der NFL (Stand Saison 2026).",
+      "category": "American Football",
+      "description": null,
+      "hints": [],
+      "source": "National Football League, Teams (nfl.com/teams), Stand 2026",
+      "asOf": "2026-09-01",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Arizona Cardinals",
+          "aliases": ["Cardinals"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Atlanta Falcons",
+          "aliases": ["Falcons"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Baltimore Ravens",
+          "aliases": ["Ravens"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Buffalo Bills",
+          "aliases": ["Bills"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Carolina Panthers",
+          "aliases": ["Panthers"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Chicago Bears",
+          "aliases": ["Bears"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Cincinnati Bengals",
+          "aliases": ["Bengals"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Cleveland Browns",
+          "aliases": ["Browns"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Dallas Cowboys",
+          "aliases": ["Cowboys"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Denver Broncos",
+          "aliases": ["Broncos"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Detroit Lions",
+          "aliases": ["Lions"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Green Bay Packers",
+          "aliases": ["Packers"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Houston Texans",
+          "aliases": ["Texans"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Indianapolis Colts",
+          "aliases": ["Colts"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Jacksonville Jaguars",
+          "aliases": ["Jaguars"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Kansas City Chiefs",
+          "aliases": ["Chiefs"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Las Vegas Raiders",
+          "aliases": ["Raiders"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Los Angeles Chargers",
+          "aliases": ["Chargers"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Los Angeles Rams",
+          "aliases": ["Rams"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Miami Dolphins",
+          "aliases": ["Dolphins"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Minnesota Vikings",
+          "aliases": ["Vikings"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "New England Patriots",
+          "aliases": ["Patriots"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "New Orleans Saints",
+          "aliases": ["Saints"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "New York Giants",
+          "aliases": ["Giants"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "New York Jets",
+          "aliases": ["Jets"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Philadelphia Eagles",
+          "aliases": ["Eagles"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Pittsburgh Steelers",
+          "aliases": ["Steelers"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "San Francisco 49ers",
+          "aliases": ["49ers", "Niners"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "Seattle Seahawks",
+          "aliases": ["Seahawks"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a30",
+          "text": "Tampa Bay Buccaneers",
+          "aliases": ["Buccaneers", "Bucs"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a31",
+          "text": "Tennessee Titans",
+          "aliases": ["Titans"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a32",
+          "text": "Washington Commanders",
+          "aliases": ["Commanders"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "sp-monopoly-felder",
+      "prompt": "Nenne die 28 kaufbaren Felder der klassischen deutschen Ausgabe des Brettspiels Monopoly (22 Straßen, 4 Bahnhöfe, 2 Werke).",
+      "category": "Brettspiele",
+      "description": "Klassische deutsche Ausgabe mit DM/Euro-Spielplan von Badstraße bis Schlossallee; Sonder- und Städteeditionen zählen nicht.",
+      "hints": [],
+      "source": "Spielplan der klassischen deutschen Monopoly-Ausgabe (Hasbro/Parker); Wikipedia, Monopoly (Spielfelder der deutschen Ausgabe)",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Badstraße",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Turmstraße",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Chausseestraße",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Elisenstraße",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Poststraße",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Seestraße",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Hafenstraße",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Neue Straße",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Münchner Straße",
+          "aliases": ["Münchener Straße"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Wiener Straße",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Berliner Straße",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Theaterstraße",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Museumstraße",
+          "aliases": ["Museumsstraße"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Opernplatz",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Lessingstraße",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Schillerstraße",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Goethestraße",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Rathausplatz",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Hauptstraße",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Bahnhofstraße",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Parkstraße",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Schlossallee",
+          "aliases": ["Schloßallee"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Südbahnhof",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Westbahnhof",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Nordbahnhof",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Hauptbahnhof",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Elektrizitätswerk",
+          "aliases": ["E-Werk"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Wasserwerk",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    }
+  ]
+}

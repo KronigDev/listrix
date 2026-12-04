@@ -1,0 +1,2242 @@
+{
+  "format": "listrix.question-set",
+  "version": 1,
+  "title": "Große Listen: Geschichte",
+  "description": "Große Listen aus der Geschichte: Bundesstaaten des Kaiserreichs, Kanzler und Bundespräsidenten, US-Präsidenten und Vizepräsidenten, britische Premierminister, Apollo-Astronauten, KSZE, NATO, UNO und die Nachfolgestaaten von 1991–1993.",
+  "category": "Geschichte",
+  "difficulty": "hard",
+  "tags": ["Große Listen", "Geschichte", "Politik", "Zeitgeschichte", "Deutschland", "USA", "Europa"],
+  "language": "de",
+  "questions": [
+    {
+      "id": "ge-kaiserreich-bundesstaaten",
+      "prompt": "Nenne die 25 Bundesstaaten des Deutschen Kaiserreichs (1871–1918).",
+      "category": "Deutsches Kaiserreich",
+      "description": "4 Königreiche, 6 Großherzogtümer, 5 Herzogtümer, 7 Fürstentümer und 3 Freie Städte. Das Reichsland Elsaß-Lothringen war kein Bundesstaat.",
+      "hints": ["Drei der Bundesstaaten waren Freie Hansestädte."],
+      "source": "Verfassung des Deutschen Reiches von 1871, Art. 6; Wikipedia, Liste der Bundesstaaten des Deutschen Kaiserreichs",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Preußen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Bayern",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Sachsen",
+          "aliases": ["Königreich Sachsen"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Württemberg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Baden",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Hessen",
+          "aliases": ["Hessen-Darmstadt", "Großherzogtum Hessen"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Mecklenburg-Schwerin",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Mecklenburg-Strelitz",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Oldenburg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Sachsen-Weimar-Eisenach",
+          "aliases": ["Sachsen-Weimar"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Anhalt",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Braunschweig",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Sachsen-Altenburg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Sachsen-Coburg und Gotha",
+          "aliases": ["Sachsen-Coburg-Gotha"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Sachsen-Meiningen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Lippe",
+          "aliases": ["Lippe-Detmold"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Reuß ältere Linie",
+          "aliases": ["Reuß-Greiz"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Reuß jüngere Linie",
+          "aliases": ["Reuß-Gera"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Schaumburg-Lippe",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Schwarzburg-Rudolstadt",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Schwarzburg-Sondershausen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Waldeck",
+          "aliases": ["Waldeck-Pyrmont"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Bremen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Hamburg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Lübeck",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "ge-us-praesidenten",
+      "prompt": "Nenne die 45 Personen, die bisher Präsident der USA waren (Stand 2026).",
+      "category": "USA",
+      "description": "Grover Cleveland (22. und 24.) und Donald Trump (45. und 47.) amtierten zweimal nicht hintereinander und zählen je einmal. Bei gleichen Nachnamen (Adams, Harrison, Johnson, Roosevelt, Bush) ist der Vorname nötig.",
+      "hints": [],
+      "source": "The White House, Presidents (whitehouse.gov); Wikipedia, Liste der Präsidenten der Vereinigten Staaten, Stand 2026",
+      "asOf": "2026-12-01",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "George Washington",
+          "aliases": ["Washington"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "John Adams",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Thomas Jefferson",
+          "aliases": ["Jefferson"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "James Madison",
+          "aliases": ["Madison"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "James Monroe",
+          "aliases": ["Monroe"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "John Quincy Adams",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Andrew Jackson",
+          "aliases": ["Jackson"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Martin Van Buren",
+          "aliases": ["Van Buren"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "William Henry Harrison",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "John Tyler",
+          "aliases": ["Tyler"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "James K. Polk",
+          "aliases": ["James Polk", "Polk"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Zachary Taylor",
+          "aliases": ["Taylor"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Millard Fillmore",
+          "aliases": ["Fillmore"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Franklin Pierce",
+          "aliases": ["Pierce"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "James Buchanan",
+          "aliases": ["Buchanan"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Abraham Lincoln",
+          "aliases": ["Lincoln"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Andrew Johnson",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Ulysses S. Grant",
+          "aliases": ["Ulysses Grant", "Grant"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Rutherford B. Hayes",
+          "aliases": ["Rutherford Hayes", "Hayes"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "James A. Garfield",
+          "aliases": ["James Garfield", "Garfield"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Chester A. Arthur",
+          "aliases": ["Chester Arthur", "Arthur"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Grover Cleveland",
+          "aliases": ["Cleveland"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Benjamin Harrison",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "William McKinley",
+          "aliases": ["McKinley"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Theodore Roosevelt",
+          "aliases": ["Teddy Roosevelt"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "William Howard Taft",
+          "aliases": ["Taft"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Woodrow Wilson",
+          "aliases": ["Wilson"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Warren G. Harding",
+          "aliases": ["Warren Harding", "Harding"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "Calvin Coolidge",
+          "aliases": ["Coolidge"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a30",
+          "text": "Herbert Hoover",
+          "aliases": ["Hoover"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a31",
+          "text": "Franklin D. Roosevelt",
+          "aliases": ["Franklin Delano Roosevelt", "FDR"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a32",
+          "text": "Harry S. Truman",
+          "aliases": ["Harry Truman", "Truman"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a33",
+          "text": "Dwight D. Eisenhower",
+          "aliases": ["Dwight Eisenhower", "Eisenhower"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a34",
+          "text": "John F. Kennedy",
+          "aliases": ["John Kennedy", "Kennedy", "JFK"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a35",
+          "text": "Lyndon B. Johnson",
+          "aliases": ["Lyndon Johnson", "LBJ"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a36",
+          "text": "Richard Nixon",
+          "aliases": ["Nixon"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a37",
+          "text": "Gerald Ford",
+          "aliases": ["Ford"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a38",
+          "text": "Jimmy Carter",
+          "aliases": ["Carter"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a39",
+          "text": "Ronald Reagan",
+          "aliases": ["Reagan"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a40",
+          "text": "George H. W. Bush",
+          "aliases": ["Bush senior"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a41",
+          "text": "Bill Clinton",
+          "aliases": ["Clinton"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a42",
+          "text": "George W. Bush",
+          "aliases": ["Bush junior"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a43",
+          "text": "Barack Obama",
+          "aliases": ["Obama"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a44",
+          "text": "Donald Trump",
+          "aliases": ["Trump"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a45",
+          "text": "Joe Biden",
+          "aliases": ["Biden"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "ge-britische-premiers",
+      "prompt": "Nenne die 27 Personen, die zwischen 1900 und 2024 Premierminister des Vereinigten Königreichs waren.",
+      "category": "Großbritannien",
+      "description": "Lord Salisbury war 1900 bereits im Amt und zählt mit; Keir Starmer trat sein Amt im Juli 2024 an.",
+      "hints": [],
+      "source": "GOV.UK, Past Prime Ministers; Wikipedia, Liste der Premierminister des Vereinigten Königreichs",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Lord Salisbury",
+          "aliases": ["Salisbury", "Robert Gascoyne-Cecil"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Arthur Balfour",
+          "aliases": ["Balfour"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Henry Campbell-Bannerman",
+          "aliases": ["Campbell-Bannerman"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "H. H. Asquith",
+          "aliases": ["Herbert Henry Asquith", "Asquith"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "David Lloyd George",
+          "aliases": ["Lloyd George"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Bonar Law",
+          "aliases": ["Andrew Bonar Law"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Stanley Baldwin",
+          "aliases": ["Baldwin"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Ramsay MacDonald",
+          "aliases": ["MacDonald"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Neville Chamberlain",
+          "aliases": ["Chamberlain"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Winston Churchill",
+          "aliases": ["Churchill"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Clement Attlee",
+          "aliases": ["Attlee"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Anthony Eden",
+          "aliases": ["Eden"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Harold Macmillan",
+          "aliases": ["Macmillan"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Alec Douglas-Home",
+          "aliases": ["Douglas-Home"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Harold Wilson",
+          "aliases": ["Wilson"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Edward Heath",
+          "aliases": ["Ted Heath", "Heath"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "James Callaghan",
+          "aliases": ["Callaghan"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Margaret Thatcher",
+          "aliases": ["Thatcher"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "John Major",
+          "aliases": ["Major"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Tony Blair",
+          "aliases": ["Blair"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Gordon Brown",
+          "aliases": ["Brown"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "David Cameron",
+          "aliases": ["Cameron"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Theresa May",
+          "aliases": ["May"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Boris Johnson",
+          "aliases": ["Johnson"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Liz Truss",
+          "aliases": ["Truss"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Rishi Sunak",
+          "aliases": ["Sunak"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Keir Starmer",
+          "aliases": ["Starmer"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "ge-nachfolgestaaten",
+      "prompt": "Nenne die 23 heutigen UN-Mitgliedstaaten, die aus dem Zerfall der Sowjetunion, Jugoslawiens und der Tschechoslowakei hervorgingen.",
+      "category": "Zeitgeschichte",
+      "description": "15 aus der Sowjetunion, 6 aus Jugoslawien, 2 aus der Tschechoslowakei. Kosovo ist kein UN-Mitglied und zählt nicht.",
+      "hints": [],
+      "source": "Wikipedia, Zerfall der Sowjetunion, Zerfall Jugoslawiens und Auflösung der Tschechoslowakei; UN-Mitgliederliste",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Russland",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Ukraine",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Belarus",
+          "aliases": ["Weißrussland"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Moldau",
+          "aliases": ["Moldawien", "Republik Moldau"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Estland",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Lettland",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Litauen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Georgien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Armenien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Aserbaidschan",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Kasachstan",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Usbekistan",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Turkmenistan",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Kirgisistan",
+          "aliases": ["Kirgistan"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Tadschikistan",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Slowenien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Kroatien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Bosnien und Herzegowina",
+          "aliases": ["Bosnien"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Serbien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Montenegro",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Nordmazedonien",
+          "aliases": ["Mazedonien"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Tschechien",
+          "aliases": ["Tschechische Republik"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Slowakei",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "ge-ksze-schlussakte",
+      "prompt": "Nenne die 35 Staaten, die 1975 die KSZE-Schlussakte von Helsinki unterzeichneten.",
+      "category": "Kalter Krieg",
+      "description": "Alle europäischen Staaten außer Albanien und Andorra sowie die USA und Kanada.",
+      "hints": ["Von den europäischen Staaten fehlte nur Albanien (und Andorra)."],
+      "source": "OSZE, Schlussakte von Helsinki (1. August 1975), Unterzeichnerstaaten (osce.org)",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Belgien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Bulgarien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Dänemark",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Bundesrepublik Deutschland",
+          "aliases": ["BRD", "Westdeutschland"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Deutsche Demokratische Republik",
+          "aliases": ["DDR", "Ostdeutschland"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Finnland",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Frankreich",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Griechenland",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Heiliger Stuhl",
+          "aliases": ["Vatikan", "Vatikanstadt"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Irland",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Island",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Italien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Jugoslawien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Liechtenstein",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Luxemburg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Malta",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Monaco",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Niederlande",
+          "aliases": ["Holland"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Norwegen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Österreich",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Polen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Portugal",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Rumänien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "San Marino",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Schweden",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Schweiz",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Sowjetunion",
+          "aliases": ["UdSSR"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Spanien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "Tschechoslowakei",
+          "aliases": ["ČSSR"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a30",
+          "text": "Türkei",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a31",
+          "text": "Ungarn",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a32",
+          "text": "Vereinigtes Königreich",
+          "aliases": ["Großbritannien", "UK"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a33",
+          "text": "Zypern",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a34",
+          "text": "Kanada",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a35",
+          "text": "Vereinigte Staaten",
+          "aliases": ["USA", "Vereinigte Staaten von Amerika"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "ge-apollo-mondfahrer",
+      "prompt": "Nenne die 24 Apollo-Astronauten, die zum Mond flogen (Apollo 8 und Apollo 10 bis 17).",
+      "category": "Raumfahrt",
+      "description": "Neun Flüge mit je drei Astronauten; Lovell, Young und Cernan flogen zweimal und zählen einmal. Spätere Missionen (Artemis) zählen nicht.",
+      "hints": [],
+      "source": "NASA History Office, Apollo Missions (nasa.gov); Wikipedia, Liste der Menschen, die zum Mond geflogen sind",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Frank Borman",
+          "aliases": ["Borman"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Jim Lovell",
+          "aliases": ["James Lovell", "Lovell"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "William Anders",
+          "aliases": ["Bill Anders", "Anders"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Thomas Stafford",
+          "aliases": ["Tom Stafford", "Stafford"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "John Young",
+          "aliases": ["Young"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Eugene Cernan",
+          "aliases": ["Gene Cernan", "Cernan"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Neil Armstrong",
+          "aliases": ["Armstrong"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Michael Collins",
+          "aliases": ["Collins"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Buzz Aldrin",
+          "aliases": ["Edwin Aldrin", "Aldrin"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Pete Conrad",
+          "aliases": ["Charles Conrad", "Conrad"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Richard Gordon",
+          "aliases": ["Dick Gordon", "Gordon"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Alan Bean",
+          "aliases": ["Bean"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Jack Swigert",
+          "aliases": ["John Swigert", "Swigert"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Fred Haise",
+          "aliases": ["Haise"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Alan Shepard",
+          "aliases": ["Shepard"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Stuart Roosa",
+          "aliases": ["Roosa"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Edgar Mitchell",
+          "aliases": ["Mitchell"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "David Scott",
+          "aliases": ["Dave Scott", "Scott"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Alfred Worden",
+          "aliases": ["Al Worden", "Worden"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "James Irwin",
+          "aliases": ["Jim Irwin", "Irwin"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Ken Mattingly",
+          "aliases": ["Thomas Kenneth Mattingly", "Mattingly"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Charles Duke",
+          "aliases": ["Charlie Duke", "Duke"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Ronald Evans",
+          "aliases": ["Ron Evans", "Evans"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Harrison Schmitt",
+          "aliases": ["Schmitt"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "ge-kanzler-und-bundespraesidenten",
+      "prompt": "Nenne alle 22 Bundeskanzler und Bundespräsidenten der Bundesrepublik Deutschland (Stand 2026).",
+      "category": "Bundesrepublik",
+      "description": "10 Bundeskanzler und 12 Bundespräsidenten; nur gewählte Amtsinhaber, keine kommissarischen Vertreter.",
+      "hints": [],
+      "source": "Bundesregierung, Bundeskanzler seit 1949 (bundesregierung.de); Bundespräsidialamt, Bundespräsidenten seit 1949 (bundespraesident.de), Stand 2026",
+      "asOf": "2026-12-01",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Konrad Adenauer",
+          "aliases": ["Adenauer"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Ludwig Erhard",
+          "aliases": ["Erhard"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Kurt Georg Kiesinger",
+          "aliases": ["Kiesinger"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Willy Brandt",
+          "aliases": ["Brandt"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Helmut Schmidt",
+          "aliases": ["Schmidt"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Helmut Kohl",
+          "aliases": ["Kohl"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Gerhard Schröder",
+          "aliases": ["Schröder"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Angela Merkel",
+          "aliases": ["Merkel"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Olaf Scholz",
+          "aliases": ["Scholz"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Friedrich Merz",
+          "aliases": ["Merz"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Theodor Heuss",
+          "aliases": ["Heuss"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Heinrich Lübke",
+          "aliases": ["Lübke"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Gustav Heinemann",
+          "aliases": ["Heinemann"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Walter Scheel",
+          "aliases": ["Scheel"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Karl Carstens",
+          "aliases": ["Carstens"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Richard von Weizsäcker",
+          "aliases": ["Weizsäcker"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Roman Herzog",
+          "aliases": ["Herzog"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Johannes Rau",
+          "aliases": ["Rau"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Horst Köhler",
+          "aliases": ["Köhler"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Christian Wulff",
+          "aliases": ["Wulff"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Joachim Gauck",
+          "aliases": ["Gauck"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Frank-Walter Steinmeier",
+          "aliases": ["Steinmeier"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "ge-nato-beitritte",
+      "prompt": "Nenne die 20 Staaten, die der NATO nach ihrer Gründung 1949 beigetreten sind (Stand 2026).",
+      "category": "Kalter Krieg",
+      "description": "Beitritte von 1952 (Griechenland, Türkei) bis 2024 (Schweden).",
+      "hints": [],
+      "source": "NATO, Member countries – dates of accession (nato.int), Stand 2026",
+      "asOf": "2026-01-01",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Griechenland",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Türkei",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Deutschland",
+          "aliases": ["Bundesrepublik Deutschland", "Westdeutschland", "BRD"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "Spanien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Polen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Tschechien",
+          "aliases": ["Tschechische Republik"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Ungarn",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Bulgarien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Estland",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Lettland",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Litauen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Rumänien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Slowakei",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Slowenien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Albanien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Kroatien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Montenegro",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Nordmazedonien",
+          "aliases": ["Mazedonien"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Finnland",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Schweden",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "ge-us-vizepraesidenten",
+      "prompt": "Nenne die 50 Vizepräsidenten der USA (Stand 2026).",
+      "category": "USA",
+      "description": "Bei Richard M., Andrew und Lyndon B. Johnson ist der Vorname nötig.",
+      "hints": [],
+      "source": "U.S. Senate, Vice Presidents of the United States (senate.gov); Wikipedia, Liste der Vizepräsidenten der Vereinigten Staaten, Stand 2026",
+      "asOf": "2026-12-01",
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "John Adams",
+          "aliases": ["Adams"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Thomas Jefferson",
+          "aliases": ["Jefferson"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Aaron Burr",
+          "aliases": ["Burr"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "George Clinton",
+          "aliases": ["Clinton"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Elbridge Gerry",
+          "aliases": ["Gerry"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Daniel D. Tompkins",
+          "aliases": ["Daniel Tompkins", "Tompkins"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "John C. Calhoun",
+          "aliases": ["John Calhoun", "Calhoun"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Martin Van Buren",
+          "aliases": ["Van Buren"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Richard M. Johnson",
+          "aliases": ["Richard Mentor Johnson"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "John Tyler",
+          "aliases": ["Tyler"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "George M. Dallas",
+          "aliases": ["George Dallas", "Dallas"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Millard Fillmore",
+          "aliases": ["Fillmore"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "William R. King",
+          "aliases": ["William King", "King"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "John C. Breckinridge",
+          "aliases": ["John Breckinridge", "Breckinridge"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Hannibal Hamlin",
+          "aliases": ["Hamlin"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Andrew Johnson",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Schuyler Colfax",
+          "aliases": ["Colfax"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Henry Wilson",
+          "aliases": ["Wilson"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "William A. Wheeler",
+          "aliases": ["William Wheeler", "Wheeler"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Chester A. Arthur",
+          "aliases": ["Chester Arthur", "Arthur"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Thomas A. Hendricks",
+          "aliases": ["Thomas Hendricks", "Hendricks"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Levi P. Morton",
+          "aliases": ["Levi Morton", "Morton"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Adlai E. Stevenson",
+          "aliases": ["Adlai Stevenson", "Stevenson"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Garret Hobart",
+          "aliases": ["Hobart"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Theodore Roosevelt",
+          "aliases": ["Teddy Roosevelt", "Roosevelt"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Charles W. Fairbanks",
+          "aliases": ["Charles Fairbanks", "Fairbanks"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "James S. Sherman",
+          "aliases": ["James Sherman", "Sherman"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Thomas R. Marshall",
+          "aliases": ["Thomas Marshall", "Marshall"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "Calvin Coolidge",
+          "aliases": ["Coolidge"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a30",
+          "text": "Charles G. Dawes",
+          "aliases": ["Charles Dawes", "Dawes"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a31",
+          "text": "Charles Curtis",
+          "aliases": ["Curtis"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a32",
+          "text": "John Nance Garner",
+          "aliases": ["John Garner", "Garner"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a33",
+          "text": "Henry A. Wallace",
+          "aliases": ["Henry Wallace", "Wallace"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a34",
+          "text": "Harry S. Truman",
+          "aliases": ["Harry Truman", "Truman"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a35",
+          "text": "Alben W. Barkley",
+          "aliases": ["Alben Barkley", "Barkley"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a36",
+          "text": "Richard Nixon",
+          "aliases": ["Nixon"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a37",
+          "text": "Lyndon B. Johnson",
+          "aliases": ["Lyndon Johnson", "LBJ"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a38",
+          "text": "Hubert H. Humphrey",
+          "aliases": ["Hubert Humphrey", "Humphrey"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a39",
+          "text": "Spiro Agnew",
+          "aliases": ["Agnew"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a40",
+          "text": "Gerald Ford",
+          "aliases": ["Ford"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a41",
+          "text": "Nelson Rockefeller",
+          "aliases": ["Rockefeller"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a42",
+          "text": "Walter Mondale",
+          "aliases": ["Mondale"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a43",
+          "text": "George H. W. Bush",
+          "aliases": ["Bush"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a44",
+          "text": "Dan Quayle",
+          "aliases": ["Quayle"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a45",
+          "text": "Al Gore",
+          "aliases": ["Gore"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a46",
+          "text": "Dick Cheney",
+          "aliases": ["Cheney"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a47",
+          "text": "Joe Biden",
+          "aliases": ["Biden"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a48",
+          "text": "Mike Pence",
+          "aliases": ["Pence"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a49",
+          "text": "Kamala Harris",
+          "aliases": ["Harris"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a50",
+          "text": "JD Vance",
+          "aliases": ["J. D. Vance", "Vance"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    },
+    {
+      "id": "ge-un-gruender-ohne-amerika",
+      "prompt": "Nenne die 29 Gründungsmitglieder der Vereinten Nationen (1945), die nicht in Amerika liegen.",
+      "category": "Zeitgeschichte",
+      "description": "Von den 51 Gründungsmitgliedern lagen 22 in Amerika (alle 20 lateinamerikanischen Republiken, die USA und Kanada); gefragt sind die übrigen 29. Gemeint sind die Staaten in ihrer Bezeichnung von 1945.",
+      "hints": [],
+      "source": "Vereinte Nationen, Growth in United Nations membership – Original Members 1945 (un.org)",
+      "asOf": null,
+      "ordered": false,
+      "mediaRef": null,
+      "answers": [
+        {
+          "id": "a1",
+          "text": "Australien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a2",
+          "text": "Belgien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a3",
+          "text": "Belarus",
+          "aliases": ["Weißrussland", "Weißrussische SSR", "Belarussische SSR"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a4",
+          "text": "China",
+          "aliases": ["Republik China"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a5",
+          "text": "Dänemark",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a6",
+          "text": "Ägypten",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a7",
+          "text": "Äthiopien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a8",
+          "text": "Frankreich",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a9",
+          "text": "Griechenland",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a10",
+          "text": "Indien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a11",
+          "text": "Iran",
+          "aliases": ["Persien"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a12",
+          "text": "Irak",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a13",
+          "text": "Libanon",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a14",
+          "text": "Liberia",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a15",
+          "text": "Luxemburg",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a16",
+          "text": "Niederlande",
+          "aliases": ["Holland"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a17",
+          "text": "Neuseeland",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a18",
+          "text": "Norwegen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a19",
+          "text": "Philippinen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a20",
+          "text": "Polen",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a21",
+          "text": "Saudi-Arabien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a22",
+          "text": "Südafrika",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a23",
+          "text": "Syrien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a24",
+          "text": "Türkei",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a25",
+          "text": "Ukraine",
+          "aliases": ["Ukrainische SSR"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a26",
+          "text": "Sowjetunion",
+          "aliases": ["UdSSR"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a27",
+          "text": "Vereinigtes Königreich",
+          "aliases": ["Großbritannien", "UK"],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a28",
+          "text": "Jugoslawien",
+          "aliases": [],
+          "points": null,
+          "rank": null
+        },
+        {
+          "id": "a29",
+          "text": "Tschechoslowakei",
+          "aliases": ["ČSSR"],
+          "points": null,
+          "rank": null
+        }
+      ]
+    }
+  ]
+}
