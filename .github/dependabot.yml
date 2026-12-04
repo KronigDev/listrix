@@ -1,9 +1,11 @@
 # Abhängigkeitsüberwachung. Dependabot öffnet Pull Requests; gemergt wird erst nach grüner CI und Prüfung.
+# PRs gehen gegen `dev`; `main` wird nur per Merge aus `dev` aktualisiert (jeder Push auf `main` deployt).
 # Nach Updates von Laufzeitabhängigkeiten `pnpm run licenses` ausführen und THIRD_PARTY_LICENSES.md mitcommitten.
 version: 2
 updates:
   # pnpm-Workspace (Dependabot erkennt pnpm über pnpm-lock.yaml im Wurzelverzeichnis).
   - package-ecosystem: npm
+    target-branch: dev
     directory: /
     schedule:
       interval: weekly
@@ -19,6 +21,7 @@ updates:
         update-types: [minor, patch]
 
   - package-ecosystem: github-actions
+    target-branch: dev
     directory: /
     schedule:
       interval: weekly
@@ -33,6 +36,7 @@ updates:
   # wird per `FROM ${NODE_IMAGE}` verwendet; ob Dependabot diese Form erkennt, ist ungeprüft. Erscheinen keine
   # Update-PRs, Tag und Digest wie in docs/operations.md („Image-Versionen“) beschrieben von Hand pflegen.
   - package-ecosystem: docker
+    target-branch: dev
     directory: /docker
     schedule:
       interval: weekly
@@ -43,6 +47,7 @@ updates:
   # PostgreSQL-Image in compose.yaml. Major-Upgrades brauchen Dump und Restore (docs/operations.md) –
   # daher nur Minor- und Patch-Updates.
   - package-ecosystem: docker-compose
+    target-branch: dev
     directory: /
     schedule:
       interval: weekly

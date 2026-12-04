@@ -67,6 +67,8 @@ Keine Inhalte, Assets oder Marken anderer Quizshows.
   `feat(engine): stechrunde bei gleichstand`, `fix(server): …`, `docs: …`.
 - Vor jedem Commit müssen `pnpm typecheck`, `pnpm lint` und `pnpm test` grün sein; `pnpm format` formatiert mit
   Prettier (die CI prüft `pnpm format:check`).
+- **Branches:** Pull Requests gehen gegen `dev`. `main` enthält nur geprüfte Stände und wird per Merge aus `dev`
+  aktualisiert.
 - Ein Pull Request behandelt ein Thema. Beschreibe, was sich ändert und warum, und wie du es geprüft hast – nur
   tatsächlich ausgeführte Prüfungen angeben. Die Vorlage hilft dabei.
 - Nutzerrelevante Änderungen im Abschnitt `[Unreleased]` von [CHANGELOG.md](CHANGELOG.md) eintragen.
