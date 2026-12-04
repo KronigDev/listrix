@@ -42,6 +42,8 @@ Je Stand mit Befehl und tatsächlichem Ergebnis.
 - Image `docker/Dockerfile` (Node 26.14.0, Alpine 3.24, Digest), Stack `compose.yaml` (PostgreSQL 19.0, Digest),
   Entwicklungsdatenbank `compose.dev.yaml`, Ops-Skripte `scripts/ops/`, Workflows `.github/workflows/` (CI, Release,
   CodeQL, Deploy), Anleitung `docs/operations.md`.
+- Produktion: <https://listrix.kronig.net>, automatisches Deployment bei jedem Push auf `main` nach grüner CI
+  (Runner `listrix-prod`); Details in `docs/FINAL_REPORT.md`, „GitHub und Produktion“.
 - Datenbankrollen: Bootstrap-Superuser `postgres` nur für Initialisierung und Betriebsskripte; `listrix_owner`
   (Migration) und `listrix_app` (Laufzeit) ohne Superuser-Rechte.
 

@@ -105,4 +105,26 @@ erledigt markiert.
 
 ## GitHub und Produktion
 
-Wird nach dem ersten Push mit den tatsächlichen Ergebnissen der Workflows ergänzt.
+- **Repository:** <https://github.com/KronigDev/listrix>, öffentlich, Standard-Branch `main`, Entwicklung auf `dev`
+  (Pull Requests und Dependabot gegen `dev`). Beschreibung, Themen und Homepage gesetzt; Regel „main und dev
+  schützen“ verbietet Löschen und Force-Push. Workflows aus Forks brauchen immer eine Freigabe. Secret Scanning mit
+  Push-Schutz und Dependabot-Sicherheitsupdates sind aktiv.
+- **Workflows (2026-12-04):** Erster Push von `0df4154` auf `main`: CI grün (Node 24, Node 26, Docker-Image und
+  Compose-Smoke-Test, 2 min 22 s), CodeQL grün, Deploy grün (1 min 29 s). Auf `dev` ebenso CI und CodeQL grün.
+- **CodeQL-Befunde:** 5 Warnungen beim ersten Lauf. Behoben: Deploy holt nur noch `main` aus diesem Repository und
+  deployt ausschließlich den geprüften Commit; Lizenztabelle maskiert auch `\`; zwei Tests ohne unverankerte Regex
+  bzw. String-Ersetzung. Begründet geschlossen („won't fix“): Das Lasttest-Werkzeug schreibt absichtlich seine
+  Messergebnisse in eine Datei.
+- **Dependabot:** Zwei erste PRs (TypeScript 7, `@types/node` 26) begründet geschlossen; beide Major-Sprünge sind
+  in `.github/dependabot.yml` ausgenommen (TypeScript 7: siehe „Abweichungen“; Node-Typen bleiben auf der kleinsten
+  unterstützten Version 24).
+- **Produktion:** <https://listrix.kronig.net> – Proxmox-LXC mit Debian 13, 2 Kerne, 2 GB RAM, 16 GB Disk,
+  Docker 29.10 / Compose 5.8. Stack unter `/opt/listrix` (Dienstbenutzer `listrix` ohne Root, `.env` mit Rechten
+  0600 außerhalb des Checkouts), Speichergrenzen App 512 MB und Datenbank 768 MB; im Leerlauf gemessen 54 MB bzw.
+  57 MB. Der Reverse-Proxy (NPMplus) leitet mit TLS auf Port 8080 weiter, `TRUST_PROXY` steht auf genau dessen
+  Adresse. Selbst gehosteter Runner `listrix-prod` als systemd-Dienst; jeder Push auf `main` deployt nach grüner
+  CI automatisch.
+- **Geprüft über die öffentliche Adresse:** Startseite 200 mit gültigem Zertifikat, `/api/ready` →
+  `{"status":"ready"}`, HSTS-, CSP- und Frame-Header vorhanden, WebSocket-Verbindung (wss) erreicht die App und wird
+  ohne Anmeldung mit `UNAUTHORIZED` abgewiesen.
+- **Administrator:** bewusst nicht angelegt; die Einrichtung erfolgt durch den Betreiber mit dem Setup-Token.
