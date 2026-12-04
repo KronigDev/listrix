@@ -224,6 +224,8 @@ test('Tastatur: vom Start bis zur Spielerliste, Fokus immer sichtbar', async ({ 
   });
   const page = await ctx.newPage();
   await page.goto('/');
+  // Die Startseite kommt als eigener Chunk nach: erst tabben, wenn sie steht (sonst verlässt der Fokus die Seite).
+  await page.getByRole('textbox', { name: 'Raumcode' }).waitFor();
   const focusVisible = () =>
     page.evaluate(() => {
       const el = document.activeElement as HTMLElement | null;
