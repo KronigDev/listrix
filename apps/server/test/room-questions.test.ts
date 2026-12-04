@@ -184,8 +184,12 @@ describe('lobby changes, shuffling, set updates and restarts', () => {
       spectatorsEnabled: false,
     });
     await join(room.code);
-    // Bearbeiten vergibt neue Fragen-IDs; die neue Version enthält die Auswahl nicht mehr.
-    await replaceQuestions(t.db.db, actor(), own, await loadQuestions(t.db.db, own));
+    // Bearbeiten vergibt neue Fragen-IDs; die neue Version enthält die Auswahl nicht mehr. Ohne inhaltliche Änderung
+    // entstünde keine neue Version – daher wird eine Frage leicht umformuliert.
+    const edited = (await loadQuestions(t.db.db, own)).map((q, i) =>
+      i === 1 ? { ...q, prompt: `${q.prompt} (überarbeitet)` } : q,
+    );
+    await replaceQuestions(t.db.db, actor(), own, edited);
     await publishSet(t.db.db, actor(), own);
     expect(await publishedIds(own)).not.toContain(v1[4]);
     const r = await games.startGame(room.id);
