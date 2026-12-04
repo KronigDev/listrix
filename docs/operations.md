@@ -363,3 +363,25 @@ Bekannte Grenzen:
 - Die Passwörter stehen als Umgebungsvariablen in den Containern (`docker inspect` zeigt sie Nutzern mit Zugriff auf
   den Docker-Daemon). Wer Docker steuern darf, hat ohnehin vollen Zugriff auf den Host.
 - Der Healthcheck fragt `/api/ready` alle 15 s ab; diese Anfragen erscheinen bei `LOG_LEVEL=info` im Log.
+
+## Automatisches Deployment
+
+`.github/workflows/deploy.yml` aktualisiert eine Instanz bei jedem Push auf `main`, sobald die CI dafür grün ist. Er
+läuft auf einem selbst gehosteten GitHub-Runner auf dem Zielserver, nie für Pull Requests oder Forks.
+
+Einrichtung auf dem Server (Debian, Docker installiert):
+
+1. Dienstbenutzer ohne Root-Rechte, nur mit Docker-Zugriff:
+   `useradd --system --create-home --shell /bin/bash --groups docker listrix` und
+   `install -d -o listrix -g listrix -m 0750 /opt/listrix`.
+2. `/opt/listrix/.env` aus `.env.example` anlegen (Rechte `0600`, Eigentümer `listrix`). Sie liegt außerhalb des
+   Checkouts `/opt/listrix/app`, den der Workflow bei jedem Lauf neu setzt.
+3. Runner als `listrix` unter `/home/listrix/actions-runner` installieren und am Repository mit den Labels
+   `self-hosted,linux,listrix-prod` registrieren; als systemd-Dienst starten (`sudo ./svc.sh install listrix`,
+   `sudo ./svc.sh start`).
+4. Im Repository unter _Settings → Actions → General_ „Require approval for all external contributors“ wählen,
+   damit Workflows aus Forks nie ohne Freigabe laufen.
+
+Ein Lauf holt genau den Commit, für den die CI grün war, baut das Image, startet den Stack (`listrix-migrate` läuft
+vor der App), wartet auf `healthy` und prüft `/api/ready`. Schlägt etwas fehl, bleibt der Lauf rot und die Logs
+der App stehen im Lauf. Manuell lässt er sich über _Actions → Deploy → Run workflow_ auf `main` starten.

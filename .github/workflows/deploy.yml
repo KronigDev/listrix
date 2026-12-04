@@ -1,0 +1,70 @@
+# Produktiv-Deployment auf den eigenen Server über einen selbst gehosteten Runner (Label `listrix-prod`).
+# Läuft nur, nachdem die CI für einen Push auf `main` grün war – nie für Pull Requests oder Forks.
+# Server-Einrichtung: docs/operations.md, Abschnitt „Automatisches Deployment“.
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: >-
+      github.repository == 'KronigDev/listrix' && (
+        (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+        (github.event.workflow_run.conclusion == 'success' &&
+         github.event.workflow_run.event == 'push' &&
+         github.event.workflow_run.head_branch == 'main')
+      )
+    runs-on: [self-hosted, linux, listrix-prod]
+    environment:
+      name: production
+      url: https://listrix.kronig.net
+    timeout-minutes: 30
+    env:
+      APP_DIR: /opt/listrix/app
+      ENV_FILE: /opt/listrix/.env
+      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+    steps:
+      - name: Stand holen
+        run: |
+          set -euo pipefail
+          if [ ! -d "$APP_DIR/.git" ]; then
+            git clone --no-checkout "https://github.com/${GITHUB_REPOSITORY}.git" "$APP_DIR"
+          fi
+          cd "$APP_DIR"
+          git fetch --depth 1 origin "$SHA"
+          git checkout --force --detach FETCH_HEAD
+          git clean -ffdx
+          git log -1 --format='%h %s'
+
+      - name: Image bauen
+        working-directory: /opt/listrix/app
+        run: docker compose --env-file "$ENV_FILE" build listrix-app
+
+      - name: Migrieren und starten
+        working-directory: /opt/listrix/app
+        run: docker compose --env-file "$ENV_FILE" up -d --wait --wait-timeout 300
+
+      - name: Bereitschaft prüfen
+        run: |
+          for _ in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8080/api/ready; then echo; exit 0; fi
+            sleep 2
+          done
+          docker compose --env-file "$ENV_FILE" -f "$APP_DIR/compose.yaml" logs --tail 100 listrix-app
+          exit 1
+
+      - name: Alte Images entfernen
+        if: always()
+        run: docker image prune -f
