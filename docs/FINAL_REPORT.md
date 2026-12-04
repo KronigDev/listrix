@@ -141,3 +141,8 @@ Zurückgestellt (klein):
 - `.lx-on-board` definiert `--lx-border-state` und die Schild-Schatten nicht um – nur relevant, wenn später
   Eingabefelder in die blaue Kopfleiste kommen.
 - Kontrast des Auswahlrahmens auf aufgedeckten (blauen) Lösungszeilen im Steuerpult nicht eigens gemessen.
+
+Nachtrag: Diese Punkte und die zurückgestellten Kleinigkeiten aus Plan 3 sind inzwischen erledigt; Entscheidungen
+und Kosten stehen in `docs/decisions/plan-3-rulings.md` („Nacharbeit“). Bundle: Einstieg vorher 1.200 kB JS
+(369,6 kB gzip) in einem Chunk plus 5,4 MB Sourcemaps; jetzt lädt die Startseite rund 636 kB (≈ 205 kB gzip) in
+mehreren Chunks, größter Chunk 218 kB, keine Sourcemaps.

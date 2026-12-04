@@ -77,3 +77,30 @@
 - Leertaste scrollt das Steuerpult nie (preventDefault immer)
 - Ereignislog eines vorherigen Spiels bleibt nach gameId-Wechsel stehen
 - sessionStorage-Notizen bleiben nach „Verlassen“ liegen
+
+## Nacharbeit (zurückgestellte Punkte aus Plan 3 und Plan 5)
+
+Alle oben und in `docs/FINAL_REPORT.md` („Abschlussprüfung Plan 5“) zurückgestellten Punkte sind erledigt, jeweils mit
+Test, der vorher fehlschlug (Ausnahme: Grids in Flex-Zeilen – Layout, in jsdom nicht messbar).
+
+- Ruling: Übergangstabelle und Phasen liegen in `@listrix/shared` (reine Daten), die Engine re-exportiert sie mit
+  typseitiger Schlüsselprüfung; das Web importiert aus der Engine nur Typen (ESLint-Regel) — kein Engine-Laufzeitcode im
+  Bundle, keine doppelte Spiellogik — Kosten, falls falsch: eine Datei zurückverschieben.
+- Ruling: Routen je Bereich per `React.lazy` (öffentlich, Moderation, Spieler, Bühne, Admin) plus stabile Vendor-Chunks;
+  `apps/web/test/bundle.test.ts` baut und prüft Engine-Freiheit, Chunk-Budgets (≤ 500 kB, Einstieg ≤ 450 kB) und
+  fehlende Maps — Kosten: ein Ladezustand beim ersten Aufruf eines Bereichs.
+- Ruling: Produktions-Build ohne Sourcemaps (`sourcemap: false`) statt `hidden` — der Server liefert `dist/` vollständig
+  aus, versteckte Maps wären trotzdem abrufbar; Debuggen über `pnpm dev` oder `vite build --sourcemap` — Kosten:
+  Stacktraces aus Produktion sind minifiziert.
+- Ruling: Leertaste wird nur abgefangen, wenn sie den Timer schaltet; Kürzel melden, ob sie etwas ausgelöst haben —
+  Kosten: keine.
+- Ruling: doppeltes Werten — Sperre je Versuch, solange das Urteil unterwegs ist und bis zur bestätigten Version; erst
+  ein neuerer Stand (Rückgängig) gibt den Versuch frei — Kosten: keine.
+- Ruling: Notizen nach `round.repeat` — Ansichten tragen `roundRepeat`, der Notiz-Scope enthält es; eine wiederholte
+  Runde beginnt mit leerer Liste wie auf dem Server — Kosten: ein Feld mehr in der Projektion.
+- Ruling: Verlassen, Entfernen und geschlossener Raum löschen die lokal gespeicherte Liste — Kosten: keine.
+- Ruling: Auswahlrahmen auf aufgedeckten (blauen) Zeilen in Textfarbe (hell 3,16:1 gegen Tafelblau, 16:1 gegen die
+  Seite), Fokusring darin in `board-ink` (5,6:1); `outline-focus` erzeugte vorher gar keine Regel (`--color-focus`
+  fehlte) — Kosten: keine.
+- Ruling: globale Grid-Regel nimmt nur unpräfixierte `grid-cols-*` aus — Kosten: braucht ein Grid unterhalb seines
+  Breakpoints bewusst eine auto-Spalte, bekommt es dort `minmax(0, 1fr)`.
