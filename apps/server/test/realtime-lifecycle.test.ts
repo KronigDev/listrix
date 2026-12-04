@@ -151,6 +151,40 @@ describe('database errors outside game commands', () => {
   });
 });
 
+describe('host checks during a database outage', () => {
+  test('a transient database error neither disconnects the host nor stops the check for other hosts', async () => {
+    const a = await room();
+    const b = await room();
+    const ha = await open({ kind: 'host', roomId: a.id }, host.cookieHeader());
+    const hb = await open({ kind: 'host', roomId: b.id }, host.cookieHeader());
+    const rooms = svc().rooms;
+    const original = rooms.hostRoom.bind(rooms);
+    const spy = vi
+      .spyOn(rooms, 'hostRoom')
+      .mockImplementation((actor, id) =>
+        id === a.id ? Promise.reject(new Error('db down')) : original(actor, id),
+      );
+    // Raum b wird zwischendurch geschlossen: dessen Regie muss trotz des Fehlers bei Raum a getrennt werden.
+    await t.db.pool.query("UPDATE listrix.rooms SET status = 'closed' WHERE id = $1", [b.id]);
+    const bGone = next<unknown>(hb.socket, 'disconnect');
+    await expect(svc().realtime.revalidateHosts()).resolves.toBeUndefined();
+    await bGone;
+    expect(ha.socket.connected).toBe(true);
+    expect(await command(ha.socket, { type: 'game.start', expectedVersion: version(ha.first) })).toEqual({
+      ok: false,
+      error: 'UNAVAILABLE',
+    });
+    expect(ha.socket.connected).toBe(true);
+    spy.mockRestore();
+    expect(
+      await command(ha.socket, { type: 'game.start', expectedVersion: version(ha.first) }),
+    ).toMatchObject({
+      ok: false,
+      error: 'NOT_ENOUGH_PLAYERS',
+    });
+  });
+});
+
 describe('revoked host sessions', () => {
   test('logging out disconnects the host socket', async () => {
     const me = await loggedIn(app, 'host');

@@ -27,6 +27,7 @@ import { SESSION_COOKIE } from '../auth/guards.ts';
 import { sessionPolicy } from '../auth/routes.ts';
 import { resolveSession } from '../auth/sessions.ts';
 import type { Config } from '../config.ts';
+import { AppError } from '../http/errors.ts';
 import type { Db } from '../db/pool.ts';
 import type { NoteItem, NotesService } from '../game/notes.ts';
 import type { Committed, GameService } from '../game/service.ts';
@@ -144,16 +145,28 @@ export class RealtimeHub {
     });
   }
 
-  /** Trennt Regie-Sockets, deren Sitzung widerrufen, abgelaufen oder deren Konto gesperrt ist. */
+  /**
+   * Trennt Regie-Sockets, deren Sitzung widerrufen, abgelaufen oder deren Konto gesperrt ist. Lässt sich die Prüfung
+   * wegen eines Datenbankfehlers nicht durchführen, bleibt der Socket verbunden (nächste Prüfung spätestens beim
+   * nächsten Kommando bzw. nach 30 s); die übrigen Sockets werden trotzdem geprüft.
+   */
   async revalidateHosts(): Promise<void> {
     const hosts = (await this.io.fetchSockets()).filter((s) => s.data.conn.kind === 'host');
     for (const socket of hosts) {
       const { conn } = socket.data;
       if (conn.kind !== 'host') continue;
-      if (!(await this.#hostStillValid(conn))) socket.disconnect(true);
+      try {
+        if (!(await this.#hostStillValid(conn))) socket.disconnect(true);
+      } catch (err) {
+        this.#d.log.error({ err, roomId: conn.roomId }, 'host revalidation skipped');
+      }
     }
   }
 
+  /**
+   * true/false nur bei einer belastbaren Antwort. Datenbank- und andere unerwartete Fehler werden weitergeworfen –
+   * ein vorübergehender Ausfall darf die Regie nicht trennen. Nur „Raum nicht (mehr) zugänglich“ zählt als ungültig.
+   */
   async #hostStillValid(conn: Extract<Conn, { kind: 'host' }>): Promise<boolean> {
     const session = await resolveSession(
       this.#d.db,
@@ -164,8 +177,9 @@ export class RealtimeHub {
     try {
       await this.#d.rooms.hostRoom({ id: session.user.id, role: session.user.role }, conn.roomId);
       return true;
-    } catch {
-      return false;
+    } catch (err) {
+      if (err instanceof AppError && err.status === 404) return false;
+      throw err;
     }
   }
 
