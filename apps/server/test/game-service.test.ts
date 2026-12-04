@@ -733,4 +733,19 @@ describe('private notes', () => {
     expect(results.every((r) => r.ok)).toBe(true);
     expect(await notes.get(tb.roomId, me)).toEqual(lists.at(-1));
   });
+
+  test('simultaneous saves of several players share one statement and stay private', async () => {
+    const notes = new NotesService({ db: t.db.db, games });
+    const names = ['Anna', 'Ben', 'Cem', 'Dora', 'Emil', 'Fay'];
+    const tb = await table({}, names);
+    await games.startGame(tb.roomId);
+    await tb.host({ type: 'round.intro' });
+    const lists = tb.players.map((p, i) => [item(`Liste ${String(i)}`)]);
+    const saved = await checkouts(() =>
+      Promise.all(tb.players.map((p, i) => notes.update(tb.roomId, p, lists[i]))),
+    );
+    expect(saved.result.every((r) => r.ok)).toBe(true);
+    expect(saved.n).toBeLessThanOrEqual(2);
+    for (const [i, p] of tb.players.entries()) expect(await notes.get(tb.roomId, p)).toEqual(lists[i]);
+  });
 });

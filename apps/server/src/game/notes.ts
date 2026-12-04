@@ -85,6 +85,8 @@ export class NotesService {
   readonly #games: GameService;
   /** Speichervorgänge eines Spielers laufen der Reihe nach (sonst könnte ein älterer Stand gewinnen). */
   readonly #ordered = new RoomQueue();
+  /** Gleichzeitige Speichervorgänge verschiedener Spieler eines Raums gehen gemeinsam in eine Anweisung. */
+  readonly #rooms = new RoomQueue();
 
   constructor(deps: { db: Db; games: GameService }) {
     this.#db = deps.db;
@@ -108,7 +110,10 @@ export class NotesService {
     if (!parsed.success) return { ok: false, error: 'INVALID_PAYLOAD' };
     const items = parsed.data;
     return this.#ordered.run(participantId, async () => {
-      if (await this.#saveIfCurrent(roomId, participantId, items)) return { ok: true, items } as const;
+      const written = await this.#rooms.batch(roomId, 'notes', { participantId, items }, (batch) =>
+        this.#saveIfCurrent(roomId, batch),
+      );
+      if (written) return { ok: true, items } as const;
       // Kein oder veralteter Zwischenstand: wie bisher in der Raum-Warteschlange, mit einer Verbindung.
       return this.#games.queue.run(roomId, () =>
         this.#db.transaction((tx) => this.#saveChecked(tx, roomId, participantId, items)),
@@ -117,34 +122,43 @@ export class NotesService {
   }
 
   /**
-   * Normalfall mit einer einzigen Anweisung und ohne Raum-Warteschlange: Die Entscheidung fällt anhand des
-   * zuletzt bestätigten Spielstands im Speicher, und dieselbe Anweisung schreibt nur, wenn die Datenbank noch genau
-   * diese Version hat. `FOR SHARE` wartet auf eine laufende Spieltransaktion (die `FOR UPDATE` hält); danach prüft
-   * PostgreSQL die Bedingung gegen die neue Zeile, eine inzwischen erhöhte Version schreibt also nichts.
-   * Liefert false, wenn nichts geschrieben wurde – dann entscheidet der vollständige Weg.
+   * Normalfall mit einer einzigen Anweisung für alle gerade wartenden Spieler des Raums und ohne
+   * Raum-Warteschlange: Die Entscheidung fällt anhand des zuletzt bestätigten Spielstands im Speicher, und dieselbe
+   * Anweisung schreibt nur, wenn die Datenbank noch genau diese Version hat. `FOR SHARE` wartet auf eine laufende
+   * Spieltransaktion (die `FOR UPDATE` hält); danach prüft PostgreSQL die Bedingung gegen die neue Zeile, eine
+   * inzwischen erhöhte Version schreibt also nichts. Liefert je Eintrag, ob geschrieben wurde – sonst entscheidet
+   * der vollständige Weg. Jeder Spieler kommt je Bündel höchstens einmal vor (`#ordered`).
    */
-  async #saveIfCurrent(roomId: string, participantId: string, items: NoteItem[]): Promise<boolean> {
+  async #saveIfCurrent(
+    roomId: string,
+    batch: { participantId: string; items: NoteItem[] }[],
+  ): Promise<boolean[]> {
     const game = this.#games.peek(roomId);
-    if (!game) return false;
+    if (!game) return batch.map(() => false);
     const state = game.state;
-    if (!state.players.some((p) => p.id === participantId && !p.removed)) return false;
     const editable = notesEditable(state);
-    if (!editable && FULLY_LOCKED.has(state.phase)) return false;
-    const shape = JSON.stringify(items.map((i) => [i.id, i.text]));
-    const r = await this.#db.execute(sql`
+    if (!editable && FULLY_LOCKED.has(state.phase)) return batch.map(() => false);
+    const allowed = batch.filter((b) => state.players.some((p) => p.id === b.participantId && !p.removed));
+    if (allowed.length === 0) return batch.map(() => false);
+    const rows = allowed.map(
+      (b) =>
+        sql`(${b.participantId}::uuid, ${JSON.stringify(b.items)}::jsonb, ${JSON.stringify(b.items.map((i) => [i.id, i.text]))}::jsonb)`,
+    );
+    const r = await this.#db.execute<{ participant_id: string }>(sql`
       insert into ${privateNotes} (participant_id, game_id, items, updated_at)
-      select ${participantId}::uuid, g.id, ${JSON.stringify(items)}::jsonb, ${new Date()}
-      from ${gameSessions} g
+      select v.pid, g.id, v.items, ${new Date()}
+      from ${gameSessions} g, (values ${sql.join(rows, sql`, `)}) as v(pid, items, shape)
       where g.id = ${game.id}::uuid and g.room_id = ${roomId}::uuid and g.status = 'active'
         and g.version = ${state.version}::int
         and (${editable}::boolean or coalesce((
           select jsonb_agg(jsonb_build_array(e->>'id', e->>'text') order by x.ord)
           from ${privateNotes} n, jsonb_array_elements(n.items) with ordinality as x(e, ord)
-          where n.participant_id = ${participantId}::uuid and n.game_id = g.id), '[]'::jsonb) = ${shape}::jsonb)
+          where n.participant_id = v.pid and n.game_id = g.id), '[]'::jsonb) = v.shape)
       for share of g
       on conflict (participant_id, game_id) do update set items = excluded.items, updated_at = excluded.updated_at
-      returning 1 as ok`);
-    return r.rows.length > 0;
+      returning participant_id`);
+    const written = new Set(r.rows.map((row) => row.participant_id));
+    return batch.map((b) => written.has(b.participantId));
   }
 
   async #saveChecked(
