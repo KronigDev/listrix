@@ -69,6 +69,7 @@
     "edit": "Bearbeiten",
     "publish": "Veröffentlichen",
     "published": "Version {{version}} veröffentlicht.",
+    "unchanged": "Keine Änderungen – Version {{version}} ist aktuell.",
     "duplicate": "Duplizieren",
     "duplicated": "Kopie angelegt.",
     "exportJson": "JSON exportieren",

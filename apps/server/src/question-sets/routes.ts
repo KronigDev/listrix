@@ -91,9 +91,9 @@ export function registerQuestionSets(app: FastifyInstance, db: Db): void {
       return reply.status(201).send({ id });
     });
 
-    s.post<IdParams>('/api/question-sets/:id/publish', async (req) => ({
-      version: await publishSet(db, actorOf(req), req.params.id),
-    }));
+    s.post<IdParams>('/api/question-sets/:id/publish', async (req) =>
+      publishSet(db, actorOf(req), req.params.id),
+    );
 
     s.post<IdParams>('/api/question-sets/:id/archive', async (req) => {
       await archiveSet(db, actorOf(req), req.params.id);

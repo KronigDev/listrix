@@ -277,6 +277,28 @@ async function latestVersion(db: Executor, setId: string) {
   return v ?? null;
 }
 
+async function versionSnapshot(db: Executor, versionId: string): Promise<QuestionSetFile | null> {
+  const [v] = await db
+    .select({ snapshot: questionSetVersions.snapshot })
+    .from(questionSetVersions)
+    .where(eq(questionSetVersions.id, versionId));
+  return v ? QuestionSetFileSchema.parse(v.snapshot) : null;
+}
+
+/**
+ * Inhalt eines Sets ohne Fragen- und Antwort-IDs. Speichern vergibt neue IDs, auch wenn sich nichts geändert hat;
+ * ob es etwas zu veröffentlichen gibt, entscheidet deshalb nur der Inhalt.
+ */
+function contentKey(file: QuestionSetFile): string {
+  return JSON.stringify({
+    ...file,
+    questions: file.questions.map(({ id: _q, answers, ...q }) => ({
+      ...q,
+      answers: answers.map(({ id: _a, ...a }) => a),
+    })),
+  });
+}
+
 export async function latestVersionId(db: Executor, setId: string): Promise<string | null> {
   return (await latestVersion(db, setId))?.id ?? null;
 }
@@ -358,13 +380,27 @@ async function visibleContent(db: Executor, actor: Actor, row: SetRow) {
   return { row: { ...row, ...metaOf(file) }, questions: file.questions, version, own: false };
 }
 
+/** Weicht die Arbeitskopie inhaltlich von der zuletzt veröffentlichten Version ab? */
+async function differsFromPublished(
+  db: Executor,
+  row: SetRow,
+  questions: Question[],
+  version: { id: string; at: Date } | null,
+): Promise<boolean> {
+  if (!version) return true;
+  // Seit der Veröffentlichung nicht gespeichert → sicher unverändert, ohne den Snapshot zu laden.
+  if (row.updatedAt.getTime() <= version.at.getTime()) return false;
+  const published = await versionSnapshot(db, version.id);
+  return published === null || contentKey(published) !== contentKey(toFile(row, questions));
+}
+
 export async function getSet(db: Db, actor: Actor, id: string) {
   const { row, questions, version: v, own } = await visibleContent(db, actor, await loadRow(db, actor, id));
   return {
     set: {
       ...summary(row, v?.no ?? null),
       canEdit: own,
-      hasUnpublishedChanges: own && (v === null || row.updatedAt.getTime() > v.at.getTime()),
+      hasUnpublishedChanges: own && (await differsFromPublished(db, row, questions, v)),
     },
     questions,
   };
@@ -462,8 +498,15 @@ function toFile(row: SetRow, list: Question[]): QuestionSetFile {
   };
 }
 
-/** Veröffentlicht den aktuellen Stand als neue, unveränderliche Version. */
-export async function publishSet(db: Db, actor: Actor | null, id: string): Promise<number> {
+/**
+ * Veröffentlicht den aktuellen Stand als neue, unveränderliche Version. Unterscheidet er sich inhaltlich nicht von
+ * der letzten Version, entsteht keine neue (`created: false`).
+ */
+export async function publishSet(
+  db: Db,
+  actor: Actor | null,
+  id: string,
+): Promise<{ version: number; created: boolean }> {
   return db.transaction(async (tx) => {
     const row = actor
       ? await loadEditable(tx, actor, id)
@@ -474,11 +517,21 @@ export async function publishSet(db: Db, actor: Actor | null, id: string): Promi
     if (list.length === 0) throw new AppError('VALIDATION', 400, 'Ein Set braucht mindestens eine Frage');
     const snapshot = QuestionSetFileSchema.parse(toFile(row, list));
     const prev = await latestVersion(tx, id);
+    if (prev) {
+      const published = await versionSnapshot(tx, prev.id);
+      if (published && contentKey(published) === contentKey(snapshot)) {
+        // Archivierte Sets werden wieder veröffentlicht, ohne eine inhaltsgleiche Version anzulegen.
+        if (row.status !== 'published') {
+          await tx.update(questionSets).set({ status: 'published' }).where(eq(questionSets.id, id));
+        }
+        return { version: prev.no, created: false };
+      }
+    }
     const no = (prev?.no ?? 0) + 1;
     const now = new Date();
     await tx.insert(questionSetVersions).values({ setId: id, versionNo: no, snapshot, createdAt: now });
     await tx.update(questionSets).set({ status: 'published', updatedAt: now }).where(eq(questionSets.id, id));
-    return no;
+    return { version: no, created: true };
   });
 }
 

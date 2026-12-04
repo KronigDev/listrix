@@ -66,7 +66,7 @@ Anfragen je Minute und Token. Lesen braucht den Scope `question-sets:read`, Schr
 | `PUT`    | `/api/v1/question-sets/{id}`           | `write` | Inhalt vollständig ersetzen → `{ ok, questionCount }`                                                   |
 | `DELETE` | `/api/v1/question-sets/{id}`           | `write` | Löschen → `204` (`409 SET_IN_USE`, solange ein offener Raum das Set nutzt)                              |
 | `POST`   | `/api/v1/question-sets/{id}/questions` | `write` | Fragen anhängen, Body `{ "questions": [...] }` → `{ questionCount }`                                    |
-| `POST`   | `/api/v1/question-sets/{id}/publish`   | `write` | Veröffentlichen, optional `{ "visibility": "private" \| "instance" }` → `{ version }`                   |
+| `POST`   | `/api/v1/question-sets/{id}/publish`   | `write` | Veröffentlichen, optional `{ "visibility": "private" \| "instance" }` → `{ version, created }`          |
 
 Fehlercodes dieser API: `UNAUTHORIZED` (401, kein oder ungültiges Token), `INSUFFICIENT_SCOPE` (403), `FORBIDDEN`
 (403, Set gehört jemand anderem), `NOT_FOUND` (404), `VALIDATION` (400), `RATE_LIMITED` (429).
@@ -119,12 +119,15 @@ Eigentümer und Administratoren.
 | `PUT`    | `/api/question-sets/{id}/questions`           | Konto   | Alle Fragen ersetzen                                             |
 | `DELETE` | `/api/question-sets/{id}`                     | Konto   | Löschen                                                          |
 | `POST`   | `/api/question-sets/{id}/duplicate`           | Konto   | Als privaten Entwurf kopieren → `201 { id }`                     |
-| `POST`   | `/api/question-sets/{id}/publish`             | Konto   | Neue Version veröffentlichen → `{ version }`                     |
+| `POST`   | `/api/question-sets/{id}/publish`             | Konto   | Neue Version veröffentlichen → `{ version, created }`            |
 | `POST`   | `/api/question-sets/{id}/archive`             | Konto   | Archivieren                                                      |
 | `GET`    | `/api/question-sets/{id}/export?format=json`  | Konto   | Download als `.listrix.json` (`format=csv` für CSV)              |
 | `POST`   | `/api/question-sets/import/json`              | Konto   | Datei im Austauschformat importieren → `201 { id }`              |
 | `POST`   | `/api/question-sets/import/csv/preview`       | Konto   | `{ text }` → `{ questions, errors: [{ line, message }] }`        |
 | `POST`   | `/api/question-sets/import/csv`               | Konto   | `{ meta, text }` → `201 { id }`; bei Fehlern `400` mit `details` |
+
+Veröffentlichen legt nur bei inhaltlicher Änderung eine neue Version an. Ist der Inhalt (Metadaten, Fragen, Antworten,
+ohne IDs) gleich der letzten Version, antwortet der Server mit deren Nummer und `created: false`.
 
 ### Räume (Regie)
 

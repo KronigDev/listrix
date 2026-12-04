@@ -137,7 +137,7 @@ export function openApiDocument(serverUrl: string): Record<string, unknown> {
       '/question-sets/{id}/publish': {
         parameters: [idParam],
         post: {
-          summary: 'Aktuellen Stand als neue Version veröffentlichen',
+          summary: 'Aktuellen Stand als neue Version veröffentlichen (nur bei inhaltlicher Änderung)',
           security: write,
           requestBody: {
             required: false,
@@ -147,7 +147,13 @@ export function openApiDocument(serverUrl: string): Record<string, unknown> {
               },
             },
           },
-          responses: { '200': { description: '{ version }' }, ...errors },
+          responses: {
+            '200': {
+              description:
+                '{ version, created } – created ist false, wenn sich der Inhalt seit der letzten Version nicht geändert hat (dann gibt es keine neue Version).',
+            },
+            ...errors,
+          },
         },
       },
     },

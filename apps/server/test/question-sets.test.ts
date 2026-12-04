@@ -238,6 +238,32 @@ describe('versions and snapshots', () => {
     expect((await mia.get(`/api/question-sets/${id}`)).json<SetDetail>().set.latestVersion).toBe(2);
   });
 
+  test('publishing without content changes creates no new version, even after an unchanged save', async () => {
+    const id = await importSet(mia);
+    const first = await mia.post(`/api/question-sets/${id}/publish`);
+    expect(first.json()).toEqual({ version: 1, created: true });
+    const again = await mia.post(`/api/question-sets/${id}/publish`);
+    expect(again.json()).toEqual({ version: 1, created: false });
+
+    // Speichern ohne inhaltliche Änderung vergibt neue Fragen-IDs – das ist keine neue Version.
+    const same = (await mia.get(`/api/question-sets/${id}`)).json<SetDetail>().questions;
+    await mia.put(`/api/question-sets/${id}/questions`, { questions: same });
+    const detail = (await mia.get(`/api/question-sets/${id}`)).json<
+      SetDetail & { set: { hasUnpublishedChanges: boolean } }
+    >();
+    expect(detail.set).toMatchObject({ latestVersion: 1, hasUnpublishedChanges: false });
+    expect((await mia.post(`/api/question-sets/${id}/publish`)).json()).toEqual({
+      version: 1,
+      created: false,
+    });
+
+    await mia.patch(`/api/question-sets/${id}`, { title: 'Neuer Titel' });
+    expect((await mia.post(`/api/question-sets/${id}/publish`)).json()).toEqual({
+      version: 2,
+      created: true,
+    });
+  });
+
   test('snapshot ids are uuids and selection/shuffle are honoured', async () => {
     const id = await importSet(mia);
     await mia.post(`/api/question-sets/${id}/publish`);
