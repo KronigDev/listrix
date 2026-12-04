@@ -1,7 +1,7 @@
 # Performance, Lasttest und Backup-Test
 
 Dieses Dokument enthält ausschließlich tatsächlich gemessene Werte (§31). Alle Zahlen stammen aus Läufen am
-2026-12-03 auf dem unten beschriebenen Rechner. Sie gelten für genau diese Umgebung und diese synthetische Last und
+2026-12-03 und 2026-12-04 auf dem unten beschriebenen Rechner; maßgeblich ist der Abschnitt „Endstand“. Sie gelten für genau diese Umgebung und diese synthetische Last und
 sind **keine Kapazitätszusage** für andere Hardware oder echte Spielabende.
 
 **Betriebsmodell:** Listrix ist ein Einzelinstanz-Server (ein Node-Prozess, eine PostgreSQL-Datenbank). Horizontale
@@ -95,7 +95,46 @@ Weitere Optionen: `--port`, `--think-ms`, `--attempts` (Antwortzüge je Runde), 
 `LISTRIX_LOAD_PASSWORD` gegen eine laufende Instanz (optional `--pid` für CPU/RAM). Exit-Code 1, sobald ein Fehler
 auftritt.
 
-## Ergebnisse
+## Endstand (2026-12-04)
+
+Gemessen nach beiden Optimierungsrunden (Stand von `dev` nach dem Zusammenführen aller Arbeitspakete) auf dem oben
+beschriebenen Rechner, nacheinander, Port 8150, je Stufe ein Lauf mit 2 Runden. Während der Messung liefen keine
+Listrix-Tests oder anderen Agenten; nur bereits laufende, unbeteiligte Container anderer Projekte waren gestartet
+(ohne nennenswerte Last). Latenzen in Millisekunden, CPU in Prozent eines Kerns (Mittel bzw. Perzentil der
+Spielphase).
+
+### Antwortzeiten
+
+| Räume × Spieler | Sockets | Kommandos (je s) | ack p50 | ack p95 | ack p99 | ack max | Fan-out p95 | Fan-out max | Notizen p95 | Fehler | Räume fertig |
+| --------------- | ------: | ---------------: | ------: | ------: | ------: | ------: | ----------: | ----------: | ----------: | -----: | -----------: |
+| 1 × 4           |       5 |         45 (3,8) |    14,9 |    25,1 |    32,7 |    32,7 |        25,2 |        32,7 |         7,0 |      0 |        1 / 1 |
+| 10 × 6          |      70 |       590 (41,9) |    13,8 |    20,1 |    23,2 |    34,6 |        20,1 |        34,6 |         6,7 |      0 |      10 / 10 |
+| 25 × 8          |     225 |    1 750 (111,2) |    20,1 |    98,0 |   119,4 |   149,2 |        98,0 |       149,2 |       115,4 |      0 |      25 / 25 |
+| 50 × 12         |     650 |    4 350 (242,8) |    27,6 |   275,4 |   378,2 |   474,9 |       275,7 |       474,9 |       344,0 |      0 |      50 / 50 |
+| 75 × 12         |     975 |    6 525 (346,0) |    43,5 |   387,4 |   532,4 |   677,4 |       387,4 |       677,4 |       498,4 |      0 |      75 / 75 |
+| 100 × 12        |   1 300 |    8 700 (390,3) |   107,5 |   490,0 |   783,8 | 1 152,8 |       490,0 |     1 152,8 |       869,6 |      0 |    100 / 100 |
+| 150 × 12        |   1 950 |   13 050 (432,8) |   230,3 |   675,7 | 1 184,6 | 1 700,5 |       675,7 |     1 700,5 |     1 160,0 |      0 |    150 / 150 |
+
+### Ressourcen
+
+| Räume × Spieler | Server-CPU Mittel |   p95 |   max | Working Set vor Spiel → max (MB) | PostgreSQL-CPU Mittel / max | PG-Speicher max (MB) | DB-Verbindungen max | davon aktiv p95 | Lastgenerator-CPU |
+| --------------- | ----------------: | ----: | ----: | -------------------------------: | --------------------------: | -------------------: | ------------------: | --------------: | ----------------: |
+| 1 × 4           |               3,6 |   8,3 |  22,1 |                    168,8 → 171,2 |                   1,7 / 6,1 |                 56,3 |                   4 |               0 |               2,0 |
+| 10 × 6          |              14,9 |  40,3 |  49,2 |                    174,0 → 211,1 |                 13,5 / 24,9 |                 77,4 |                   9 |               3 |               6,5 |
+| 25 × 8          |              32,8 |  85,2 |  93,7 |                    205,3 → 268,6 |                 36,8 / 80,9 |                117,3 |                  20 |              17 |              15,3 |
+| 50 × 12         |              63,7 | 108,7 | 114,1 |                    212,2 → 266,5 |                74,2 / 151,7 |                147,9 |                  20 |              12 |              33,5 |
+| 75 × 12         |              88,6 | 122,9 | 125,2 |                    232,0 → 331,4 |               102,7 / 157,8 |                169,1 |                  21 |              17 |              40,3 |
+| 100 × 12        |              95,3 | 117,5 | 122,9 |                    235,4 → 380,4 |               116,9 / 168,2 |                177,9 |                  21 |              19 |              49,8 |
+| 150 × 12        |             101,0 | 111,6 | 123,5 |                    253,3 → 427,8 |               123,1 / 145,3 |                198,9 |                  20 |              20 |              56,4 |
+
+Aufbauzeit (Räume anlegen, beitreten, verbinden): 0,1 s (1 × 4), 0,7 s (10 × 6), 1,9 s (25 × 8), 4,4 s (50 × 12), 6,7 s (75 × 12), 8,6 s (100 × 12), 12,7 s (150 × 12).
+
+Alle Stufen bis 150 Räume × 12 Spieler (1 950 Sockets) liefen fehlerfrei; alle Räume spielten zu Ende. ack-p95 blieb
+bis 100 × 12 unter 0,5 s und lag bei 150 × 12 bei 0,68 s. Zum Vergleich die Ausgangsmessung vom 2026-12-03
+(unten): 50 × 12 1,9 s, 100 × 12 6,7 s, 150 × 12 mit Fehlern. Der Server lastet ab 75 Räumen etwa einen Kern aus,
+PostgreSQL gut einen Kern; beide zusammen sind der nächste Engpass.
+
+## Ausgangsmessung (2026-12-03, vor der Optimierung)
 
 Je Stufe ein Lauf mit 2 Runden. Latenzen in Millisekunden, CPU in Prozent eines Kerns.
 
@@ -153,8 +192,7 @@ scheitert (z. B. Zeitüberschreitung beim Warten auf eine Pool-Verbindung, `conn
 und Testläufe anderer Agenten (u. a. weitere PostgreSQL-Testcontainer). Die Last schwankte stark – dieselbe Stufe
 50 × 12 brauchte im Aufbau einmal 5,5 s und einmal 21,4 s. Vorher- und Nachher-Läufe liefen abwechselnd in derselben
 Sitzung (gleicher Port 8135, gleiche Parameter `--players 12 --rounds 2`, Stand „vorher“ = Commit `a58b562` als
-Export). Für eine belastbare Tabelle müssen die Stufen auf ruhiger Maschine wiederholt und die Tabellen oben ersetzt
-werden.
+Export). Die belastbare Messung auf ruhiger Maschine steht im Abschnitt „Endstand“.
 
 | Räume × Spieler | Stand            | Kommandos (je s) | ack p50 | ack p95 | ack p99 |  ack max | Notizen p95 | Fehler | Räume fertig |
 | --------------- | ---------------- | ---------------: | ------: | ------: | ------: | -------: | ----------: | -----: | -----------: |
@@ -332,16 +370,16 @@ und Commit lässt sich ohne Zusammenfassen mehrerer Commits nicht weiter senken.
 
 ## Empfehlungen
 
-- Die Standardgrenzen `MAX_ROOMS=50` und `MAX_PLAYERS_PER_ROOM=12` beibehalten. Bis 10 × 6 blieben unter dieser
-  verdichteten Last alle Bestätigungen unter 80 ms, bei 25 × 8 lag p95 bei 254 ms; 50 × 12 lief fehlerfrei. Grenzen
+- Die Standardgrenzen `MAX_ROOMS=50` und `MAX_PLAYERS_PER_ROOM=12` beibehalten. Im Endstand blieben bis 25 × 8 alle
+  Bestätigungen unter 150 ms, 50 × 12 lag bei 275 ms p95 – viel Reserve für die Standardgrenzen. Grenzen
   nur nach einem eigenen Lasttest auf der Zielhardware anheben.
 - Auf kleinen Servern zählt vor allem die Leistung **eines** CPU-Kerns für Node; PostgreSQL braucht zusätzlich etwa
-  einen Kern unter Volllast. Speicher war kein Engpass (Server max. 480 MB Working Set, PostgreSQL max. 195 MB).
+  einen Kern unter Volllast. Speicher war kein Engpass (Endstand: Server max. 428 MB, PostgreSQL max.
+  199 MB bei 150 × 12).
 - `DB_POOL_MAX` nur zusammen mit `max_connections` von PostgreSQL anheben; mehr Verbindungen helfen nur, solange
   PostgreSQL CPU frei hat.
 - Die offenen Ansatzpunkte der ersten Runde (Host-Projektion mit allen Fragen, zwei Pool-Ausleihen je Notiz,
   `UNAVAILABLE` nach 5 s Pool-Wartezeit) sind in der zweiten Runde umgesetzt, siehe „Zweite Runde“.
-- Die Tabellen oben (2026-12-03) und die Nachmessung (2026-12-04) auf ruhiger Maschine wiederholen und ersetzen.
 
 ## Backup-Test
 

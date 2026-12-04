@@ -117,8 +117,10 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     return reply.status(status).send(body);
   });
 
-  app.get('/api/health', () => ({ status: 'ok' }));
-  app.get('/api/ready', async (_req, reply) => {
+  // Healthchecks (Docker alle 15 s, Monitoring) nur ab Stufe warn loggen, damit sie das Info-Log nicht fluten.
+  const probe = { logLevel: 'warn' } as const;
+  app.get('/api/health', probe, () => ({ status: 'ok' }));
+  app.get('/api/ready', probe, async (_req, reply) => {
     try {
       await deps.db.ping();
       return { status: 'ready' };

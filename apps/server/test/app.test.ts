@@ -135,10 +135,26 @@ describe('http baseline', () => {
     });
     const logger = pino({ level: 'info' }, sink);
     const app = await buildApp({ config: config(), db: okDb, logger });
-    await app.inject({ url: '/api/health', headers: { cookie: 'lx_sid=supersecretvalue' } });
+    await app.inject({ url: '/api/session/csrf', headers: { cookie: 'lx_sid=supersecretvalue' } });
     expect(lines.join('')).not.toContain('supersecretvalue');
     expect(lines.length).toBeGreaterThan(0);
   });
+});
+
+test('health and readiness probes stay out of the info log, other requests do not', async () => {
+  const lines: string[] = [];
+  const sink = new Writable({
+    write(chunk: Buffer, _enc, cb) {
+      lines.push(chunk.toString());
+      cb();
+    },
+  });
+  const app = await buildApp({ config: config(), db: okDb, logger: pino({ level: 'info' }, sink) });
+  await app.inject({ url: '/api/health' });
+  await app.inject({ url: '/api/ready' });
+  expect(lines.filter((l) => l.includes('/api/health') || l.includes('/api/ready'))).toEqual([]);
+  await app.inject({ url: '/api/session/csrf' });
+  expect(lines.some((l) => l.includes('/api/session/csrf'))).toBe(true);
 });
 
 describe('bearer requests', () => {

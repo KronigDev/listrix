@@ -134,26 +134,6 @@ docker compose exec listrix-db psql -U postgres -d listrix \
 docker compose up -d
 ```
 
-### Volumes aus Versionen vor der Superuser-Trennung
-
-Bis einschließlich 0.1.0 war `listrix_owner` der Bootstrap-Superuser des Containers (`POSTGRES_USER`). PostgreSQL
-erlaubt nicht, dem Bootstrap-Superuser das Superuser-Recht zu entziehen, und Init-Skripte laufen nur bei leerem Volume.
-Solche Installationen ziehen deshalb einmalig per Backup in ein neues Volume um:
-
-```sh
-scripts/ops/backup.sh                      # VOR dem Update, mit dem alten Stand sichern
-git pull                                   # bzw. neuen Release-Tag auschecken
-# LISTRIX_DB_SUPERUSER_PASSWORD in .env eintragen (openssl rand -hex 32), dann:
-docker compose down
-docker volume rm listrix_listrix-db-data   # Compose-Projekt „listrix“; prüfen mit: docker volume ls
-docker compose up -d --build --wait        # neues Volume: postgres, listrix_owner (kein Superuser), listrix_app
-scripts/ops/restore.sh backups/<datei>.dump --confirm listrix --no-safety-backup
-```
-
-Danach gibt
-`docker compose exec listrix-db psql -U postgres -d listrix -Atc "SELECT rolsuper FROM pg_roles WHERE rolname = 'listrix_owner'"`
-`f` aus.
-
 ## Update
 
 ```sh

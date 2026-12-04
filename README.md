@@ -398,14 +398,13 @@ Sicherheitslücken bitte vertraulich melden, wie in [SECURITY.md](SECURITY.md) b
 npx -y pnpm@12.26.0 install   # oder pnpm install mit pnpm 12.26.0
 ```
 
-Für einen lokalen Server wird ein PostgreSQL mit den Rollen `listrix_owner` und `listrix_app` benötigt, z. B. als
-Container (Passwörter nur für die lokale Entwicklung):
+Für einen lokalen Server wird ein PostgreSQL mit den Rollen `listrix_owner` und `listrix_app` benötigt.
+`compose.dev.yaml` startet es mit demselben Image und Init-Skript wie der Produktionsstack (feste
+Entwicklungspasswörter, nur auf `127.0.0.1:5432`; bei belegtem Port `LISTRIX_DEV_DB_PORT=55432` setzen und die Ports
+in den URLs unten anpassen):
 
 ```sh
-docker run -d --name listrix-dev-db -p 127.0.0.1:5432:5432 \
-  -e POSTGRES_USER=listrix_owner -e POSTGRES_PASSWORD=dev_owner -e POSTGRES_DB=listrix postgres:19.0-alpine3.24
-docker exec listrix-dev-db psql -h 127.0.0.1 -U listrix_owner -d listrix \
-  -c "CREATE ROLE listrix_app LOGIN PASSWORD 'dev_app'"
+docker compose -f compose.dev.yaml up -d --wait
 
 MIGRATION_DATABASE_URL=postgres://listrix_owner:dev_owner@127.0.0.1:5432/listrix node apps/server/src/migrate-cli.ts
 

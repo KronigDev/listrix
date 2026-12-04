@@ -7,11 +7,7 @@ Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.1.0/),
 
 ## [Unreleased]
 
-## [0.1.0] - 2026-12-03
-
-<!-- Datum = Stand des Inhalts. Beim Setzen des Tags v0.1.0 auf das tatsächliche Veröffentlichungsdatum anpassen. -->
-
-Erste Version.
+Erste Version, noch ohne Release-Tag.
 
 ### Hinzugefügt
 
@@ -27,10 +23,13 @@ Erste Version.
   Wiederherstellung laufender Spiele nach Neustart (pausiert, mit Restzeit); Löschfristen.
 - **Konten:** Instanzeinrichtung per Setup-Token, Rollen Administrator und Moderator, Argon2id, Sitzungsverwaltung,
   CSRF-Schutz, Rate-Limits, CLI (`create-admin`, `reset-password`, `setup-token`).
+- **Fragenauswahl:** beim Anlegen eines Raums einzelne Fragen eines Sets auswählen und ordnen oder mischen
+  (reproduzierbar über einen beim Spielstart gespeicherten Seed).
 - **Räume:** Raumcode, QR-Code, optionale PIN, Sperren, Zuschauer- und Präsentationslinks (widerrufbar), späte
   Beitritte, Wiederverbindung, Neustart des Spiels im selben Raum, Spielhistorie.
 - **Fragensets:** Editor, Entwürfe und veröffentlichte Versionen, Sichtbarkeit privat oder instanzweit, Duplizieren,
-  Archivieren, Import und Export als JSON (`listrix.question-set`, Version 1) und CSV, fünf mitgelieferte Sets.
+  Archivieren, Import und Export als JSON (`listrix.question-set`, Version 1) und CSV, fünf mitgelieferte Sets;
+  gelöschte mitgelieferte Sets bleiben gelöscht. Fremde sehen nur die veröffentlichte Version.
 - **KI-Unterstützung:** Prompt „Mit KI erstellen“ zum Kopieren, persönliche API-Tokens (`lxp_…`) mit Scopes und die
   versionierte Fragenset-API `/api/v1` mit OpenAPI-3.1-Beschreibung und JSON Schema. Listrix ruft selbst keine KI auf.
 - **Oberfläche:** Regiepult mit Tastenkürzeln, mobile Spieleransicht mit privater Antwortliste, Präsentation für
@@ -38,9 +37,22 @@ Erste Version.
   Englisch, helles und dunkles Theme.
 - **Marke:** Logo, Bildmarke, Icons und Social-Preview, deterministisch erzeugt (`pnpm brand`); Designsystem.
 - **Betrieb:** Docker-Image (Node 26, Alpine, nicht-root, schreibgeschützt), Compose-Stack mit PostgreSQL 19,
-  getrennter Migrationsdienst und Datenbankrollen, Backup-, Prüf- und Restore-Skripte (Bash und PowerShell).
+  getrennter Migrationsdienst und Datenbankrollen ohne Superuser-Rechte für App und Migration, Backup-, Prüf- und
+  Restore-Skripte (Bash und PowerShell), `compose.dev.yaml` für die Entwicklungsdatenbank.
+- **Leistung:** gleichzeitige Spielaktionen eines Raums in einer Transaktion gebündelt, Zustandscache, faire
+  Warteschlange vor dem Datenbank-Pool, Fragenkatalog der Regie nur bei Änderung, eine gemeinsame Spieleransicht je
+  Raum; Lasttest-Skript und gemessene Werte in `docs/performance.md`.
+- **Deployment:** Workflow für automatische Aktualisierung einer eigenen Instanz über einen selbst gehosteten Runner
+  nach grüner CI auf `main`.
 - **Projekt:** CI- und Release-Workflows (Multi-Arch-Image für die GitHub Container Registry mit SBOM und
   Provenance), CodeQL, Dependabot, Issue- und PR-Vorlagen, Dokumentation, Lizenz- und Drittanbieterhinweise.
 
-[Unreleased]: https://github.com/KronigDev/listrix/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/KronigDev/listrix/releases/tag/v0.1.0
+### Sicherheit
+
+- Unaufgedeckte Lösungen und Aliasse erreichen nur die Regie; private Spielerlisten nur ihren Eigentümer – geprüft
+  durch Leck-Tests auf Server- und Browserebene.
+- Konten mit Einmalpasswort können bis zum Passwortwechsel nichts außer Anmelden, Passwort ändern und Abmelden
+  (auch nicht über API-Tokens oder die Regie-Verbindung).
+- Proxy-Header werden nur von ausdrücklich vertrauenswürdigen Adressen ausgewertet (`TRUST_PROXY`).
+
+[Unreleased]: https://github.com/KronigDev/listrix/commits/main

@@ -13,8 +13,8 @@ Jede Zeile: Entscheidung — Grund — Kosten, falls falsch.
   (`LISTRIX_DB_SUPERUSER_PASSWORD`) nur für Init und Betriebsskripte im Container; `listrix_owner` ist Eigentümer der
   DB ohne `SUPERUSER/CREATEDB/CREATEROLE`; Restore legt Objekte per `pg_restore --role=listrix_owner` an — verifiziert
   mit `docker compose up -d --build --wait` (migrate exit 0, App healthy, `/api/ready` 200, `rolsuper = f`) sowie
-  Backup/Probe-Restore/Restore (sh und ps1) gegen diesen Stack — Kosten: eine Pflichtvariable mehr; alte Volumes
-  ziehen einmalig per Backup/Restore um (Bootstrap-Superuser lässt sich nicht herabstufen, `docs/operations.md`).
+  Backup/Probe-Restore/Restore (sh und ps1) gegen diesen Stack — Kosten: eine Pflichtvariable mehr. Eine Umzugsanleitung
+  für ältere Volumes entfällt, weil vor dieser Änderung keine Version veröffentlicht wurde.
 - Härtung: App/Migrate read-only, `cap_drop: ALL`, `no-new-privileges`, tmpfs `/tmp` 64 MB, Speicherlimits; DB nur nötige Capabilities; Backend-Netz `internal`, kein DB-Port — keine beobachtet.
 - App-Port bindet standardmäßig `0.0.0.0` (`LISTRIX_BIND`/`LISTRIX_PORT`) — LAN-Hauptfall — kein IPv6 per Default.
 - Restore: DB drop/create, dann `pg_restore --single-transaction --exit-on-error --no-owner` — `--clean` hinterlässt neuere Objekte — schlägt `pg_restore` fehl, ist die DB leer (Sicherheits-Backup existiert immer).
@@ -26,5 +26,10 @@ Jede Zeile: Entscheidung — Grund — Kosten, falls falsch.
 - Release nur bei `v*.*.*`-Tags, amd64+arm64, `ghcr.io/<owner>/listrix`, SBOM/Provenance, Actions auf Commit-SHAs gepinnt — falscher Pin bricht ersten Lauf.
 - Healthcheck per `node -e fetch('/api/ready')` — kein curl im Image — Compose startet bei DB-Ausfall nicht neu.
 
-Offen: Workflows nie gelaufen (actionlint nicht ausgeführt); Health-Requests im Info-Log alle 15 s; kein Dev-Compose
-(optional laut Auftrag). Erledigt: `listrix_owner` ist kein Superuser mehr (`37611b3`).
+Nacharbeit: Health- und Ready-Anfragen loggen erst ab `warn` (vorher alle 15 s im Info-Log);
+`compose.dev.yaml` startet die Entwicklungsdatenbank mit demselben Init-Skript; `listrix_owner` ist kein Superuser
+mehr (`37611b3`). Die Workflows laufen auf GitHub (Ergebnis siehe `docs/FINAL_REPORT.md`).
+
+- Ruling: Healthchecks per Routen-`logLevel: warn` statt eigenem Filter — Fastify-Bordmittel; ein Ausfall zeigt sich am
+  Container-Status (`unhealthy`) — Kosten, falls falsch: Health-/Ready-Antworten (auch 503) fehlen bei
+  `LOG_LEVEL=info` im Log.

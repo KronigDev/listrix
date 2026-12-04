@@ -5,3 +5,4 @@ docs/auftrag.md
 dist/
 apps/server/drizzle/
 .claude/
+**/.impeccable/

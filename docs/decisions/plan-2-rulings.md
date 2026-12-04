@@ -64,7 +64,9 @@
 - ~~two tabs connecting at the same instant can both survive.~~ Erledigt in `a340a43`.
 - ~~initial game:state may arrive after a newer broadcast — clients must order by version (Plan 3).~~ Erledigt in
   `5f40cdb` (serverseitig geordnet; Clients ordnen weiterhin nach Version).
-- failed commands are stored as game_events rows (load-test note). — offen, liegt beim Performance-Arbeitspaket.
+- ~~failed commands are stored as game_events rows (load-test note).~~ Erledigt in der Performance-Arbeit:
+  abgelehnte Kommandos werden nicht mehr gespeichert, ihre Antwort hält ein begrenzter Speicher für Wiederholungen
+  (`docs/performance.md`, „Abgelehnte Kommandos“).
 
 ### Rulings zur Nacharbeit (Dezember 2026)
 

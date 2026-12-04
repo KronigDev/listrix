@@ -22,7 +22,7 @@
 - Task 7: Ruling: GameClient accepts views keyed by `id` (HostView = engine state) as well as `gameId` — host view has no gameId field — cost if wrong: none, ordering logic unchanged.
 - Task 7: Ruling: HostLive.tsx placeholder rendered for non-lobby phases until Task 8 — keeps RoomPage stable — cost if wrong: none.
 - Task 7: Ruling: socket-context.tsx created here (also requested from Task 9/10 agents with same API) — test seam for injecting FakeSocket — cost if wrong: merge conflict resolved by keeping one copy.
-- Task 7: Ruling: per-question selection/shuffle in room creation deferred (server CreateRoomSchema has no field for it) — engine picks questions — cost if wrong: brief item "Fragen auswählen/mischen" missing; noted for final report.
+- Task 7: Ruling: per-question selection/shuffle in room creation deferred (server CreateRoomSchema has no field for it) — engine picks questions — cost if wrong: brief item "Fragen auswählen/mischen" missing; noted for final report. **Später umgesetzt:** `GameConfig.questionIds`/`shuffleQuestions` und Fragenauswahl im Dialog (siehe `docs/rules.md`).
 - Task 11: Ruling: library filters client-side (server max 500) — instant filtering — cost: sets beyond 500 invisible.
 - Task 11: Ruling: default status filter hides archived sets — cost: user must choose "Alle Status".
 - Task 11: Ruling: AI prompt templates live in aiPrompt.ts (de/en by set language), embed z.toJSONSchema of QuestionSetFileSchema — never drifts — cost: longer prompt.
@@ -70,6 +70,8 @@
 - Final: fixed (E2E) Notizen gehen verloren, wenn Überlegen direkt nach Fertig endet — notes.test "flush saves pending edits immediately" RED→GREEN, suite 131/131
 
 ## Zurückgestellte Kleinigkeiten
+
+Alle erledigt, siehe „Nacharbeit“ unten.
 
 - Engine-Code (TRANSITIONS) im Browser-Bundle, kein Route-Splitting (1,2 MB), 5,4 MB Sourcemaps ausgeliefert
 - errors.TIMEOUT fehlt in de/en (zeigt generischen Fehlertext)
