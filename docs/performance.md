@@ -39,7 +39,8 @@ PostgreSQL im Container, Migration, echter Server `node apps/server/src/main.ts`
 Für den Test gesetzte Server-Variablen: `MAX_ROOMS=max(50, Räume)`, `MAX_PLAYERS_PER_ROOM=max(12, Spieler)` (nur
 über dem Standard angehoben, also erst ab 75 Räumen) und `TRUST_PROXY=127.0.0.1`, damit jeder simulierte Spieler über
 `X-Forwarded-For` eine eigene IP hat – sonst greift das Beitritts-Limit von 30 Anfragen pro Minute und IP, das für
-echte Geräte gedacht ist. Alle anderen Werte sind Standard (u. a. DB-Pool max. 10 Verbindungen, `LOG_LEVEL=warn`).
+echte Geräte gedacht ist. Alle anderen Werte sind Standard (u. a. `LOG_LEVEL=warn`; DB-Pool in den Läufen vom
+2026-12-03 fest 10 Verbindungen, seit der Optimierung `DB_POOL_MAX=20`).
 
 Ablauf je Stufe:
 
@@ -146,36 +147,132 @@ Die Fehlerbilder unterscheiden sich zwischen zwei Läufen mit gleichen Parameter
 deterministisch fehlerhaft. `UNAVAILABLE` ist die Antwort des Servers, wenn eine Spielaktion außerhalb der Engine
 scheitert (z. B. Zeitüberschreitung beim Warten auf eine Pool-Verbindung, `connectionTimeoutMillis` 5 s).
 
+### Nachmessung nach der Optimierung (2026-12-04, unter paralleler Last gemessen)
+
+**Diese Zahlen sind unter paralleler Last gemessen:** Während der Läufe liefen auf demselben Rechner Docker-Container
+und Testläufe anderer Agenten (u. a. weitere PostgreSQL-Testcontainer). Die Last schwankte stark – dieselbe Stufe
+50 × 12 brauchte im Aufbau einmal 5,5 s und einmal 21,4 s. Vorher- und Nachher-Läufe liefen abwechselnd in derselben
+Sitzung (gleicher Port 8135, gleiche Parameter `--players 12 --rounds 2`, Stand „vorher“ = Commit `98382c7` als
+Export). Für eine belastbare Tabelle müssen die Stufen auf ruhiger Maschine wiederholt und die Tabellen oben ersetzt
+werden.
+
+| Räume × Spieler | Stand            | Kommandos (je s) | ack p50 | ack p95 | ack p99 |  ack max | Notizen p95 | Fehler | Räume fertig |
+| --------------- | ---------------- | ---------------: | ------: | ------: | ------: | -------: | ----------: | -----: | -----------: |
+| 50 × 12         | vorher           |     4 350 (79,6) |   555,1 | 3 584,2 | 5 140,9 |  6 334,9 |     1 211,7 |      0 |      50 / 50 |
+| 50 × 12         | vorher (Profil¹) |    4 350 (105,6) |   397,0 | 2 644,5 | 3 196,9 |  3 577,0 |     1 406,7 |      0 |      50 / 50 |
+| 50 × 12         | nachher, Lauf 1  |    4 350 (197,4) |   102,2 |   679,6 |   918,0 |  1 038,0 |       589,0 |      0 |      50 / 50 |
+| 50 × 12         | nachher, Lauf 2² |    4 350 (138,7) |   250,0 | 1 035,5 | 1 207,8 |  1 385,4 |     1 034,5 |      0 |      50 / 50 |
+| 100 × 12        | vorher           |     8 700 (89,1) | 1 188,4 | 7 312,8 | 9 065,8 | 13 959,0 |     2 671,4 |      0 |    100 / 100 |
+| 100 × 12        | nachher, Lauf 1  |    8 700 (202,4) |   462,7 | 1 882,7 | 2 546,7 |  3 238,2 |     1 265,3 |      0 |    100 / 100 |
+| 100 × 12        | nachher, Lauf 2² |    8 700 (146,3) |   766,9 | 2 255,8 | 2 927,7 |  3 929,1 |     1 501,9 |      0 |    100 / 100 |
+| 150 × 12        | vorher           |   13 050 (138,3) | 1 296,2 | 6 779,9 | 7 870,5 |  8 923,4 |     2 658,2 |      0 |    150 / 150 |
+| 150 × 12        | nachher, Lauf 1  |   13 050 (178,7) |   954,5 | 3 062,2 | 4 034,7 |  6 208,6 |     2 415,1 |      0 |    150 / 150 |
+| 150 × 12        | nachher, Lauf 2² |   13 050 (204,2) |   800,3 | 3 888,1 | 5 292,0 |  7 011,1 |     2 703,6 |      0 |    150 / 150 |
+
+¹ Mit Messhilfe (Query-Zählung, Pool-Wartezeit, CPU-Profil, siehe unten). ² Lauf 2 nach der letzten Änderung
+(Engine teilt Fragen und Konfiguration); Lauf 1 ohne sie. „Kommandos je s“ ist der Durchsatz der geschlossenen
+Last: Weil jeder Raum erst nach Bestätigung weitersendet, steigt er, wenn der Server schneller antwortet.
+
+Der vorherige Stand lief in dieser Sitzung auch bei 150 × 12 fehlerfrei durch (am 2026-12-03 nicht); die Fehlerstufe
+hängt also stark von der Maschinenlast ab. Nachher liefen alle Stufen fehlerfrei; bei 50 × 12 sank ack-p95 auf
+0,7–1,0 s (vorher 2,6–3,6 s), bei 100 × 12 auf 1,9–2,3 s (vorher 7,3 s), bei 150 × 12 auf 3,1–3,9 s (vorher 6,8 s).
+
+**Messhilfe:** Ein nicht eingechecktes Preload-Modul (`node --import`) zählte im Serverprozess alle Queries,
+maß Pool-Wartezeit (`Pool.connect` bis Verbindung), Transaktionsdauer (`BEGIN` bis `COMMIT`), Queries je
+Transaktion und Event-Loop-Verzögerung und nahm ab dem ersten Spielkommando 40 s lang ein CPU-Profil auf
+(`node:inspector`). Ergebnis 50 × 12, jeweils 40 s Spielphase:
+
+| Messgröße                                   |           vorher |                     nachher |
+| ------------------------------------------- | ---------------: | --------------------------: |
+| Queries gesamt                              |           33 490 |                      23 258 |
+| Spiel-Transaktionen                         |            3 155 |                       2 007 |
+| Queries je Transaktion p50 / p95            |            6 / 8 |                       6 / 7 |
+| Abfragen, die den vollen Spielzustand lesen |  6 853 (je JSON) |    nur bei Versionswechsel³ |
+| Pool-Wartezeit p50 / p95 / max (ms)         | 20,8 / 191 / 431 |         15,7 / 226 / 1 004⁴ |
+| CPU-Anteil `structuredClone` (Engine)       |            4,6 % | 5,1 % (vor Engine-Änderung) |
+| CPU-Anteil Socket-Ausgabe (`writev`)        |           11,7 % |                      11,9 % |
+| CPU-Anteil `projectHost`                    |            1,4 % |                       2,0 % |
+| Leerlauf des Event-Loops im Profil          |           31,7 % |                      34,7 % |
+
+³ Die Sperrabfrage liefert `state` nur, wenn Spiel-ID oder Version vom Zwischenspeicher abweichen.
+⁴ Der Pool ist mit 20 Verbindungen doppelt so groß und wird bei 100–150 Räumen ebenfalls voll ausgeschöpft
+(aktiv p95 = 20); die Transaktionen dauerten in diesem Lauf wegen der parallel belasteten Docker-VM länger
+(p50 172 ms gegenüber 43 ms vorher).
+
 ## Erkannte Engpässe
 
 1. **Ein Node-Prozess ist ab ca. 50 × 12 ausgelastet.** Ab dieser Stufe liegt die Server-CPU im Mittel bei rund
    100 % eines Kerns, der Durchsatz bleibt bei 120–140 Kommandos/s stehen (50 × 12: 131/s, 75 × 12: 139/s,
    100 × 12: 121/s), und zusätzliche Räume verlängern nur noch die Warteschlange: ack-p95 1,9 s → 3,7 s → 6,7 s.
-   Der Event-Loop ist einsträngig; weitere CPU-Kerne nutzt die Instanz dafür nicht.
-2. **Der DB-Pool (max. 10 Verbindungen, fest im Code) ist ab 25 × 8 ausgeschöpft.** Aktive Verbindungen p95: 8
-   (25 × 8), 10 (ab 50 × 12). Bei gleichzeitigen Spitzen (1 800 `player.ready` in Lauf A) warten Anfragen länger als
-   die Pool-Wartezeit von 5 s und enden als `UNAVAILABLE`. PostgreSQL selbst lag im Mittel bei 75–87 % eines Kerns.
-3. **DB-Rundreisen pro Moderator-Kommando:** Jedes Moderator-Kommando prüft vor der Ausführung Sitzung und
-   Raumrechte erneut in der Datenbank (`#hostStillValid` in `apps/server/src/realtime/hub.ts`), zusätzlich zur
-   Spiel-Transaktion. Das ist eine Beobachtung aus dem Code; ihr Anteil an der Last wurde nicht separat gemessen.
-4. **Fan-out wächst mit der Spielerzahl:** Pro Commit berechnet der Server eine Spieler-Projektion je Spieler
-   (`projectPlayer`) und sendet sie einzeln. Auch das ist eine Code-Beobachtung ohne Profiling.
+   Der Event-Loop ist einsträngig; weitere CPU-Kerne nutzt die Instanz dafür nicht. Laut Profil (2026-12-04) sind
+   die größten Einzelposten die Socket-Ausgabe (~12 %, v. a. die vollständige Host-Projektion mit allen Fragen),
+   `structuredClone` des ganzen Zustands in der Engine (~5 %), Drizzle-Query-Aufbau und JSON-Serialisierung des
+   Zustands für `jsonb` (je ~2–4 %).
+2. **Der DB-Pool (max. 10 Verbindungen, fest im Code) war ab 25 × 8 ausgeschöpft.** Aktive Verbindungen p95: 8
+   (25 × 8), 10 (ab 50 × 12). Bei gleichzeitigen Spitzen (1 800 `player.ready` in Lauf A) warteten Anfragen länger
+   als die Pool-Wartezeit von 5 s und endeten als `UNAVAILABLE`. Jedes Kommando lief in einer eigenen Transaktion
+   mit 6–8 Rundreisen, auch wenn gleichzeitig elf weitere Kommandos desselben Raums in der Warteschlange standen.
+   **Behoben (2026-12-04):** siehe „Umgesetzte Änderungen“.
+3. **DB-Rundreisen pro Moderator-Kommando:** Jedes Moderator-Kommando prüfte Sitzung und Raumrechte mit zwei
+   eigenen Abfragen (`resolveSession`, `hostRoom`), zusätzlich zur Spiel-Transaktion. **Behoben:** eine Abfrage.
+4. **Fan-out wächst mit der Spielerzahl:** Pro Commit berechnete der Server `projectPublic` einmal je Spieler (in
+   `projectPlayer`) und sendete die Ansichten einzeln. **Teilweise behoben:** `projectPublic` einmal je Broadcast;
+   gesendet wird weiterhin je Spieler (das `me`-Feld unterscheidet sich).
+5. **Unnötige Schreibvorgänge je Kommando:** Raumstatus bei jedem Kommando neu geschrieben, alle Antwortversuche der
+   Runde bei jedem Kommando erneut per Upsert geschrieben, abgelehnte Kommandos als `game_events`-Zeile gespeichert,
+   voller Spielzustand (JSON) bei jeder Sperre gelesen. **Behoben.**
 
 Was die Zahlen **nicht** zeigen: Die synthetische Last ist stark verdichtet. Ein Moderator handelt alle ~0,3 s,
 die Bedenkzeit dauert etwa 1 s statt 60 s. Ein echter Raum erzeugt um ein Vielfaches weniger Kommandos pro Sekunde.
 Daraus lässt sich keine Zahl „echter gleichzeitiger Spielabende“ ableiten, und dieses Dokument nennt bewusst keine.
 
+## Umgesetzte Änderungen (2026-12-04)
+
+- **Bündelung je Raum** (`RoomQueue.batch`, `GameService.execute`): Kommandos, die eintreffen, während ein Raum
+  noch arbeitet, laufen gemeinsam in **einer** Transaktion – eine Zeilensperre (`FOR UPDATE`), eine
+  Idempotenzabfrage für alle `actionId`s, die Engine je Kommando in Eingangsreihenfolge (jedes sieht den Stand des
+  vorigen, Versionsprüfung wie bisher), ein mehrzeiliges `INSERT` in `game_events`, ein `UPDATE` des Zustands, ein
+  COMMIT und danach **ein** Broadcast des Endstands. Die Reihenfolge Zod → Rollenprüfung → Transaktion mit Sperre →
+  Versions-/Idempotenzprüfung → COMMIT → Broadcast/Bestätigung bleibt je Kommando erhalten. Andere Aufgaben der
+  Raum-Warteschlange (z. B. Notizen) schließen ein offenes Bündel, damit keine Aufgabe überholt wird. Höchstens 64
+  Kommandos je Bündel. Scheitert die Transaktion, bekommen alle Kommandos des Bündels `UNAVAILABLE` und keines ist
+  ausgeführt. Der `player.ready`-Burst von zwölf Spielern wird so von zwölf Transaktionen zu meist einer.
+- **Zustand im Speicher:** Die Sperrabfrage liefert den JSON-Zustand nur, wenn Spiel-ID oder Version vom
+  Zwischenspeicher abweichen (jede Zustandsänderung erhöht die Version; `replaceLobby` erzwingt das jetzt). Der
+  Zwischenspeicher wird erst nach erfolgreichem COMMIT aktualisiert und bei Fehlern verworfen; die Datenbank bleibt
+  die Quelle der Wahrheit.
+- **Weniger Schreibvorgänge:** Raumstatus nur bei Änderung, Antwortversuche nur, wenn neu oder neu bewertet;
+  abgelehnte Kommandos werden nicht mehr gespeichert (siehe unten).
+- **Moderator-Prüfung je Kommando** mit einer Abfrage (Sitzung + Konto + Raum). Muss die Sitzung geändert werden
+  (abgelaufen → löschen, `lastSeenAt` nach mehr als einer Minute auffrischen), übernimmt weiterhin
+  `resolveSession`. Widerrufene Sitzungen, gesperrte Konten, fremde oder geschlossene Räume werden wie bisher sofort
+  abgelehnt.
+- **Projektion:** `projectPublic` einmal je Broadcast, Spieleransicht über `projectPlayerFrom` (nur `me` ist
+  spielerspezifisch; Leak-Tests prüfen Gleichheit mit `projectPlayer`).
+- **Engine:** `apply` kopiert `questions` und `config` nicht mehr (unveränderlich), nur den veränderlichen Teil.
+- **Pool:** `DB_POOL_MAX` (Standard 20, 2–500), in README, `.env.example` und `compose.yaml`.
+
+**Abgelehnte Kommandos:** Sie wurden bisher als `game_events`-Zeile mit `result.error` gespeichert, um auch
+Fehlantworten idempotent wiederholen zu können. Sie ändern weder Zustand noch Punkte; Undo arbeitet mit dem
+Undo-Stapel im Spielzustand, und das Ereignisprotokoll ist für ausgeführte Moderationsaktionen gedacht. Jetzt merkt
+sich der Prozess ihr Ergebnis begrenzt im Speicher (20 000 Einträge); eine Wiederholung mit derselben `actionId`
+bekommt weiterhin dieselbe Antwort. Nach einem Neustart wird ein früher abgelehntes Kommando neu bewertet – wie ein
+neues Kommando, also ohne Konsistenzrisiko (Moderator-Kommandos tragen `expectedVersion`).
+
 ## Empfehlungen
 
 - Die Standardgrenzen `MAX_ROOMS=50` und `MAX_PLAYERS_PER_ROOM=12` beibehalten. Bis 10 × 6 blieben unter dieser
-  verdichteten Last alle Bestätigungen unter 80 ms, bei 25 × 8 lag p95 bei 254 ms; 50 × 12 lief fehlerfrei, aber mit
-  p95 von 1,9 s. Grenzen nur nach einem eigenen Lasttest auf der Zielhardware anheben.
+  verdichteten Last alle Bestätigungen unter 80 ms, bei 25 × 8 lag p95 bei 254 ms; 50 × 12 lief fehlerfrei. Grenzen
+  nur nach einem eigenen Lasttest auf der Zielhardware anheben.
 - Auf kleinen Servern zählt vor allem die Leistung **eines** CPU-Kerns für Node; PostgreSQL braucht zusätzlich etwa
   einen Kern unter Volllast. Speicher war kein Engpass (Server max. 480 MB Working Set, PostgreSQL max. 195 MB).
-- Mögliche Verbesserungen (nicht umgesetzt, nicht gemessen): Poolgröße konfigurierbar machen; die
-  Moderator-Revalidierung je Kommando kurz zwischenspeichern (die periodische Prüfung alle 30 s besteht bereits);
-  die Projektionen pro Commit profilieren.
-- Vor Änderungen an diesen Punkten denselben Test erneut laufen lassen und die Tabellen ersetzen.
+- `DB_POOL_MAX` nur zusammen mit `max_connections` von PostgreSQL anheben; mehr Verbindungen helfen nur, solange
+  PostgreSQL CPU frei hat.
+- Offene Ansatzpunkte (nicht umgesetzt): Die Host-Projektion enthält bei jedem Broadcast alle Fragen mit Lösungen –
+  sie nur bei Änderung zu senden, würde die Socket-Ausgabe deutlich verkleinern, braucht aber eine Protokolländerung
+  im Web-Client. Notizen-Speichern prüft die Phase mit einer eigenen Abfrage vor dem Schreiben (zwei
+  Pool-Ausleihen). Der Spielzustand wird bei jedem Commit vollständig als JSON geschrieben.
+- Die Tabellen oben (2026-12-03) und die Nachmessung (2026-12-04) auf ruhiger Maschine wiederholen und ersetzen.
 
 ## Backup-Test
 
