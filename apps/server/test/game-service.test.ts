@@ -1,8 +1,10 @@
 import { randomUUID } from 'node:crypto';
 import type { Command, GameState } from '@listrix/game-engine';
+import { eq } from 'drizzle-orm';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { createDb } from '../src/db/pool.ts';
+import { roomParticipants } from '../src/db/schema.ts';
 import { GameService, type Committed } from '../src/game/service.ts';
 import { NotesService } from '../src/game/notes.ts';
 import { TimerScheduler } from '../src/game/timers.ts';
@@ -539,5 +541,46 @@ describe('private notes', () => {
     await tb.host({ type: 'round.intro' });
     await notes.update(tb.roomId, tb.players[0] ?? '', [item('geheim')]);
     expect(await notes.get(tb.roomId, tb.players[1] ?? '')).toEqual([]);
+  });
+});
+
+describe('leaving a room', () => {
+  async function participantRow(id: string) {
+    const [p] = await t.db.db.select().from(roomParticipants).where(eq(roomParticipants.id, id));
+    if (!p) throw new Error('participant missing');
+    return p;
+  }
+
+  test('a participant whose removal from the game fails is not marked as gone', async () => {
+    const tb = await table();
+    const id = tb.players[0] ?? '';
+    const failing = {
+      execute: () => Promise.resolve({ ok: false, error: 'UNAVAILABLE' }),
+      onCommit: () => undefined,
+    } as unknown as GameService;
+    const flaky = new RoomService({
+      db: t.db.db,
+      config: testConfig(),
+      games: failing,
+      now: clock.fn,
+      random: Math.random,
+    });
+    await expect(flaky.leave(await participantRow(id))).rejects.toMatchObject({ code: 'UNAVAILABLE' });
+    expect((await participantRow(id)).kickedAt).toBeNull();
+    expect((await tb.state()).players.map((p) => p.id)).toContain(id);
+
+    await rooms.leave(await participantRow(id));
+    expect((await participantRow(id)).kickedAt).not.toBeNull();
+    expect((await tb.state()).players.map((p) => p.id)).not.toContain(id);
+  });
+
+  test('without an active game leaving still ends the participation', async () => {
+    const tb = await table();
+    const id = tb.players[1] ?? '';
+    await t.db.pool.query("UPDATE listrix.game_sessions SET status = 'aborted' WHERE room_id = $1", [
+      tb.roomId,
+    ]);
+    await rooms.leave(await participantRow(id));
+    expect((await participantRow(id)).kickedAt).not.toBeNull();
   });
 });
