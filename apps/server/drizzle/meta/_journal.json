@@ -15,6 +15,13 @@
       "when": 1796343558437,
       "tag": "0001_seed_tombstones",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796377712582,
+      "tag": "0002_seed_hash",
+      "breakpoints": true
     }
   ]
 }

@@ -20,7 +20,8 @@ async function main(): Promise<void> {
   await ensureSetupToken({ db: database, dataDir: config.dataDir, log: app.log, now });
   if (config.seedContent) {
     const seeded = await seedContent(database.db, config.contentDir);
-    if (seeded.imported > 0) app.log.info(seeded, 'shipped question sets imported');
+    if (seeded.imported > 0 || seeded.updated > 0)
+      app.log.info(seeded, 'shipped question sets imported or updated');
   }
   const recovered = await recoverGames({ db: database.db, games: services.games, now, log: app.log });
   if (recovered.paused.length > 0)

@@ -317,7 +317,8 @@ liefert jede Instanz unter `/api/v1/schema/question-set.json`. Fragensets per KI
 [docs/ai-lists.md](docs/ai-lists.md).
 
 Mitgelieferte Sets liegen in `content/question-sets/` und werden bei `SEED_CONTENT=true` beim Start als
-veröffentlichte Instanz-Sets importiert, sofern sie noch nicht in der Datenbank stehen. Ein gelöschtes
+veröffentlichte Instanz-Sets importiert. Ändert sich eine Datei in einer neuen Version, wird das Set beim Start
+aktualisiert, solange es niemand bearbeitet hat; bearbeitete Sets bleiben unangetastet. Ein gelöschtes
 mitgeliefertes Set bleibt gelöscht: Listrix merkt sich seinen Schlüssel (`seed_tombstones`) und importiert es nicht
 erneut. Zurückholen: Eintrag löschen und neu starten (siehe [docs/database.md](docs/database.md#fragensets)).
 

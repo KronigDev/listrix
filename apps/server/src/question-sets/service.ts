@@ -289,7 +289,7 @@ async function versionSnapshot(db: Executor, versionId: string): Promise<Questio
  * Inhalt eines Sets ohne Fragen- und Antwort-IDs. Speichern vergibt neue IDs, auch wenn sich nichts geändert hat;
  * ob es etwas zu veröffentlichen gibt, entscheidet deshalb nur der Inhalt.
  */
-function contentKey(file: QuestionSetFile): string {
+export function contentKey(file: QuestionSetFile): string {
   return JSON.stringify({
     ...file,
     questions: file.questions.map(({ id: _q, answers, ...q }) => ({
@@ -603,15 +603,21 @@ export async function buildGameSnapshot(
   return list;
 }
 
-/** Ersetzt Metadaten und Fragen eines Sets durch den Inhalt einer Austauschdatei. */
+/** Arbeitskopie eines Sets als Austauschdatei (ohne Rechteprüfung; für den Seed-Import). */
+export async function workingCopy(db: Executor, id: string): Promise<QuestionSetFile | null> {
+  const [row] = await db.select().from(questionSets).where(eq(questionSets.id, id));
+  return row ? toFile(row, await loadQuestions(db, id)) : null;
+}
+
+/** Ersetzt Metadaten und Fragen eines Sets durch den Inhalt einer Austauschdatei (`actor` null: System). */
 export async function replaceSetContent(
   db: Db,
-  actor: Actor,
+  actor: Actor | null,
   id: string,
   file: QuestionSetFile,
 ): Promise<void> {
   await db.transaction(async (tx) => {
-    await loadEditable(tx, actor, id);
+    if (actor) await loadEditable(tx, actor, id);
     await tx.execute(sql`select 1 from ${questionSets} where id = ${id} for update`);
     await tx
       .update(questionSets)

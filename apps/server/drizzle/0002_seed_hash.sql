@@ -1,0 +1,1 @@
+ALTER TABLE "listrix"."question_sets" ADD COLUMN "seed_hash" varchar(64);

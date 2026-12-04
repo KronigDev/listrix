@@ -1,3 +1,5 @@
+import { mkdtemp, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { QuestionSetFileSchema, type QuestionSetFile } from '@listrix/shared';
@@ -354,5 +356,56 @@ describe('seed', () => {
     } finally {
       await restarted.close();
     }
+  });
+
+  /** Eigenes Seed-Verzeichnis mit genau einer Datei (Schlüssel = Dateiname). */
+  async function seedDir(key: string, file: QuestionSetFile): Promise<string> {
+    const dir = await mkdtemp(join(tmpdir(), 'listrix-seed-'));
+    await writeFile(join(dir, `${key}.json`), JSON.stringify(file));
+    return dir;
+  }
+  async function seededSet(key: string) {
+    const r = await t.db.pool.query<{ id: string }>(
+      'SELECT id FROM listrix.question_sets WHERE seed_key = $1',
+      [key],
+    );
+    const id = r.rows[0]?.id;
+    if (!id) throw new Error(`kein Set für ${key}`);
+    return (await admin.get(`/api/question-sets/${id}`)).json<SetDetail>();
+  }
+
+  test('an untouched shipped set is updated when its file changes, and only then', async () => {
+    const key = 'seed-update';
+    await seedContent(t.db.db, await seedDir(key, sampleFile({ title: 'Alt' })));
+    expect((await seedContent(t.db.db, await seedDir(key, sampleFile({ title: 'Alt' })))).updated).toBe(0);
+
+    const changed = sampleFile({ title: 'Neu' });
+    const second = await seedContent(t.db.db, await seedDir(key, changed));
+    expect(second).toMatchObject({ imported: 0, updated: 1 });
+    const now = await seededSet(key);
+    expect(now.set).toMatchObject({ title: 'Neu', latestVersion: 2, status: 'published' });
+    expect(now.questions.map((q) => q.prompt)).toEqual(changed.questions.map((q) => q.prompt));
+  });
+
+  test('a shipped set someone edited is never overwritten by a newer file', async () => {
+    const key = 'seed-edited';
+    await seedContent(t.db.db, await seedDir(key, sampleFile({ title: 'Original' })));
+    const { set } = await seededSet(key);
+    expect((await admin.patch(`/api/question-sets/${set.id}`, { title: 'Von Hand' })).statusCode).toBe(200);
+    await admin.post(`/api/question-sets/${set.id}/publish`);
+
+    const r = await seedContent(t.db.db, await seedDir(key, sampleFile({ title: 'Aus der Datei' })));
+    expect(r.updated).toBe(0);
+    expect((await seededSet(key)).set.title).toBe('Von Hand');
+  });
+
+  test('sets seeded before content hashes existed are updated while unedited', async () => {
+    const key = 'seed-legacy';
+    await seedContent(t.db.db, await seedDir(key, sampleFile({ title: 'Früher' })));
+    await t.db.pool.query('UPDATE listrix.question_sets SET seed_hash = NULL WHERE seed_key = $1', [key]);
+
+    const r = await seedContent(t.db.db, await seedDir(key, sampleFile({ title: 'Heute' })));
+    expect(r.updated).toBe(1);
+    expect((await seededSet(key)).set.title).toBe('Heute');
   });
 });

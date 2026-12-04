@@ -291,15 +291,11 @@ describe('question set details', () => {
     stubFetch({ 'GET /api/auth/me': [200, ME], 'GET /api/question-sets/s1': [200, UP_TO_DATE] });
     const { unmount } = renderApp('/app/sets/s1');
     await screen.findByRole('heading', { name: 'Nachbarn', level: 1 });
-    expect((screen.getByRole('button', { name: 'Veröffentlichen' }) as HTMLButtonElement).disabled).toBe(
-      true,
-    );
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Veröffentlichen' }).disabled).toBe(true);
     unmount();
     renderApp('/app/sets/s1/edit');
     await screen.findByLabelText('Fragestellung');
-    expect((screen.getByRole('button', { name: 'Veröffentlichen' }) as HTMLButtonElement).disabled).toBe(
-      true,
-    );
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Veröffentlichen' }).disabled).toBe(true);
   });
 
   test('a publish without changes says so instead of announcing a new version', async () => {
