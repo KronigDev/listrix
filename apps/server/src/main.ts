@@ -11,7 +11,7 @@ const SHUTDOWN_TIMEOUT_MS = 10_000;
 /** Startpunkt des Produktionsservers. Migrationen laufen separat (`node src/migrate-cli.ts`). */
 async function main(): Promise<void> {
   const config = loadConfig(process.env);
-  const database = createDb(config.databaseUrl);
+  const database = createDb(config.databaseUrl, { max: config.dbPoolMax });
   const now = Date.now;
   const app = await buildApp({ config, db: database, database, clock: now });
   const services = app.listrix;

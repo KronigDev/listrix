@@ -47,6 +47,12 @@ describe('config', () => {
     });
     expect(config({ PUBLIC_ORIGIN: 'https://quiz.example.org' }).secureCookies).toBe(true);
   });
+  test('database pool size defaults to 20 and is bounded', () => {
+    expect(config().dbPoolMax).toBe(20);
+    expect(config({ DB_POOL_MAX: '40' }).dbPoolMax).toBe(40);
+    expect(() => config({ DB_POOL_MAX: '1' })).toThrow(/DB_POOL_MAX/);
+    expect(() => config({ DB_POOL_MAX: '501' })).toThrow(/DB_POOL_MAX/);
+  });
   test('rejects an origin with a path', () => {
     expect(() => config({ PUBLIC_ORIGIN: 'https://x.org/sub' })).toThrow(/PUBLIC_ORIGIN/);
   });

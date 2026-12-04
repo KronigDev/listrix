@@ -1,5 +1,13 @@
 import { describe, expect, test } from 'vitest';
-import { apply, projectPlayer, projectPublic, type Command, type Ctx, type GameState } from '../src/index.ts';
+import {
+  apply,
+  projectPlayer,
+  projectPlayerFrom,
+  projectPublic,
+  type Command,
+  type Ctx,
+  type GameState,
+} from '../src/index.ts';
 import { as, BUNDESLAENDER, FARBEN, host, lobby, ok, step, sys, T0 } from './helpers.ts';
 
 function secretForms(s: GameState): string[] {
@@ -12,7 +20,14 @@ function secretForms(s: GameState): string[] {
 }
 
 function assertNoLeak(s: GameState, label: string): void {
-  const views = [projectPublic(s), ...s.players.map((p) => projectPlayer(s, p.id))];
+  const pub = projectPublic(s);
+  // Der Server berechnet die öffentliche Projektion einmal pro Broadcast und ergänzt nur `me`.
+  const shared = s.players.map((p) => projectPlayerFrom(pub, s, p.id));
+  for (const [i, p] of s.players.entries()) {
+    expect(shared[i], `${label}: shared view of ${p.id}`).toEqual(projectPlayer(s, p.id));
+    expect(shared[i]?.me.playerId).toBe(p.id);
+  }
+  const views = [pub, ...s.players.map((p) => projectPlayer(s, p.id)), ...shared];
   for (const v of views) {
     const json = JSON.stringify(v).toLowerCase();
     for (const form of secretForms(s)) {

@@ -41,7 +41,10 @@ export function apply(state: GameState, input: Command, ctx: Ctx): ApplyResult {
   const handler = HANDLERS[cmd.type] as Handler<typeof cmd.type> | undefined;
   if (!handler) return { ok: false, error: 'INVALID_TRANSITION' };
 
-  const draft = structuredClone(state);
+  // `questions` und `config` sind unveränderlich (kein Handler schreibt sie) und werden geteilt statt kopiert;
+  // bei großen Fragensets ist das Kopieren sonst der größte Anteil eines Kommandos.
+  const { questions, config, ...mutable } = state;
+  const draft: GameState = { ...structuredClone(mutable), questions, config };
   const out = new Out(ctx.now);
   try {
     handler(draft, cmd, ctx, out);

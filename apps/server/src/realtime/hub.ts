@@ -3,6 +3,7 @@ import {
   CommandSchema,
   projectHost,
   projectPlayer,
+  projectPlayerFrom,
   projectPublic,
   type Actor,
   type Command,
@@ -21,13 +22,16 @@ import {
   type CommandAck,
   type PresencePayload,
 } from '@listrix/shared';
+import { and, eq, ne } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { Server, type Socket } from 'socket.io';
 import { SESSION_COOKIE } from '../auth/guards.ts';
 import { sessionPolicy } from '../auth/routes.ts';
 import { resolveSession } from '../auth/sessions.ts';
+import { hashToken } from '../auth/tokens.ts';
 import type { Config } from '../config.ts';
 import type { Db } from '../db/pool.ts';
+import { rooms as roomsTable, sessions, users } from '../db/schema.ts';
 import type { NoteItem, NotesService } from '../game/notes.ts';
 import type { Committed, GameService } from '../game/service.ts';
 import { participantCookie, type RoomService } from '../rooms/service.ts';
@@ -78,6 +82,8 @@ export interface RealtimeDeps {
 }
 
 const PLAYER_ALLOWED = new Set<string>(PLAYER_COMMANDS);
+/** Wie `resolveSession`: `lastSeenAt` wird höchstens einmal pro Minute aufgefrischt. */
+const SESSION_TOUCH_MS = 60_000;
 const ROOM = {
   host: (id: string) => `host:${id}`,
   players: (id: string) => `players:${id}`,
@@ -152,6 +158,39 @@ export class RealtimeHub {
       if (conn.kind !== 'host') continue;
       if (!(await this.#hostStillValid(conn))) socket.disconnect(true);
     }
+  }
+
+  /**
+   * Prüfung vor jedem Regie-Kommando mit einer einzigen Abfrage (Sitzung, Konto und Raumrecht). Muss die Sitzung
+   * dabei geändert werden (abgelaufen → löschen, `lastSeenAt` auffrischen), übernimmt der vollständige Weg.
+   */
+  async #hostCommandAllowed(conn: Extract<Conn, { kind: 'host' }>): Promise<boolean> {
+    if (!conn.sessionToken || conn.sessionToken.length > 100) return false;
+    const [row] = await this.#d.db
+      .select({
+        userId: users.id,
+        role: users.role,
+        disabled: users.disabled,
+        lastSeenAt: sessions.lastSeenAt,
+        expiresAt: sessions.expiresAt,
+        hostUserId: roomsTable.hostUserId,
+      })
+      .from(sessions)
+      .innerJoin(users, eq(users.id, sessions.userId))
+      .leftJoin(roomsTable, and(eq(roomsTable.id, conn.roomId), ne(roomsTable.status, 'closed')))
+      .where(eq(sessions.tokenHash, hashToken(conn.sessionToken)))
+      .limit(1);
+    if (!row) return false;
+    const policy = sessionPolicy(this.#d.config, this.#d.now);
+    const now = policy.now();
+    const needsWrite =
+      row.disabled ||
+      row.expiresAt.getTime() < now ||
+      row.lastSeenAt.getTime() + policy.idleHours * 3_600_000 < now ||
+      now - row.lastSeenAt.getTime() > SESSION_TOUCH_MS;
+    if (needsWrite) return this.#hostStillValid(conn);
+    if (row.userId !== conn.userId || row.hostUserId === null) return false;
+    return row.hostUserId === row.userId || row.role === 'admin';
   }
 
   async #hostStillValid(conn: Extract<Conn, { kind: 'host' }>): Promise<boolean> {
@@ -274,7 +313,7 @@ export class RealtimeHub {
     let actor: Actor;
     let actorRef: string;
     if (conn.kind === 'host') {
-      if (!(await this.#hostStillValid(conn))) {
+      if (!(await this.#hostCommandAllowed(conn))) {
         socket.disconnect(true);
         return { ok: false, error: 'FORBIDDEN' };
       }
@@ -330,35 +369,43 @@ export class RealtimeHub {
     const serverNow = this.#d.now();
     const { roomId, state } = c;
     this.io.to(ROOM.host(roomId)).emit(SERVER_EVENTS.state, { view: projectHost(state), serverNow });
-    this.io.to(ROOM.public(roomId)).emit(SERVER_EVENTS.state, { view: projectPublic(state), serverNow });
+    // Die öffentliche Projektion wird einmal berechnet; Spieler erhalten sie plus ihren eigenen `me`-Teil.
+    const publicView = projectPublic(state);
+    this.io.to(ROOM.public(roomId)).emit(SERVER_EVENTS.state, { view: publicView, serverNow });
     for (const p of state.players) {
       this.io
         .to(ROOM.participant(p.id))
-        .emit(SERVER_EVENTS.state, { view: projectPlayer(state, p.id), serverNow });
+        .emit(SERVER_EVENTS.state, { view: projectPlayerFrom(publicView, state, p.id), serverNow });
     }
     const publicEvents: DomainEvent[] = c.events.filter((e) => e.audience === 'public');
     if (c.events.length > 0) this.io.to(ROOM.host(roomId)).emit(SERVER_EVENTS.events, c.events);
     if (publicEvents.length > 0) {
       this.io.to([ROOM.public(roomId), ROOM.players(roomId)]).emit(SERVER_EVENTS.events, publicEvents);
     }
-    const cmd = c.command;
-    if (cmd?.type === 'player.remove' && !state.players.some((p) => p.id === cmd.playerId)) {
-      const target = ROOM.participant(cmd.playerId);
-      this.io.to(target).emit(SERVER_EVENTS.kicked);
-      this.io.in(target).disconnectSockets(true);
+    for (const { command: cmd } of c.commands) {
+      if (cmd.type === 'player.remove' && !state.players.some((p) => p.id === cmd.playerId)) {
+        const target = ROOM.participant(cmd.playerId);
+        this.io.to(target).emit(SERVER_EVENTS.kicked);
+        this.io.in(target).disconnectSockets(true);
+      }
     }
-    if (c.command?.type === 'answer.judge') await this.#pushNotesAfterJudge(state);
+    const judged = c.commands.filter(({ command }) => command.type === 'answer.judge').length;
+    if (judged > 0) await this.#pushNotesAfterJudge(state, judged);
     this.#checkActiveDisconnected(roomId, state);
   }
 
-  async #pushNotesAfterJudge(state: GameState): Promise<void> {
-    const last = state.round?.attempts.at(-1);
-    if (!last?.noteItemId) return;
-    const sockets = await this.io.in(ROOM.participant(last.playerId)).fetchSockets();
-    const conn = sockets[0]?.data.conn;
-    if (conn?.kind !== 'player') return;
-    const items = await this.#d.notes.get(conn.roomId, conn.participantId);
-    this.io.to(ROOM.participant(last.playerId)).emit(SERVER_EVENTS.notes, { items });
+  /** Nach Bewertungen: die betroffenen Spieler bekommen ihre (ggf. automatisch abgehakte) Liste neu. */
+  async #pushNotesAfterJudge(state: GameState, judged: number): Promise<void> {
+    const players = new Set(
+      (state.round?.attempts.slice(-judged) ?? []).flatMap((a) => (a.noteItemId ? [a.playerId] : [])),
+    );
+    for (const playerId of players) {
+      const sockets = await this.io.in(ROOM.participant(playerId)).fetchSockets();
+      const conn = sockets[0]?.data.conn;
+      if (conn?.kind !== 'player') continue;
+      const items = await this.#d.notes.get(conn.roomId, conn.participantId);
+      this.io.to(ROOM.participant(playerId)).emit(SERVER_EVENTS.notes, { items });
+    }
   }
 
   async #presence(roomId: string): Promise<void> {

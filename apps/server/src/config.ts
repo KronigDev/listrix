@@ -24,6 +24,7 @@ const EnvSchema = z.object({
     .string()
     .regex(/^[a-z_][a-z0-9_]{0,62}$/u)
     .default('listrix_app'),
+  DB_POOL_MAX: int(20, 2, 500),
   TRUST_PROXY: z.string().default('false'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
   DATA_DIR: z.string().default('./data'),
@@ -52,6 +53,8 @@ export interface Config {
   databaseUrl: string;
   migrationDatabaseUrl: string | null;
   runtimeRole: string;
+  /** Höchstzahl gleichzeitiger Datenbankverbindungen des App-Pools. */
+  dbPoolMax: number;
   trustProxy: TrustProxy;
   logLevel: z.infer<typeof EnvSchema>['LOG_LEVEL'];
   dataDir: string;
@@ -96,6 +99,7 @@ export function loadConfig(env: NodeJS.ProcessEnv): Config {
     databaseUrl: e.DATABASE_URL,
     migrationDatabaseUrl: e.MIGRATION_DATABASE_URL ?? null,
     runtimeRole: e.DB_RUNTIME_ROLE,
+    dbPoolMax: e.DB_POOL_MAX,
     trustProxy: parseTrustProxy(e.TRUST_PROXY),
     logLevel: e.LOG_LEVEL,
     dataDir: e.DATA_DIR,
