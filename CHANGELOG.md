@@ -28,7 +28,7 @@ Erste Version, noch ohne Release-Tag.
 - **Räume:** Raumcode, QR-Code, optionale PIN, Sperren, Zuschauer- und Präsentationslinks (widerrufbar), späte
   Beitritte, Wiederverbindung, Neustart des Spiels im selben Raum, Spielhistorie.
 - **Fragensets:** Editor, Entwürfe und veröffentlichte Versionen, Sichtbarkeit privat oder instanzweit, Duplizieren,
-  Archivieren, Import und Export als JSON (`listrix.question-set`, Version 1) und CSV, fünf mitgelieferte Sets;
+  Archivieren, Import und Export als JSON (`listrix.question-set`, Version 1) und CSV, zehn mitgelieferte Sets;
   gelöschte mitgelieferte Sets bleiben gelöscht. Fremde sehen nur die veröffentlichte Version.
 - **Veröffentlichen** legt nur bei inhaltlicher Änderung eine neue Version an; ohne Änderung ist der Knopf gesperrt
   und der Server antwortet mit der bestehenden Version (`created: false`).
