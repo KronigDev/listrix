@@ -102,11 +102,11 @@ Alle Entscheidungen stehen mit Begründung und Kosten, falls falsch, in:
 
 - **Lasttest:** Ab etwa 50 Räumen × 12 Spielern steigt die Bestätigungszeit (p95) über 1 s; bei 150 × 12 scheitern
   Aktionen mit `UNAVAILABLE` (Pool-Wartezeit) oder Zeitüberschreitung. Empfehlungen in `docs/performance.md`.
-- ~~Gelöschte Seed-Sets kehren beim Neustart zurück~~ — behoben (`seed_tombstones`, `2104d30`).
+- ~~Gelöschte Seed-Sets kehren beim Neustart zurück~~ — behoben (`seed_tombstones`, `b372d0e`).
 - ~~Nicht verifiziert: ob `#hostStillValid` bei einem Datenbankfehler den Host trennt~~ — tat es (Raumprüfung); behoben
-  und getestet (`7f3a712`).
+  und getestet (`c81a9f1`).
 - ~~Gelegentliche Fehlschläge der Server-Integrationstests unter Docker-Last~~ — Ursachen reproduziert und behoben
-  (`8d7c326`).
+  (`19cd0ee`).
 - **Zurückgestellte Kleinigkeiten** aus den Reviews: siehe `docs/STATUS.md` und die Ruling-Dateien. Aus Plan 3:
   Engine-Code im Browser-Bundle/kein Route-Splitting (1,2 MB JS), fehlender Text für `errors.TIMEOUT`, Reconnect-Text
   weicht vom Plan-Wortlaut ab, Leertaste scrollt das Steuerpult nie, Ereignislog eines vorherigen Spiels bleibt nach
@@ -114,7 +114,7 @@ Alle Entscheidungen stehen mit Begründung und Kosten, falls falsch, in:
 
 ## Abschlussprüfung Plan 5
 
-Unabhängige Prüfung (frischer Reviewer, Modell Opus) über `2ecbc74..HEAD`: 0 kritisch, 2 wichtig, 7 klein.
+Unabhängige Prüfung (frischer Reviewer, Modell Opus) über `29dabd1..HEAD`: 0 kritisch, 2 wichtig, 7 klein.
 
 Behoben, jeweils mit Test, der vorher fehlschlug:
 

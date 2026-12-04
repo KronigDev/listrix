@@ -61,7 +61,7 @@
 
 ## Abschlussprüfung
 
-- Final review: opus code-reviewer, range 0147b32..fe2ed64 — With fixes (3 Critical, 2 Important).
+- Final review: opus code-reviewer, range 7f48b81..010590b — With fixes (3 Critical, 2 Important).
 - Final: fixed C1 crypto.randomUUID fehlt bei http-LAN — uuid.test "works without crypto.randomUUID" RED→GREEN, suite 130/130
 - Final: fixed C2 Notizen der Vorrunde kehren zurück — notes.test "a new round does not adopt..." RED→GREEN, suite 130/130
 - Final: fixed C3 nach Undo kein erneutes Werten — control.test "after undo the same attempt can be judged again" RED→GREEN, suite 130/130

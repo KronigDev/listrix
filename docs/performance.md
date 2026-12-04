@@ -152,7 +152,7 @@ scheitert (z. B. Zeitüberschreitung beim Warten auf eine Pool-Verbindung, `conn
 **Diese Zahlen sind unter paralleler Last gemessen:** Während der Läufe liefen auf demselben Rechner Docker-Container
 und Testläufe anderer Agenten (u. a. weitere PostgreSQL-Testcontainer). Die Last schwankte stark – dieselbe Stufe
 50 × 12 brauchte im Aufbau einmal 5,5 s und einmal 21,4 s. Vorher- und Nachher-Läufe liefen abwechselnd in derselben
-Sitzung (gleicher Port 8135, gleiche Parameter `--players 12 --rounds 2`, Stand „vorher“ = Commit `98382c7` als
+Sitzung (gleicher Port 8135, gleiche Parameter `--players 12 --rounds 2`, Stand „vorher“ = Commit `a58b562` als
 Export). Für eine belastbare Tabelle müssen die Stufen auf ruhiger Maschine wiederholt und die Tabellen oben ersetzt
 werden.
 
@@ -262,7 +262,7 @@ neues Kommando, also ohne Konsistenzrisiko (Moderator-Kommandos tragen `expected
 
 ## Zweite Runde (2026-12-04)
 
-Ausgangspunkt war Commit `3e50f06` (Stand nach der ersten Runde), Ziel: 100 × 12 mit ack-p95 unter 1 s, 150 × 12
+Ausgangspunkt war Commit `7e2e2c7` (Stand nach der ersten Runde), Ziel: 100 × 12 mit ack-p95 unter 1 s, 150 × 12
 deutlich besser als 3,1–3,9 s und fehlerfrei.
 
 ### Änderungen
@@ -291,7 +291,7 @@ deutlich besser als 3,1–3,9 s und fehlerfrei.
 **Unter paralleler Last gemessen:** Auf dem Rechner liefen währenddessen Tests und Stacks eines anderen Agenten
 (u. a. Playwright und weitere PostgreSQL-Container). Zwei Läufe derselben Stufe streuten deshalb stark (z. B. 50 × 12
 „vorher“: ack-p95 0,53 s in einem Lauf, 6,3 s in einem anderen bei nur 42 % Server-CPU). Die Tabelle zeigt die letzte
-Messreihe, in der „vorher“ (Export von `3e50f06`) und „nachher“ (Export von `70495f6`) **abwechselnd** liefen, gleiche
+Messreihe, in der „vorher“ (Export von `7e2e2c7`) und „nachher“ (Export von `c18f91c`) **abwechselnd** liefen, gleiche
 Parameter `--players 12 --rounds 2`, Port 8145. Alle Läufe beider Reihen endeten ohne Fehler, alle Räume spielten zu
 Ende.
 

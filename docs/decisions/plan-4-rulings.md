@@ -9,7 +9,7 @@ Jede Zeile: Entscheidung — Grund — Kosten, falls falsch.
 - Migrationen als One-Shot-Dienst `listrix-migrate` (Owner-Rechte), App wartet darauf — Rechtetrennung §5 — keine.
 - Init-Skript (`10-roles.sh`) legt `listrix_owner` (ohne Superuser) und `listrix_app` an, entzieht PUBLIC CONNECT; läuft nur beim ersten Start des Volumes — Modell des offiziellen Images — Passwortwechsel später per `ALTER ROLE` (dokumentiert).
 - DB-Passwörter hex (`openssl rand -hex 32`) — stehen in `DATABASE_URL` — Sonderzeichen führen zu Verbindungsfehlern.
-- ~~`listrix_owner` bleibt Superuser des Containers~~ — abgelöst in `eb5d52c`: eigener Bootstrap-Superuser `postgres`
+- ~~`listrix_owner` bleibt Superuser des Containers~~ — abgelöst in `37611b3`: eigener Bootstrap-Superuser `postgres`
   (`LISTRIX_DB_SUPERUSER_PASSWORD`) nur für Init und Betriebsskripte im Container; `listrix_owner` ist Eigentümer der
   DB ohne `SUPERUSER/CREATEDB/CREATEROLE`; Restore legt Objekte per `pg_restore --role=listrix_owner` an — verifiziert
   mit `docker compose up -d --build --wait` (migrate exit 0, App healthy, `/api/ready` 200, `rolsuper = f`) sowie
@@ -27,4 +27,4 @@ Jede Zeile: Entscheidung — Grund — Kosten, falls falsch.
 - Healthcheck per `node -e fetch('/api/ready')` — kein curl im Image — Compose startet bei DB-Ausfall nicht neu.
 
 Offen: Workflows nie gelaufen (actionlint nicht ausgeführt); Health-Requests im Info-Log alle 15 s; kein Dev-Compose
-(optional laut Auftrag). Erledigt: `listrix_owner` ist kein Superuser mehr (`eb5d52c`).
+(optional laut Auftrag). Erledigt: `listrix_owner` ist kein Superuser mehr (`37611b3`).

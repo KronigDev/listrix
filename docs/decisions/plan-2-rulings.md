@@ -52,18 +52,18 @@
 
 ## Zurückgestellte Kleinigkeiten
 
-- ~~closed rooms' game data is pruned after 7 days regardless of eventsRetentionDays.~~ Erledigt in `114a35f`:
+- ~~closed rooms' game data is pruned after 7 days regardless of eventsRetentionDays.~~ Erledigt in `e7dc2f3`:
   geschlossene Räume samt Spieldaten werden nach `eventsRetentionDays` ab dem Schließen gelöscht (`docs/database.md`).
-- ~~must_change_password is not enforced server-side (incl. API tokens).~~ Erledigt in `7425fbe`: bis zum Wechsel nur
+- ~~must_change_password is not enforced server-side (incl. API tokens).~~ Erledigt in `506a4fc`: bis zum Wechsel nur
   `/api/auth/me`, `/api/auth/password`, `/api/auth/logout`; sonst `403 PASSWORD_CHANGE_REQUIRED`, auch für API-Tokens
   und Regie-Sockets.
-- ~~ambiguous COMMIT + idempotent retry does not re-broadcast or re-arm the timer.~~ Erledigt in `7c26aae`.
-- ~~leave() sets kicked_at even if player.remove failed.~~ Erledigt in `efa556d`.
-- ~~getSet shows another owner's unpublished working copy of an instance-published set.~~ Erledigt in `4fae9df` (auch
-  Export, Duplikat, `/api/v1`, Liste); dabei gefunden und behoben: `8f9e8ea` (PATCH setzte Metadaten zurück).
-- ~~two tabs connecting at the same instant can both survive.~~ Erledigt in `1afd157`.
+- ~~ambiguous COMMIT + idempotent retry does not re-broadcast or re-arm the timer.~~ Erledigt in `657fad1`.
+- ~~leave() sets kicked_at even if player.remove failed.~~ Erledigt in `cf0229d`.
+- ~~getSet shows another owner's unpublished working copy of an instance-published set.~~ Erledigt in `67b2360` (auch
+  Export, Duplikat, `/api/v1`, Liste); dabei gefunden und behoben: `a866721` (PATCH setzte Metadaten zurück).
+- ~~two tabs connecting at the same instant can both survive.~~ Erledigt in `a340a43`.
 - ~~initial game:state may arrive after a newer broadcast — clients must order by version (Plan 3).~~ Erledigt in
-  `ad7b7e0` (serverseitig geordnet; Clients ordnen weiterhin nach Version).
+  `5f40cdb` (serverseitig geordnet; Clients ordnen weiterhin nach Version).
 - failed commands are stored as game_events rows (load-test note). — offen, liegt beim Performance-Arbeitspaket.
 
 ### Rulings zur Nacharbeit (Dezember 2026)
@@ -90,11 +90,11 @@
   Verbindungsaufbau wartet hinter laufenden Kommandos desselben Raums.
 - Ruling: `#hostStillValid` wertet nur belastbare Antworten (Sitzung weg/fremd, Passwortwechsel offen, Raum `404`) als
   ungültig; DB-Fehler: Kommando `UNAVAILABLE`, periodische Prüfung protokolliert und prüft die übrigen Sockets weiter
-  (`7f3a712`) — Kosten, falls falsch: eine widerrufene Sitzung bleibt während eines DB-Ausfalls verbunden, kann aber
+  (`c81a9f1`) — Kosten, falls falsch: eine widerrufene Sitzung bleibt während eines DB-Ausfalls verbunden, kann aber
   ohne DB auch nichts ausführen.
 - Ruling: gelöschte mitgelieferte Sets über eigene Tabelle `seed_tombstones` (Migration `0001_seed_tombstones`,
-  `2104d30`) statt Soft-Delete — keine Sonderfälle in allen Set-Abfragen — Kosten, falls falsch: eine Tabelle mehr;
+  `b372d0e`) statt Soft-Delete — keine Sonderfälle in allen Set-Abfragen — Kosten, falls falsch: eine Tabelle mehr;
   Zurückholen per `DELETE` und Neustart (dokumentiert).
-- Ruling: Testflakes unter Last durch weitere Fristen statt weniger Parallelität behoben (`8d7c326`) — Ursache
+- Ruling: Testflakes unter Last durch weitere Fristen statt weniger Parallelität behoben (`19cd0ee`) — Ursache
   reproduziert (8 parallele Suites: 5/8 rot, danach 8/8 grün); Produktionswert `connectionTimeoutMillis` bleibt 5 s —
   Kosten, falls falsch: ein echter Hänger fällt erst nach 15–60 s statt 3–30 s auf.
