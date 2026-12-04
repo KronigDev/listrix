@@ -90,8 +90,9 @@ PostgreSQL ist die einzige Persistenz – auch in Integrations- und E2E-Tests (T
 Schema `listrix`; das Migrationsjournal von Drizzle im Schema `drizzle`. Tabellen, Constraints und Migrationsablauf:
 [docs/database.md](docs/database.md).
 
-Zwei Datenbankrollen trennen Rechte: `listrix_owner` führt Migrationen aus (Dienst `listrix-migrate`), die App läuft
-als `listrix_app` mit `SELECT/INSERT/UPDATE/DELETE` im Schema `listrix` und ohne DDL.
+Zwei Datenbankrollen trennen Rechte: `listrix_owner` (Eigentümer der Datenbank, kein Superuser) führt Migrationen aus
+(Dienst `listrix-migrate`), die App läuft als `listrix_app` mit `SELECT/INSERT/UPDATE/DELETE` im Schema `listrix` und
+ohne DDL. Der Superuser `postgres` des DB-Containers dient nur Backup und Restore.
 
 ## Echtzeit
 

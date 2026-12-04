@@ -13,6 +13,8 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest';
  */
 const PG_IMAGE = 'postgres:19.0-alpine3.24';
 const OPS = fileURLToPath(new URL('.', import.meta.url)).replace(/\\/gu, '/');
+/** Dasselbe Init-Skript wie im Compose-Stack: Owner ohne Superuser-Rechte, Runtime-Rolle. */
+const INIT = fileURLToPath(new URL('../../docker/postgres-init/', import.meta.url)).replace(/\\/gu, '/');
 const BASH =
   process.platform === 'win32' && existsSync('C:/Program Files/Git/bin/bash.exe')
     ? 'C:/Program Files/Git/bin/bash.exe'
@@ -73,40 +75,40 @@ const dumps = (d = dir) =>
 
 beforeAll(async () => {
   dir = mkdtempSync(join(tmpdir(), 'listrix-backup-')).replace(/\\/gu, '/');
-  const started = run('docker', [
-    'run',
-    '-d',
-    '--rm',
+  // Wie compose.yaml: Bootstrap-Superuser `postgres`, Owner und Runtime-Rolle aus dem Init-Skript.
+  const created = run('docker', [
+    'create',
     '-e',
-    'POSTGRES_USER=listrix_owner',
+    'POSTGRES_USER=postgres',
     '-e',
     `POSTGRES_PASSWORD=${randomBytes(16).toString('hex')}`,
     '-e',
     'POSTGRES_DB=listrix',
+    '-e',
+    'LISTRIX_DB_OWNER_USER=listrix_owner',
+    '-e',
+    `LISTRIX_DB_OWNER_PASSWORD=${randomBytes(16).toString('hex')}`,
+    '-e',
+    `LISTRIX_DB_APP_PASSWORD=${randomBytes(16).toString('hex')}`,
     PG_IMAGE,
   ]);
-  if (started.status !== 0) throw new Error(`docker run failed: ${started.stderr}`);
-  container = started.stdout.trim();
+  if (created.status !== 0) throw new Error(`docker create failed: ${created.stderr}`);
+  container = created.stdout.trim();
+  const copied = run('docker', ['cp', `${INIT}.`, `${container}:/docker-entrypoint-initdb.d/`]);
+  if (copied.status !== 0) throw new Error(`docker cp failed: ${copied.stderr}`);
+  const started = run('docker', ['start', container]);
+  if (started.status !== 0) throw new Error(`docker start failed: ${started.stderr}`);
   // Erst bereit, wenn der endgültige Server über TCP lauscht (der Init-Server lauscht nur auf dem Socket).
   for (let i = 0; i < 120; i++) {
     if (
-      run('docker', [
-        'exec',
-        container,
-        'pg_isready',
-        '-h',
-        '127.0.0.1',
-        '-U',
-        'listrix_owner',
-        '-d',
-        'listrix',
-      ]).status === 0
+      run('docker', ['exec', container, 'pg_isready', '-h', '127.0.0.1', '-U', 'postgres', '-d', 'listrix'])
+        .status === 0
     )
       break;
     await new Promise((r) => setTimeout(r, 500));
   }
-  sql(`CREATE ROLE listrix_app LOGIN PASSWORD '${randomBytes(16).toString('hex')}';
-       CREATE SCHEMA listrix;
+  // Wie die Migration: Schema und Tabellen legt der Owner an (lokaler Socket, kein Superuser).
+  sql(`CREATE SCHEMA listrix;
        CREATE TABLE listrix.probe (id int PRIMARY KEY, label text NOT NULL);
        GRANT USAGE ON SCHEMA listrix TO listrix_app;
        GRANT SELECT, INSERT, UPDATE, DELETE ON listrix.probe TO listrix_app;
@@ -176,6 +178,15 @@ describe('ops backup and restore', { timeout: 120_000 }, () => {
     expect(sql('SELECT label FROM listrix.probe ORDER BY id')).toBe('original');
     expect(sql(`SELECT has_table_privilege('listrix_app', 'listrix.probe', 'UPDATE')`)).toBe('t');
     expect(sql(`SELECT has_database_privilege('listrix_app', 'listrix', 'CONNECT')`)).toBe('t');
+    // Wiederhergestellte Objekte und die Datenbank gehören dem Owner, der kein Superuser ist.
+    expect(sql(`SELECT tableowner FROM pg_tables WHERE schemaname = 'listrix' AND tablename = 'probe'`)).toBe(
+      'listrix_owner',
+    );
+    expect(sql(`SELECT pg_get_userbyid(datdba) FROM pg_database WHERE datname = 'listrix'`)).toBe(
+      'listrix_owner',
+    );
+    expect(sql(`SELECT rolsuper FROM pg_roles WHERE rolname = 'listrix_owner'`)).toBe('f');
+    expect(sql(`SELECT has_database_privilege('listrix_app', 'postgres', 'CONNECT')`)).toBe('f');
     // Vor dem Überschreiben wurde automatisch ein Sicherheitsbackup des alten Zustands angelegt.
     expect(dumps(`${dir}/pre-restore`)).toHaveLength(1);
   });

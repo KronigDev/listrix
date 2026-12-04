@@ -17,10 +17,15 @@ kein Weg nach außen) und `frontend` (nur die App, für den veröffentlichten Po
 
 Datenbank-Benutzer:
 
-- `listrix_owner` – Eigentümer der Datenbank (Superuser des Containers). Nur `listrix-migrate`, Backup und Restore
-  verwenden ihn.
+- `postgres` – Bootstrap-Superuser des offiziellen Images (Passwort `LISTRIX_DB_SUPERUSER_PASSWORD`). Nur für die
+  Initialisierung des Volumes und die Betriebsskripte im Container (Backup, Restore, Probe-Restore); weder App noch
+  Migration verwenden ihn.
+- `listrix_owner` – Eigentümer der Datenbank `listrix`, **kein Superuser** (`NOSUPERUSER NOCREATEDB NOCREATEROLE`).
+  Nur `listrix-migrate` verwendet ihn; Restore legt alle Objekte wieder als `listrix_owner` an.
 - `listrix_app` – Runtime-Benutzer der App: nur `SELECT/INSERT/UPDATE/DELETE` im Schema `listrix`, kein DDL, keine
-  Verbindung zu anderen Datenbanken. Wird beim ersten Start von `docker/postgres-init/10-runtime-role.sh` angelegt.
+  Verbindung zu anderen Datenbanken.
+
+`listrix_owner` und `listrix_app` legt `docker/postgres-init/10-roles.sh` beim ersten Start des Volumes an.
 
 ## Installation
 
@@ -30,6 +35,7 @@ Voraussetzungen: Linux-Host mit Docker Engine ≥ 24 und Docker Compose ≥ 2.24
 git clone <repository-url> listrix && cd listrix
 cp .env.example .env && chmod 600 .env
 # Geheimnisse erzeugen (nur Hex-Zeichen – sie stehen später in Datenbank-URLs):
+sed -i "s/^LISTRIX_DB_SUPERUSER_PASSWORD=$/LISTRIX_DB_SUPERUSER_PASSWORD=$(openssl rand -hex 32)/" .env
 sed -i "s/^LISTRIX_DB_OWNER_PASSWORD=$/LISTRIX_DB_OWNER_PASSWORD=$(openssl rand -hex 32)/" .env
 sed -i "s/^LISTRIX_DB_APP_PASSWORD=$/LISTRIX_DB_APP_PASSWORD=$(openssl rand -hex 32)/" .env
 # Adresse eintragen, unter der Browser Listrix aufrufen, z. B. http://192.168.1.20:8080
@@ -72,16 +78,17 @@ Compose liest `.env` nur zur Variablenersetzung; jeder Dienst bekommt ausschlie�
 
 ### Variablen in `.env`
 
-| Variable                    | Pflicht | Standard        | Bedeutung                                                                                       |
-| --------------------------- | ------- | --------------- | ----------------------------------------------------------------------------------------------- |
-| `LISTRIX_DB_OWNER_PASSWORD` | ja      | –               | Passwort von `listrix_owner`. Hex, ≥ 32 Zeichen. Wird beim ersten Start ins Volume geschrieben. |
-| `LISTRIX_DB_APP_PASSWORD`   | ja      | –               | Passwort von `listrix_app`. Hex, ≥ 32 Zeichen. Wird beim ersten Start ins Volume geschrieben.   |
-| `LISTRIX_PUBLIC_ORIGIN`     | ja      | –               | Wird zu `PUBLIC_ORIGIN` (siehe unten).                                                          |
-| `LISTRIX_PORT`              | nein    | `8080`          | Host-Port der App.                                                                              |
-| `LISTRIX_BIND`              | nein    | `0.0.0.0`       | Bind-Adresse auf dem Host. Hinter einem Reverse Proxy auf demselben Host: `127.0.0.1`.          |
-| `LISTRIX_IMAGE`             | nein    | `listrix:local` | Image-Name, z. B. `ghcr.io/<owner>/listrix:0.1.0` statt lokalem Build.                          |
-| `LISTRIX_APP_MEMORY_LIMIT`  | nein    | `512m`          | Speicherlimit der App.                                                                          |
-| `LISTRIX_DB_MEMORY_LIMIT`   | nein    | `1g`            | Speicherlimit der Datenbank.                                                                    |
+| Variable                        | Pflicht | Standard        | Bedeutung                                                                                                                                       |
+| ------------------------------- | ------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `LISTRIX_DB_SUPERUSER_PASSWORD` | ja      | –               | Passwort des Bootstrap-Superusers `postgres` (nur im DB-Container verwendet). Hex, ≥ 32 Zeichen. Wird beim ersten Start ins Volume geschrieben. |
+| `LISTRIX_DB_OWNER_PASSWORD`     | ja      | –               | Passwort von `listrix_owner` (Eigentümer, kein Superuser; Migrationen). Hex, ≥ 32 Zeichen. Wird beim ersten Start ins Volume geschrieben.       |
+| `LISTRIX_DB_APP_PASSWORD`       | ja      | –               | Passwort von `listrix_app`. Hex, ≥ 32 Zeichen. Wird beim ersten Start ins Volume geschrieben.                                                   |
+| `LISTRIX_PUBLIC_ORIGIN`         | ja      | –               | Wird zu `PUBLIC_ORIGIN` (siehe unten).                                                                                                          |
+| `LISTRIX_PORT`                  | nein    | `8080`          | Host-Port der App.                                                                                                                              |
+| `LISTRIX_BIND`                  | nein    | `0.0.0.0`       | Bind-Adresse auf dem Host. Hinter einem Reverse Proxy auf demselben Host: `127.0.0.1`.                                                          |
+| `LISTRIX_IMAGE`                 | nein    | `listrix:local` | Image-Name, z. B. `ghcr.io/<owner>/listrix:0.1.0` statt lokalem Build.                                                                          |
+| `LISTRIX_APP_MEMORY_LIMIT`      | nein    | `512m`          | Speicherlimit der App.                                                                                                                          |
+| `LISTRIX_DB_MEMORY_LIMIT`       | nein    | `1g`            | Speicherlimit der Datenbank.                                                                                                                    |
 
 ### Variablen der App (`apps/server/src/config.ts`)
 
@@ -121,11 +128,31 @@ nötig.
 Die Passwörter werden nur beim allerersten Start in das Volume übernommen. Später:
 
 ```sh
-docker compose exec listrix-db psql -U listrix_owner -d listrix \
-  -c "ALTER ROLE listrix_app PASSWORD '<neues-hex-passwort>'"   # bzw. listrix_owner
+docker compose exec listrix-db psql -U postgres -d listrix \
+  -c "ALTER ROLE listrix_app PASSWORD '<neues-hex-passwort>'"   # bzw. listrix_owner oder postgres
 # danach denselben Wert in .env eintragen und neu starten:
 docker compose up -d
 ```
+
+### Volumes aus Versionen vor der Superuser-Trennung
+
+Bis einschließlich 0.1.0 war `listrix_owner` der Bootstrap-Superuser des Containers (`POSTGRES_USER`). PostgreSQL
+erlaubt nicht, dem Bootstrap-Superuser das Superuser-Recht zu entziehen, und Init-Skripte laufen nur bei leerem Volume.
+Solche Installationen ziehen deshalb einmalig per Backup in ein neues Volume um:
+
+```sh
+scripts/ops/backup.sh                      # VOR dem Update, mit dem alten Stand sichern
+git pull                                   # bzw. neuen Release-Tag auschecken
+# LISTRIX_DB_SUPERUSER_PASSWORD in .env eintragen (openssl rand -hex 32), dann:
+docker compose down
+docker volume rm listrix_listrix-db-data   # Compose-Projekt „listrix“; prüfen mit: docker volume ls
+docker compose up -d --build --wait        # neues Volume: postgres, listrix_owner (kein Superuser), listrix_app
+scripts/ops/restore.sh backups/<datei>.dump --confirm listrix --no-safety-backup
+```
+
+Danach gibt
+`docker compose exec listrix-db psql -U postgres -d listrix -Atc "SELECT rolsuper FROM pg_roles WHERE rolname = 'listrix_owner'"`
+`f` aus.
 
 ## Update
 
@@ -358,8 +385,8 @@ Verantwortung des Betreibers:
 
 Bekannte Grenzen:
 
-- `listrix_owner` ist Superuser des Datenbank-Containers (Modell des offiziellen Images). Er wird nur von Migration,
-  Backup und Restore verwendet und ist von außen nicht erreichbar.
+- Der Bootstrap-Superuser `postgres` existiert im Datenbank-Container (Modell des offiziellen Images). Er wird nur von
+  den Betriebsskripten im Container verwendet und ist von außen nicht erreichbar; `listrix_owner` ist kein Superuser.
 - Die Passwörter stehen als Umgebungsvariablen in den Containern (`docker inspect` zeigt sie Nutzern mit Zugriff auf
   den Docker-Daemon). Wer Docker steuern darf, hat ohnehin vollen Zugriff auf den Host.
 - Der Healthcheck fragt `/api/ready` alle 15 s ab; diese Anfragen erscheinen bei `LOG_LEVEL=info` im Log.

@@ -22,9 +22,14 @@ services:
     image: postgres:19.0-alpine3.24@sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f
     environment:
       POSTGRES_DB: listrix
-      POSTGRES_USER: listrix_owner
-      POSTGRES_PASSWORD: ${LISTRIX_DB_OWNER_PASSWORD:?LISTRIX_DB_OWNER_PASSWORD fehlt – siehe .env.example}
+      # Bootstrap-Superuser des Images: nur für Initialisierung und die Betriebsskripte im Container
+      # (Backup, Restore, Probe-Restore). App und Migration verwenden ihn nie.
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${LISTRIX_DB_SUPERUSER_PASSWORD:?LISTRIX_DB_SUPERUSER_PASSWORD fehlt – siehe .env.example}
       POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+      # Eigentümer der Datenbank (kein Superuser) und Runtime-Benutzer; angelegt von docker/postgres-init/10-roles.sh.
+      LISTRIX_DB_OWNER_USER: listrix_owner
+      LISTRIX_DB_OWNER_PASSWORD: ${LISTRIX_DB_OWNER_PASSWORD:?LISTRIX_DB_OWNER_PASSWORD fehlt – siehe .env.example}
       LISTRIX_DB_APP_PASSWORD: ${LISTRIX_DB_APP_PASSWORD:?LISTRIX_DB_APP_PASSWORD fehlt – siehe .env.example}
     volumes:
       - listrix-db-data:/var/lib/postgresql

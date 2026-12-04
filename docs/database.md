@@ -7,13 +7,14 @@ Schema `drizzle`.
 
 ## Rollen und Rechte
 
-| Rolle           | Verwendet von                      | Rechte                                                                                                                                           |
-| --------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `listrix_owner` | `listrix-migrate`, Backup, Restore | Eigentümer der Datenbank (im Container Superuser)                                                                                                |
-| `listrix_app`   | `listrix-app` zur Laufzeit         | `USAGE` auf Schema `listrix`, `SELECT/INSERT/UPDATE/DELETE` auf Tabellen, Sequenzen lesen; kein `CREATE`, `CONNECT` nur auf die eigene Datenbank |
+| Rolle           | Verwendet von                                 | Rechte                                                                                                                                           |
+| --------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `postgres`      | Backup, Restore, Probe-Restore (im Container) | Bootstrap-Superuser des Images; nie von App oder Migration verwendet                                                                             |
+| `listrix_owner` | `listrix-migrate`                             | Eigentümer der Datenbank, **kein Superuser** (`NOSUPERUSER NOCREATEDB NOCREATEROLE`); Restore legt Objekte als `listrix_owner` an                |
+| `listrix_app`   | `listrix-app` zur Laufzeit                    | `USAGE` auf Schema `listrix`, `SELECT/INSERT/UPDATE/DELETE` auf Tabellen, Sequenzen lesen; kein `CREATE`, `CONNECT` nur auf die eigene Datenbank |
 
-`listrix_app` legt `docker/postgres-init/10-runtime-role.sh` beim ersten Start des Volumes an und entzieht `PUBLIC`
-das Verbindungsrecht. Die Tabellenrechte vergibt jeder Migrationslauf neu (`apps/server/src/db/migrate.ts`), auch für
+`listrix_owner` und `listrix_app` legt `docker/postgres-init/10-roles.sh` beim ersten Start des Volumes an, macht
+`listrix_owner` zum Eigentümer der Datenbank und entzieht `PUBLIC` das Verbindungsrecht. Die Tabellenrechte vergibt jeder Migrationslauf neu (`apps/server/src/db/migrate.ts`), auch für
 künftig angelegte Tabellen (`ALTER DEFAULT PRIVILEGES`).
 
 ## Tabellen

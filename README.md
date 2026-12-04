@@ -132,6 +132,7 @@ Docker für PostgreSQL in Tests.
 git clone https://github.com/OWNER/listrix.git listrix && cd listrix
 cp .env.example .env && chmod 600 .env
 # Datenbankpasswörter erzeugen (nur Hex-Zeichen, sie stehen in Datenbank-URLs):
+sed -i "s/^LISTRIX_DB_SUPERUSER_PASSWORD=$/LISTRIX_DB_SUPERUSER_PASSWORD=$(openssl rand -hex 32)/" .env
 sed -i "s/^LISTRIX_DB_OWNER_PASSWORD=$/LISTRIX_DB_OWNER_PASSWORD=$(openssl rand -hex 32)/" .env
 sed -i "s/^LISTRIX_DB_APP_PASSWORD=$/LISTRIX_DB_APP_PASSWORD=$(openssl rand -hex 32)/" .env
 # Adresse eintragen, unter der Browser Listrix aufrufen, z. B. http://192.168.1.20:8080
@@ -162,16 +163,17 @@ braucht. Die kommentierte Vorlage ist [`.env.example`](.env.example).
 
 ### Variablen für Docker Compose (`.env`)
 
-| Variable                    | Standard        | Bedeutung                                                                     |
-| --------------------------- | --------------- | ----------------------------------------------------------------------------- |
-| `LISTRIX_DB_OWNER_PASSWORD` | – (Pflicht)     | Passwort von `listrix_owner` (Migrationen, Backup). Hex, z. B. 64 Zeichen.    |
-| `LISTRIX_DB_APP_PASSWORD`   | – (Pflicht)     | Passwort von `listrix_app` (Laufzeit). Hex, z. B. 64 Zeichen.                 |
-| `LISTRIX_PUBLIC_ORIGIN`     | – (Pflicht)     | Wird zu `PUBLIC_ORIGIN` der App (siehe unten).                                |
-| `LISTRIX_PORT`              | `8080`          | Host-Port der App.                                                            |
-| `LISTRIX_BIND`              | `0.0.0.0`       | Bind-Adresse auf dem Host; hinter einem Proxy auf demselben Host `127.0.0.1`. |
-| `LISTRIX_IMAGE`             | `listrix:local` | Image der App, z. B. ein Release aus der GitHub Container Registry.           |
-| `LISTRIX_APP_MEMORY_LIMIT`  | `512m`          | Speicherlimit der App.                                                        |
-| `LISTRIX_DB_MEMORY_LIMIT`   | `1g`            | Speicherlimit der Datenbank.                                                  |
+| Variable                        | Standard        | Bedeutung                                                                                                    |
+| ------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------ |
+| `LISTRIX_DB_SUPERUSER_PASSWORD` | – (Pflicht)     | Passwort des Bootstrap-Superusers `postgres` im DB-Container (Backup/Restore). Hex, z. B. 64 Zeichen.        |
+| `LISTRIX_DB_OWNER_PASSWORD`     | – (Pflicht)     | Passwort von `listrix_owner` (Eigentümer der Datenbank, kein Superuser; Migrationen). Hex, z. B. 64 Zeichen. |
+| `LISTRIX_DB_APP_PASSWORD`       | – (Pflicht)     | Passwort von `listrix_app` (Laufzeit). Hex, z. B. 64 Zeichen.                                                |
+| `LISTRIX_PUBLIC_ORIGIN`         | – (Pflicht)     | Wird zu `PUBLIC_ORIGIN` der App (siehe unten).                                                               |
+| `LISTRIX_PORT`                  | `8080`          | Host-Port der App.                                                                                           |
+| `LISTRIX_BIND`                  | `0.0.0.0`       | Bind-Adresse auf dem Host; hinter einem Proxy auf demselben Host `127.0.0.1`.                                |
+| `LISTRIX_IMAGE`                 | `listrix:local` | Image der App, z. B. ein Release aus der GitHub Container Registry.                                          |
+| `LISTRIX_APP_MEMORY_LIMIT`      | `512m`          | Speicherlimit der App.                                                                                       |
+| `LISTRIX_DB_MEMORY_LIMIT`       | `1g`            | Speicherlimit der Datenbank.                                                                                 |
 
 Die Datenbankpasswörter werden beim allerersten Start in das Datenbank-Volume übernommen; spätere Änderungen siehe
 [docs/operations.md](docs/operations.md#datenbankpasswörter-ändern).
@@ -351,17 +353,17 @@ Stand auschecken und das vorher erstellte Backup einspielen. PostgreSQL-Major-Up
 
 ## Fehlerbehebung
 
-| Symptom                                                                      | Ursache und Lösung                                                                                                                                                         |
-| ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `docker compose` meldet `required variable … is missing a value`             | Pflichtvariable in `.env` fehlt. `LISTRIX_DB_OWNER_PASSWORD`, `LISTRIX_DB_APP_PASSWORD` und `LISTRIX_PUBLIC_ORIGIN` setzen – Standardpasswörter gibt es absichtlich nicht. |
-| App startet nicht, Log: `Ungültige Konfiguration – <VARIABLE>: …`            | Wert der genannten Variable prüfen (z. B. `PUBLIC_ORIGIN` mit Pfad oder ohne `http(s)://`).                                                                                |
-| `listrix-migrate` endet mit Fehler, App startet nicht                        | `docker compose logs listrix-migrate`. Häufig: falsches Owner-Passwort, weil `.env` nach dem ersten Start geändert wurde.                                                  |
-| Anmelden oder Speichern scheitert mit `CSRF`, Live-Ansichten verbinden nicht | `LISTRIX_PUBLIC_ORIGIN` stimmt nicht mit der Adresse im Browser überein (Schema, Host, Port). Hinter einem Proxy zusätzlich WebSocket-Weiterleitung prüfen.                |
-| Nach dem Anmelden sofort wieder abgemeldet                                   | `https://`-Origin, aber Aufruf über `http://`: Secure-Cookies werden dann nicht gesendet. Immer über die konfigurierte Origin aufrufen.                                    |
-| Setup-Token abgelaufen                                                       | App neu starten (`docker compose restart listrix-app`) oder `node src/cli.ts setup-token` im Container ausführen.                                                          |
-| `Zu viele Anfragen`                                                          | Rate-Limit (z. B. Anmeldung, Beitritt, PIN). Kurz warten. Hinter einem Proxy `TRUST_PROXY` setzen, sonst teilen sich alle Clients die IP des Proxys.                       |
-| Spiel steht nach Neustart auf „Pausiert“                                     | Beabsichtigt: laufende Spiele werden nach einem Neustart pausiert wiederhergestellt. Im Regiepult fortsetzen.                                                              |
-| Keine mitgelieferten Fragensets                                              | `SEED_CONTENT` ist `false` – oder das Set wurde gelöscht; gelöschte mitgelieferte Sets werden bewusst nicht erneut importiert (siehe „Fragensets“).                        |
+| Symptom                                                                      | Ursache und Lösung                                                                                                                                                                                          |
+| ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `docker compose` meldet `required variable … is missing a value`             | Pflichtvariable in `.env` fehlt. `LISTRIX_DB_SUPERUSER_PASSWORD`, `LISTRIX_DB_OWNER_PASSWORD`, `LISTRIX_DB_APP_PASSWORD` und `LISTRIX_PUBLIC_ORIGIN` setzen – Standardpasswörter gibt es absichtlich nicht. |
+| App startet nicht, Log: `Ungültige Konfiguration – <VARIABLE>: …`            | Wert der genannten Variable prüfen (z. B. `PUBLIC_ORIGIN` mit Pfad oder ohne `http(s)://`).                                                                                                                 |
+| `listrix-migrate` endet mit Fehler, App startet nicht                        | `docker compose logs listrix-migrate`. Häufig: falsches Owner-Passwort, weil `.env` nach dem ersten Start geändert wurde.                                                                                   |
+| Anmelden oder Speichern scheitert mit `CSRF`, Live-Ansichten verbinden nicht | `LISTRIX_PUBLIC_ORIGIN` stimmt nicht mit der Adresse im Browser überein (Schema, Host, Port). Hinter einem Proxy zusätzlich WebSocket-Weiterleitung prüfen.                                                 |
+| Nach dem Anmelden sofort wieder abgemeldet                                   | `https://`-Origin, aber Aufruf über `http://`: Secure-Cookies werden dann nicht gesendet. Immer über die konfigurierte Origin aufrufen.                                                                     |
+| Setup-Token abgelaufen                                                       | App neu starten (`docker compose restart listrix-app`) oder `node src/cli.ts setup-token` im Container ausführen.                                                                                           |
+| `Zu viele Anfragen`                                                          | Rate-Limit (z. B. Anmeldung, Beitritt, PIN). Kurz warten. Hinter einem Proxy `TRUST_PROXY` setzen, sonst teilen sich alle Clients die IP des Proxys.                                                        |
+| Spiel steht nach Neustart auf „Pausiert“                                     | Beabsichtigt: laufende Spiele werden nach einem Neustart pausiert wiederhergestellt. Im Regiepult fortsetzen.                                                                                               |
+| Keine mitgelieferten Fragensets                                              | `SEED_CONTENT` ist `false` – oder das Set wurde gelöscht; gelöschte mitgelieferte Sets werden bewusst nicht erneut importiert (siehe „Fragensets“).                                                         |
 
 Zustand prüfen: `docker compose ps`, `docker compose logs --tail=200 listrix-app`, `GET /api/ready` (Datenbank
 erreichbar) und `GET /api/health` (Prozess läuft). Administratoren sehen unter **Verwaltung → System** Version,
