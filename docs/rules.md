@@ -34,10 +34,28 @@ Diese Seite beschreibt die Regeln aus Spielersicht. Die technische Zustandsmasch
 Fragen werden in der Reihenfolge des Fragensets gespielt; übersprungene Fragen gelten als verbraucht. Die Anzahl der
 Runden (`rounds`, Standard 5) ist durch die Zahl der Fragen im Set begrenzt.
 
+### Fragen auswählen und mischen
+
+Beim Anlegen eines Raums (und in der Lobby über `PATCH /api/rooms/{id}`) lassen sich die Fragen des Sets auswählen
+und ordnen:
+
+- `questionIds` – geordnete Liste von Fragen-IDs aus der veröffentlichten Set-Version
+  (`GET /api/question-sets/{id}/published-questions`). `null` (Standard) heißt: alle Fragen in Set-Reihenfolge.
+  Die IDs müssen aus dem Set stammen, jede Frage darf nur einmal vorkommen, und es braucht **mindestens so viele
+  Fragen wie Runden** – so wird die eingestellte Rundenzahl immer gespielt. Fragen darüber hinaus sind Ersatz für
+  übersprungene Runden und für ein Stechen.
+- `shuffleQuestions` – mischt die (gewählten) Fragen beim Spielstart. Der Zufall kommt aus dem Kontext der Engine;
+  der verwendete Seed wird als `questionSeed` im Spielzustand gespeichert, sodass Wiederherstellung und Undo nie neu
+  würfeln.
+
+Bearbeiten eines Sets vergibt neue Fragen-IDs. Ein Raum mit Auswahl spielt deshalb die neueste veröffentlichte Version,
+die noch alle gewählten Fragen enthält; ein Wechsel des Sets setzt die Auswahl auf „alle Fragen“ zurück.
+
 ## Antworterkennung
 
 Der Server vergleicht die Antwort mit Lösungen und Aliassen: Groß-/Kleinschreibung, Satzzeichen und mehrfache
-Leerzeichen zählen nicht, Umlaute werden zusätzlich gefaltet (ä → ae, ß → ss). Ein exakter Treffer wird der Regie
+Leerzeichen zählen nicht, Umlaute werden zusätzlich gefaltet (ä → ae, ß → ss). Fragensets dürfen deshalb keine zwei
+Antworten enthalten, deren Text oder Aliasse nach dieser Faltung gleich sind. Ein exakter Treffer wird der Regie
 vorausgewählt, ähnliche Schreibweisen (Ähnlichkeit ab `fuzzyThreshold`, Standard 0,8) erscheinen als Vorschläge.
 **Es wird nie automatisch gewertet** – die Regie bestätigt jede Entscheidung.
 
@@ -155,6 +173,8 @@ Reservefragen sind einfach die Fragen des Sets, die über die eingestellte Runde
 | `disconnectBehavior`       | `wait`     | `wait`, `skip`                                |
 | `showWrongAnswersPublicly` | an         | an/aus                                        |
 | `fuzzyThreshold`           | 0,8        | 0,5–1                                         |
+| `questionIds`              | alle       | 1–500 Fragen-IDs des Sets, ≥ `rounds`         |
+| `shuffleQuestions`         | aus        | an/aus                                        |
 
 Fragen können eigene Überlegungs- und Antwortzeiten mitbringen (`thinkingSeconds`, `answerSeconds` im
 [Fragenset-Format](question-set-format.md)); sie haben Vorrang vor den Raumeinstellungen.

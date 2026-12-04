@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { normalize } from '../matching.ts';
+import { fold } from '../matching.ts';
 import { AnswerSecondsSchema, ThinkingSecondsSchema } from './game-config.ts';
 
 const id = z.string().min(1).max(64);
@@ -36,7 +36,8 @@ export const QuestionSchema = z
       if (ids.has(a.id))
         ctx.addIssue({ code: 'custom', message: `Doppelte Antwort-ID ${a.id}`, path: ['answers'] });
       ids.add(a.id);
-      for (const form of new Set([a.text, ...a.aliases].map(normalize))) {
+      // Dieselbe Faltung wie die Antworterkennung: was dort gleich aussieht, darf nur einer Antwort gehören.
+      for (const form of new Set([a.text, ...a.aliases].map(fold))) {
         const owner = seen.get(form);
         if (owner !== undefined && owner !== a.id) {
           ctx.addIssue({

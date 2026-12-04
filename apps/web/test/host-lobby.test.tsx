@@ -98,6 +98,112 @@ describe('host dashboard and lobby', () => {
     });
   });
 
+  test('create room dialog selects, orders and shuffles questions', async () => {
+    const user = userEvent.setup();
+    const setId = SETS.sets[0]?.id ?? '';
+    const calls = stubFetch({
+      'GET /api/instance': [200, INSTANCE],
+      'GET /api/auth/me': [200, ME],
+      'GET /api/rooms': [200, { rooms: [] }],
+      'GET /api/question-sets?status=published': [200, SETS],
+      [`GET /api/question-sets/${setId}/published-questions`]: [
+        200,
+        {
+          versionNo: 1,
+          questions: [
+            { id: 'qa', prompt: 'Grundfarben', category: 'Kunst', answerCount: 3 },
+            { id: 'qb', prompt: 'Planeten', category: 'Astronomie', answerCount: 8 },
+            { id: 'qc', prompt: 'Kontinente', category: 'Geografie', answerCount: 7 },
+          ],
+        },
+      ],
+      'POST /api/rooms': [201, { room: ROOM }],
+    });
+    renderApp('/app');
+    await user.click((await screen.findAllByRole('button', { name: 'Raum erstellen' }))[0] as HTMLElement);
+    const d = within(await screen.findByRole('dialog'));
+    await user.type(d.getByLabelText('Raumname'), 'Quiz');
+    await user.click(d.getByRole('button', { name: /^Fragen/u }));
+    const list = await d.findByRole('group', { name: 'Fragen' });
+    const box = (name: string) => within(list).getByRole('checkbox', { name: new RegExp(name, 'u') });
+    expect(box('Grundfarben')).toHaveProperty('checked', true);
+    expect(within(list).getByText('3 von 3 gewählt')).toBeTruthy();
+
+    // Abwählen per Tastatur; mit 5 Runden reichen 2 Fragen nicht.
+    box('Grundfarben').focus();
+    await user.keyboard(' ');
+    expect(box('Grundfarben')).toHaveProperty('checked', false);
+    expect(within(list).getByText('2 von 3 gewählt')).toBeTruthy();
+    await user.click(d.getByRole('button', { name: 'Raum öffnen' }));
+    expect(within(list).getByRole('alert').textContent).toContain('5');
+    expect(calls.some((c) => c.method === 'POST')).toBe(false);
+
+    await user.click(d.getByRole('button', { name: /Spielregeln/u }));
+    const rounds = d.getByLabelText('Runden');
+    await user.clear(rounds);
+    await user.type(rounds, '2');
+    expect(within(list).queryByRole('alert')).toBeNull();
+
+    // „Kontinente“ vor „Planeten“ schieben, dann mischen.
+    await user.click(within(list).getByRole('button', { name: '„Kontinente“ nach oben' }));
+    const order = () =>
+      within(list)
+        .getAllByRole('checkbox')
+        .map((c) => (c as HTMLInputElement).value);
+    expect(order()).toEqual(['qc', 'qb', 'qa']);
+    expect(within(list).getByRole('button', { name: '„Kontinente“ nach oben' })).toHaveProperty(
+      'disabled',
+      true,
+    );
+    await user.click(d.getByRole('switch', { name: 'Fragen mischen' }));
+    await user.click(d.getByRole('button', { name: 'Raum öffnen' }));
+    await waitFor(() => {
+      expect(calls.some((c) => c.method === 'POST')).toBe(true);
+    });
+    const post = calls.find((c) => c.method === 'POST' && c.url === '/api/rooms');
+    expect(post?.body).toMatchObject({
+      config: { rounds: 2, questionIds: ['qc', 'qb'], shuffleQuestions: true },
+    });
+  });
+
+  test('keeping every question in set order sends no explicit selection', async () => {
+    const user = userEvent.setup();
+    const setId = SETS.sets[0]?.id ?? '';
+    const calls = stubFetch({
+      'GET /api/instance': [200, INSTANCE],
+      'GET /api/auth/me': [200, ME],
+      'GET /api/rooms': [200, { rooms: [] }],
+      'GET /api/question-sets?status=published': [200, SETS],
+      [`GET /api/question-sets/${setId}/published-questions`]: [
+        200,
+        {
+          versionNo: 1,
+          questions: [
+            { id: 'qa', prompt: 'Grundfarben', category: 'Kunst', answerCount: 3 },
+            { id: 'qb', prompt: 'Planeten', category: 'Astronomie', answerCount: 8 },
+          ],
+        },
+      ],
+      'POST /api/rooms': [201, { room: ROOM }],
+    });
+    renderApp('/app');
+    await user.click((await screen.findAllByRole('button', { name: 'Raum erstellen' }))[0] as HTMLElement);
+    const d = within(await screen.findByRole('dialog'));
+    await user.type(d.getByLabelText('Raumname'), 'Quiz');
+    await user.click(d.getByRole('button', { name: /^Fragen/u }));
+    const list = await d.findByRole('group', { name: 'Fragen' });
+    await user.click(within(list).getByRole('button', { name: 'Keine' }));
+    expect(within(list).getByText('0 von 2 gewählt')).toBeTruthy();
+    await user.click(within(list).getByRole('button', { name: 'Alle' }));
+    expect(within(list).getByText('2 von 2 gewählt')).toBeTruthy();
+    await user.click(d.getByRole('button', { name: 'Raum öffnen' }));
+    await waitFor(() => {
+      expect(calls.some((c) => c.method === 'POST')).toBe(true);
+    });
+    const post = calls.find((c) => c.method === 'POST' && c.url === '/api/rooms');
+    expect(post?.body).toMatchObject({ config: { questionIds: null, shuffleQuestions: false } });
+  });
+
   test('lobby shows code, qr and links', async () => {
     const { push } = openRoom(['Anna', 'Ben']);
     await push();

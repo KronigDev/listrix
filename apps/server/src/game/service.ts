@@ -10,7 +10,7 @@ import {
   type TimerIntent,
 } from '@listrix/game-engine';
 import type { ErrorCode, GameConfig, Question } from '@listrix/shared';
-import { and, desc, eq, sql } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import type { Db, Executor } from '../db/pool.ts';
 import {
   answerAttempts,
@@ -22,7 +22,7 @@ import {
   rooms,
   scoreTransactions,
 } from '../db/schema.ts';
-import { buildGameSnapshot } from '../question-sets/service.ts';
+import { buildGameSnapshot, latestVersionWith } from '../question-sets/service.ts';
 import { markNotesUsed, resetNotesOnNewRound } from './notes.ts';
 import { RoomQueue } from './queue.ts';
 
@@ -222,12 +222,8 @@ export class GameService {
         .from(questionSetVersions)
         .where(eq(questionSetVersions.id, game.questionSetVersionId));
       if (!current) return null;
-      const [latest] = await tx
-        .select({ id: questionSetVersions.id, no: questionSetVersions.versionNo })
-        .from(questionSetVersions)
-        .where(eq(questionSetVersions.setId, current.setId))
-        .orderBy(desc(questionSetVersions.versionNo))
-        .limit(1);
+      // Mit Fragenauswahl nur auf eine Version wechseln, die alle gewählten Fragen noch enthält.
+      const latest = await latestVersionWith(tx, current.setId, game.state.config.questionIds ?? null);
       if (!latest || latest.no <= current.no) return null;
       const questions = await buildGameSnapshot(tx, latest.id, { shuffle: false, random: this.#deps.random });
       const fresh = createGame({

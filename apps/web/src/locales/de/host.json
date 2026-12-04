@@ -33,7 +33,30 @@
     "rules": "Spielregeln",
     "rulesHint": "Standardwerte passen für die meisten Runden.",
     "submit": "Raum öffnen",
-    "fixErrors": "Bitte prüfe die markierten Regeln."
+    "fixErrors": "Bitte prüfe die markierten Regeln.",
+    "q": {
+      "title": "Fragen",
+      "summaryAll_one": "Die eine Frage des Sets",
+      "summaryAll_other": "Alle {{count}} Fragen in Set-Reihenfolge",
+      "summarySome": "{{selected}} von {{total}} Fragen gewählt",
+      "shuffled": "gemischt",
+      "loading": "Fragen werden geladen …",
+      "loadError": "Die Fragen konnten nicht geladen werden. Ohne Auswahl werden alle Fragen gespielt.",
+      "counter": "{{selected}} von {{total}} gewählt",
+      "all": "Alle",
+      "none": "Keine",
+      "orderHint": "Die Reihenfolge ist die Spielreihenfolge. Pfeile oder Alt + Pfeiltaste verschieben eine Frage.",
+      "orderShuffled": "Die gewählten Fragen werden beim Spielstart gemischt.",
+      "answers_one": "{{count}} Antwort",
+      "answers_other": "{{count}} Antworten",
+      "moveUp": "„{{prompt}}“ nach oben",
+      "moveDown": "„{{prompt}}“ nach unten",
+      "tooFew_one": "Für {{count}} Runde braucht es mindestens eine Frage.",
+      "tooFew_other": "Für {{count}} Runden braucht es mindestens {{count}} Fragen. Wähle mehr Fragen oder verringere die Runden.",
+      "spareHint": "Fragen über die Rundenzahl hinaus dienen als Ersatz beim Überspringen und für ein Stechen.",
+      "shuffle": "Fragen mischen",
+      "shuffleHint": "Zufällige Reihenfolge, festgelegt beim Spielstart."
+    }
   },
   "config": {
     "groups": {
@@ -285,6 +308,7 @@
     },
     "ev": {
       "game_started": "Spiel gestartet",
+      "questions_shuffled": "Fragen gemischt",
       "round_prepared": "Runde vorbereitet",
       "round_intro": "Frage gezeigt",
       "round_skipped": "Frage übersprungen",

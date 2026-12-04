@@ -9,6 +9,13 @@ import { errorMessage } from '../../lib/errors.ts';
 import { Button, Dialog, Field, Input, Select, Switch } from '../../ui/index.ts';
 import { FormAlert } from '../public/AuthPanel.tsx';
 import { ConfigForm, validateConfig, type ConfigErrors } from './ConfigForm.tsx';
+import {
+  ALL_QUESTIONS,
+  normalizeChoice,
+  QuestionPicker,
+  usePublishedQuestions,
+  type QuestionChoice,
+} from './QuestionPicker.tsx';
 
 export interface SetSummary {
   id: string;
@@ -37,8 +44,13 @@ export function CreateRoomDialog({ trigger }: { trigger: ReactNode }) {
   const [config, setConfig] = useState<GameConfig>(DEFAULT_GAME_CONFIG);
   const [errors, setErrors] = useState<ConfigErrors>({});
   const [rulesOpen, setRulesOpen] = useState(false);
+  const [questionsOpen, setQuestionsOpen] = useState(false);
+  const [choice, setChoice] = useState<QuestionChoice>(ALL_QUESTIONS);
   const [formErr, setFormErr] = useState<{ name?: string; pin?: string }>({});
   const chosen = setId || sets.data?.[0]?.id || '';
+  const questions = usePublishedQuestions(chosen);
+  const allIds = questions.data?.map((q) => q.id);
+  const selectedCount = choice.questionIds?.length ?? allIds?.length ?? 0;
 
   const create = useMutation({
     mutationFn: (body: unknown) => api.post<{ room: { id: string } }>('/api/rooms', body),
@@ -54,10 +66,17 @@ export function CreateRoomDialog({ trigger }: { trigger: ReactNode }) {
     if (!name.trim()) fe.name = t('errors.VALIDATION');
     if (pin && !/^\d{4,12}$/u.test(pin)) fe.pin = t('createRoom.pinHint');
     setFormErr(fe);
-    const v = validateConfig(config);
+    const v = validateConfig({
+      ...config,
+      questionIds: normalizeChoice(choice.questionIds, allIds),
+      shuffleQuestions: choice.shuffle,
+    });
     if (!v.ok) {
-      setErrors(v.errors);
-      setRulesOpen(true);
+      // Fehler der Fragenauswahl zeigt die Fragenliste selbst; die übrigen gehören zu den Regeln.
+      const { questionIds: questionErr, ...rest } = v.errors;
+      setErrors(rest);
+      if (Object.keys(rest).length > 0) setRulesOpen(true);
+      if (questionErr) setQuestionsOpen(true);
       return;
     }
     setErrors({});
@@ -108,6 +127,8 @@ export function CreateRoomDialog({ trigger }: { trigger: ReactNode }) {
                 value={chosen}
                 onChange={(e) => {
                   setSetId(e.target.value);
+                  // Eine Auswahl gehört zu ihrem Set.
+                  setChoice(ALL_QUESTIONS);
                 }}
                 options={(sets.data ?? []).map((s) => ({
                   value: s.id,
@@ -132,6 +153,41 @@ export function CreateRoomDialog({ trigger }: { trigger: ReactNode }) {
                 onCheckedChange={setSpectators}
                 label={t('createRoom.spectators')}
                 hint={t('createRoom.spectatorsHint')}
+              />
+            </div>
+          </div>
+          <div className="grid gap-3">
+            <button
+              type="button"
+              aria-expanded={questionsOpen}
+              onClick={() => {
+                setQuestionsOpen((o) => !o);
+              }}
+              className="flex items-center justify-between rounded-sm py-1 text-left"
+            >
+              <span className="grid">
+                <span className="font-semibold">{t('createRoom.q.title')}</span>
+                <span className="text-sm text-muted">
+                  {choice.questionIds === null
+                    ? t('createRoom.q.summaryAll', { count: selectedCount })
+                    : t('createRoom.q.summarySome', { selected: selectedCount, total: allIds?.length ?? 0 })}
+                  {choice.shuffle ? ` · ${t('createRoom.q.shuffled')}` : ''}
+                </span>
+              </span>
+              <ChevronDown
+                aria-hidden
+                strokeWidth={1.5}
+                className={questionsOpen ? 'size-5 rotate-180 text-muted' : 'size-5 text-muted'}
+              />
+            </button>
+            <div hidden={!questionsOpen}>
+              <QuestionPicker
+                questions={questions.data}
+                loading={questions.isPending && chosen !== ''}
+                failed={questions.isError}
+                value={choice}
+                onChange={setChoice}
+                rounds={config.rounds}
               />
             </div>
           </div>

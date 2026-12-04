@@ -1,5 +1,6 @@
 import type { Handlers } from './registry.ts';
 import { activePlayers, actorPlayerId, cleanName, fail, player } from '../util.ts';
+import { drawSeed, shuffleWithSeed } from '../questions.ts';
 import { afterPlayerLeft } from './turn-effects.ts';
 
 export const lobbyHandlers: Handlers = {
@@ -68,6 +69,13 @@ export const lobbyHandlers: Handlers = {
   'game.start'(s, _cmd, ctx, out) {
     if (activePlayers(s).length < s.config.minPlayers) fail('NOT_ENOUGH_PLAYERS');
     if (s.questions.length === 0) fail('INVALID_PAYLOAD', 'Keine Fragen');
+    if (s.config.shuffleQuestions) {
+      // Zufall nur über ctx; der Seed wird gespeichert, damit Wiederherstellung und Undo stabil bleiben.
+      const seed = drawSeed(ctx);
+      s.questions = shuffleWithSeed(s.questions, seed);
+      s.questionSeed = seed;
+      out.event('questions.shuffled', { seed }, 'host');
+    }
     s.round = newRound(0, 0, false);
     s.phase = 'round_prep';
     out.event('game.started', { at: ctx.now });

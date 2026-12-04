@@ -119,6 +119,7 @@ Moderator- oder Systemkommandos auslösen.
 | `INVALID_PAYLOAD`    | Ungültige Daten (Längen, Zahlenbereiche, Reihenfolgen)                               |
 | `NOT_FOUND`          | Spieler oder Lösung existiert nicht                                                  |
 | `ALREADY_REVEALED`   | Lösung ist bereits aufgedeckt                                                        |
+| `NOT_REVEALED`       | Urteil „Duplikat“ auf eine noch nicht aufgedeckte Lösung                             |
 | `NOTHING_TO_UNDO`    | Kein rückgängig machbarer Schritt                                                    |
 | `NOT_ENOUGH_PLAYERS` | Weniger als `minPlayers`                                                             |
 | `ROOM_FULL`          | `maxPlayers` erreicht                                                                |
@@ -129,7 +130,10 @@ Moderator- oder Systemkommandos auslösen.
 - **Richtig:** Lösung wird aufgedeckt, Punkte laut Modus, Fehlversuchsserie wird zurückgesetzt. Klassisch bleibt der
   Spieler mit frischem Timer am Zug; Reihum und Ranking wechseln.
 - **Falsch:** optionale Strafpunkte; nach `maxWrongPerTurn` Fehlern wechselt der Zug, der Spieler zählt als erfolglos.
-- **Duplikat:** keine Punkte; `duplicateBehavior` `next` (Wechsel) oder `retry` (erneuter Versuch).
+- **Spielstart:** mit `shuffleQuestions` mischt `game.start` die Fragen mit einem Seed aus `ctx.random` und speichert
+  ihn als `questionSeed` (Ereignis `questions.shuffled`, nur Regie).
+- **Duplikat:** keine Punkte; `duplicateBehavior` `next` (Wechsel) oder `retry` (erneuter Versuch). Verlangt eine
+  Lösung (`answerId` oder zugeordnet), die bereits aufgedeckt ist – sonst `INVALID_PAYLOAD` bzw. `NOT_REVEALED`.
 - **Passen / Zeitablauf:** Wechsel, Spieler zählt als erfolglos. Bei `timeoutBehavior: manual` wird der Timer nur als
   abgelaufen markiert und der Moderator entscheidet.
 - **Rundenende** automatisch, wenn alle Lösungen gefunden sind (`all_found`), alle berechtigten Spieler seit der

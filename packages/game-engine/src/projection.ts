@@ -203,9 +203,11 @@ export function projectHost(s: GameState): HostView {
   const { undoStack, ...rest } = structuredClone(s);
   const q = currentQuestion(s);
   const pending = s.round?.attempts.at(-1);
+  // Normalfall: der beim Erfassen gespeicherte Abgleich. Neu gerechnet wird nur für ältere Spielstände.
   const pendingMatch =
     q && pending?.verdict === 'pending'
-      ? matchAnswer(
+      ? (pending.match ??
+        matchAnswer(
           pending.text,
           q.answers.map((a) => ({
             answerId: a.id,
@@ -214,7 +216,7 @@ export function projectHost(s: GameState): HostView {
             revealed: s.round?.reveals.some((r) => r.answerId === a.id) ?? false,
           })),
           { fuzzyThreshold: s.config.fuzzyThreshold },
-        )
+        ))
       : null;
   return {
     ...rest,

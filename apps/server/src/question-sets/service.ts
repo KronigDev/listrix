@@ -253,6 +253,53 @@ export async function latestVersionId(db: Executor, setId: string): Promise<stri
   return (await latestVersion(db, setId))?.id ?? null;
 }
 
+/**
+ * Neueste veröffentlichte Version, die alle gewählten Fragen enthält (`null` = keine Auswahl → neueste).
+ * Bearbeiten vergibt neue Fragen-IDs; eine Auswahl bleibt so an der Version, gegen die sie getroffen wurde.
+ */
+export async function latestVersionWith(
+  db: Executor,
+  setId: string,
+  questionIds: readonly string[] | null,
+): Promise<{ id: string; no: number } | null> {
+  if (questionIds === null) return latestVersion(db, setId);
+  const wanted = JSON.stringify(questionIds.map((id) => ({ id })));
+  const [v] = await db
+    .select({ id: questionSetVersions.id, no: questionSetVersions.versionNo })
+    .from(questionSetVersions)
+    .where(
+      and(
+        eq(questionSetVersions.setId, setId),
+        sql`${questionSetVersions.snapshot} -> 'questions' @> ${wanted}::jsonb`,
+      ),
+    )
+    .orderBy(desc(questionSetVersions.versionNo))
+    .limit(1);
+  return v ?? null;
+}
+
+/** Fragenliste der neuesten veröffentlichten Version für die Auswahl beim Raum-Anlegen (ohne Lösungen). */
+export async function publishedQuestions(db: Executor, actor: Actor, id: string) {
+  await loadRow(db, actor, id);
+  const [v] = await db
+    .select({ no: questionSetVersions.versionNo, snapshot: questionSetVersions.snapshot })
+    .from(questionSetVersions)
+    .where(eq(questionSetVersions.setId, id))
+    .orderBy(desc(questionSetVersions.versionNo))
+    .limit(1);
+  if (!v) throw new AppError('SET_NOT_PUBLISHED', 409, 'Das Fragenset muss zuerst veröffentlicht werden');
+  const file = QuestionSetFileSchema.parse(v.snapshot);
+  return {
+    versionNo: v.no,
+    questions: file.questions.map((q) => ({
+      id: q.id,
+      prompt: q.prompt,
+      category: q.category,
+      answerCount: q.answers.length,
+    })),
+  };
+}
+
 export async function getSet(db: Db, actor: Actor, id: string) {
   const row = await loadRow(db, actor, id);
   const v = await latestVersion(db, id);

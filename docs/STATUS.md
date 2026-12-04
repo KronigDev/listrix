@@ -53,12 +53,18 @@ Werden je Plan mit Befehl und tatsächlichem Ergebnis eingetragen.
   betroffenen Pakete – esbuild, protobufjs, ssh2, cpu-features – brauchen ihre Skripte für Build und Tests nicht).
 - Offen: Workflows wurden lokal nicht ausgeführt (kein actionlint); `listrix_owner` ist Superuser des DB-Containers.
 
-## Bekannte offene Kleinigkeiten (aus Review Plan 1)
+## Kleinigkeiten aus Review Plan 1 (erledigt)
 
-- Schema prüft Kollisionen nur nach `normalize`, nicht nach Umlaut-Faltung.
-- Urteil „Duplikat“ verlangt nicht, dass die Lösung bereits aufgedeckt ist.
-- Fuzzy-Vorschläge werden bei jeder Host-Projektion neu berechnet.
-- Zwei Engine-Tests könnten schärfer prüfen (stale judge, Undo nach Rundenende).
+- Schema prüft Antwort-/Alias-Kollisionen mit derselben Faltung (`fold`) wie die Antworterkennung.
+- Urteil „Duplikat“ verlangt eine bereits aufgedeckte Lösung (`INVALID_PAYLOAD` ohne Lösung, sonst `NOT_REVEALED`).
+- Der Antwortabgleich wird beim Erfassen eines Versuchs einmal berechnet und am offenen Versuch gespeichert.
+- Engine-Tests für veraltete Urteile und Undo rund um das Rundenende prüfen Zustand, Punkte und Timer genau.
+
+## Fragen auswählen und mischen
+
+`GameConfig.questionIds` (geordnete Auswahl, ≥ `rounds`) und `GameConfig.shuffleQuestions` (Seed aus `ctx.random`
+beim Spielstart, gespeichert als `questionSeed`); Server validiert gegen die Set-Version, Dialog „Raum erstellen“ mit
+Fragenliste. Details: [rules.md](rules.md#fragen-auswählen-und-mischen), [api.md](api.md).
 
 ## Bekannte offene Kleinigkeiten (aus Review Plan 2)
 

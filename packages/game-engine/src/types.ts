@@ -1,4 +1,4 @@
-import type { ErrorCode, GameConfig, Question } from '@listrix/shared';
+import type { ErrorCode, GameConfig, MatchResult, Question } from '@listrix/shared';
 import type { z } from 'zod';
 import type { CommandSchema } from './command-schema.ts';
 
@@ -83,6 +83,11 @@ export interface Attempt {
   answerId: string | null;
   points: number;
   at: number;
+  /**
+   * Antwortabgleich (nur Regie), einmal beim Erfassen des offenen Versuchs berechnet und bis zum
+   * Urteil zwischengespeichert, damit nicht jede Host-Projektion neu rechnet.
+   */
+  match?: MatchResult;
 }
 
 export interface Reveal {
@@ -130,6 +135,8 @@ export interface GameState {
   roundScores: RoundScore[];
   undoStack: UndoEntry[];
   tiebreakPlayerIds: string[] | null;
+  /** Seed, mit dem `game.start` die Fragen gemischt hat (`null` = nicht gemischt). */
+  questionSeed: number | null;
   createdAt: number;
 }
 

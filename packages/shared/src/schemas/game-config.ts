@@ -36,10 +36,22 @@ export const GameConfigSchema = z
     disconnectBehavior: z.enum(['wait', 'skip']).default('wait'),
     showWrongAnswersPublicly: z.boolean().default(true),
     fuzzyThreshold: z.number().min(0.5).max(1).default(0.8),
+    /** Geordnete Fragenauswahl aus dem Set; `null` = alle Fragen in Set-Reihenfolge. */
+    questionIds: z.array(z.string().min(1).max(64)).min(1).max(500).nullable().default(null),
+    /** Mischt die (gewählten) Fragen beim Spielstart deterministisch über `ctx.random`. */
+    shuffleQuestions: z.boolean().default(false),
   })
   .refine((c) => c.minPlayers <= c.maxPlayers, {
     error: 'minPlayers darf nicht größer als maxPlayers sein',
     path: ['minPlayers'],
+  })
+  .refine((c) => c.questionIds === null || new Set(c.questionIds).size === c.questionIds.length, {
+    error: 'Jede Frage darf nur einmal gewählt werden',
+    path: ['questionIds'],
+  })
+  .refine((c) => c.questionIds === null || c.questionIds.length >= c.rounds, {
+    error: 'Die Auswahl braucht mindestens so viele Fragen wie Runden',
+    path: ['questionIds'],
   });
 
 export type GameConfig = z.infer<typeof GameConfigSchema>;

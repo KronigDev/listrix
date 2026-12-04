@@ -100,6 +100,7 @@
     "INVALID_TRANSITION": "Das ist in dieser Spielphase nicht möglich.",
     "STALE_VERSION": "Der Spielstand hat sich geändert. Die Ansicht wurde aktualisiert.",
     "ALREADY_REVEALED": "Diese Antwort ist bereits aufgedeckt.",
+    "NOT_REVEALED": "Ein Duplikat braucht eine bereits aufgedeckte Lösung.",
     "NOTHING_TO_UNDO": "Es gibt nichts rückgängig zu machen.",
     "NOT_ENOUGH_PLAYERS": "Es braucht mindestens zwei Spieler.",
     "NOT_YOUR_TURN": "Du bist gerade nicht dran.",

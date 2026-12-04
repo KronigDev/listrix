@@ -76,6 +76,36 @@ describe('projections', () => {
     expect('undoStack' in v).toBe(false);
   });
 
+  test('match suggestions are computed once per attempt and reused by every host projection', () => {
+    const s = submit(answering(), 'A', 'Bayren');
+    const attempt = s.round?.attempts.at(-1);
+    expect(attempt?.match?.suggestions[0]?.answerId).toBe('by');
+    expect(projectHost(s).pendingMatch).toEqual(attempt?.match);
+    expect(projectHost(s).pendingMatch).toEqual(projectHost(s).pendingMatch);
+    // Die Projektion liest den gespeicherten Abgleich, statt neu zu rechnen: ein nachträglich
+    // veränderter Text ändert die Vorschläge nicht.
+    const tampered = structuredClone(s);
+    const last = tampered.round?.attempts.at(-1);
+    if (last) last.text = 'Berlin';
+    expect(projectHost(tampered).pendingMatch).toEqual(attempt?.match);
+  });
+
+  test('host-recorded attempts cache their match too; judged attempts drop it', () => {
+    const recorded = step(answering(), { type: 'answer.record', text: 'NRW' });
+    expect(recorded.round?.attempts.at(-1)?.match?.exact).toEqual({ answerId: 'nw', revealed: false });
+    const judged = ok(judge(recorded, 'correct', 'nw'));
+    expect(judged.round?.attempts.at(-1)).not.toHaveProperty('match');
+    expect(projectHost(judged).pendingMatch).toBeNull();
+  });
+
+  test('attempts stored before the cache existed are still matched', () => {
+    const s = submit(answering(), 'A', 'Bayren');
+    const legacy = structuredClone(s);
+    const last = legacy.round?.attempts.at(-1);
+    if (last) delete last.match;
+    expect(projectHost(legacy).pendingMatch).toEqual(projectHost(s).pendingMatch);
+  });
+
   test('standings and finished views include results', () => {
     const s = step(step(answering(), { type: 'round.end' }), { type: 'standings.show' });
     expect(projectPublic(s).results?.ranking).toHaveLength(3);

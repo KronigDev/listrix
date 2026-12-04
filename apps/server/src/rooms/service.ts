@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { createGame, projectHost, type GameState } from '@listrix/game-engine';
-import { GameConfigSchema, type GameConfig } from '@listrix/shared';
+import { GameConfigSchema, unknownQuestionIds, type GameConfig, type Question } from '@listrix/shared';
 import { and, count, desc, eq, isNull, ne, sql } from 'drizzle-orm';
 import QRCode from 'qrcode';
 import { z } from 'zod';
@@ -12,7 +12,13 @@ import type { Db, Executor } from '../db/pool.ts';
 import { gameSessions, questionSets, roomParticipants, rooms } from '../db/schema.ts';
 import type { GameService } from '../game/service.ts';
 import { AppError } from '../http/errors.ts';
-import { buildGameSnapshot, canRead, latestVersionId, type Actor } from '../question-sets/service.ts';
+import {
+  buildGameSnapshot,
+  canRead,
+  latestVersionId,
+  latestVersionWith,
+  type Actor,
+} from '../question-sets/service.ts';
 import { generateRoomCode, linkToken, normalizeRoomCode } from './codes.ts';
 import { FailureLimiter } from './limiter.ts';
 
@@ -76,6 +82,19 @@ function parseConfig(raw: Record<string, unknown>, maxPlayers: number): GameConf
   if (config.maxPlayers > maxPlayers) config.maxPlayers = maxPlayers;
   if (config.minPlayers > config.maxPlayers) config.minPlayers = config.maxPlayers;
   return config;
+}
+
+/** Die Fragenauswahl (`config.questionIds`) muss vollständig aus der verwendeten Set-Version stammen. */
+function checkSelection(config: GameConfig, questions: readonly Question[]): void {
+  const unknown = unknownQuestionIds(
+    config.questionIds,
+    questions.map((q) => q.id),
+  );
+  if (unknown.length > 0) {
+    throw new AppError('VALIDATION', 400, 'Ungültige Spieleinstellungen', [
+      { path: 'config.questionIds', message: `Nicht im Fragenset: ${unknown.slice(0, 5).join(', ')}` },
+    ]);
+  }
 }
 
 export interface RoomServiceDeps {
@@ -167,7 +186,9 @@ export class RoomService {
         throw new AppError('ROOM_LIMIT', 409, 'Die maximale Anzahl aktiver Räume ist erreicht');
       }
       const versionId = await this.#publishedVersion(tx, actor, input.questionSetId);
+      // Vollständiger Snapshot; die Engine übernimmt daraus genau die gewählten Fragen.
       const questions = await buildGameSnapshot(tx, versionId, { shuffle: false, random: this.#d.random });
+      checkSelection(config, questions);
       for (let attempt = 0; ; attempt++) {
         const code = generateRoomCode();
         const [taken] = await tx
@@ -274,25 +295,26 @@ export class RoomService {
           throw new AppError('NOT_IN_LOBBY', 409, 'Nur in der Lobby änderbar');
         const versionId = patch.questionSetId
           ? await this.#publishedVersion(tx, actor, patch.questionSetId)
-          : (game.questionSetVersionId ?? '');
-        const questions = patch.questionSetId
+          : game.questionSetVersionId;
+        // Immer der vollständige Snapshot der Version, damit eine geänderte Auswahl greifen kann.
+        const questions = versionId
           ? await buildGameSnapshot(tx, versionId, { shuffle: false, random: this.#d.random })
           : game.state.questions;
-        const fresh = createGame({
-          id: game.state.id,
-          config: config ?? game.state.config,
-          questions,
-          now: this.#d.now(),
-        });
+        let next = config ?? game.state.config;
+        // Eine Auswahl gehört zu ihrem Set: beim Set-Wechsel ohne neue Auswahl gilt wieder „alle Fragen“.
+        const setChanged = patch.questionSetId !== undefined && patch.questionSetId !== room.questionSetId;
+        if (setChanged && patch.config?.questionIds === undefined) next = { ...next, questionIds: null };
+        checkSelection(next, questions);
+        const fresh = createGame({ id: game.state.id, config: next, questions, now: this.#d.now() });
         const state: GameState = { ...fresh, players: game.state.players, version: game.state.version + 1 };
         await tx
           .update(rooms)
           .set({
-            ...(config ? { config } : {}),
+            ...(config || setChanged ? { config: next } : {}),
             ...(patch.questionSetId ? { questionSetId: patch.questionSetId } : {}),
           })
           .where(eq(rooms.id, room.id));
-        return { state, ...(patch.questionSetId ? { questionSetVersionId: versionId } : {}) };
+        return { state, ...(patch.questionSetId && versionId ? { questionSetVersionId: versionId } : {}) };
       });
     }
     await db
@@ -370,7 +392,15 @@ export class RoomService {
         }
         const setId = questionSetId ?? room.questionSetId;
         if (!setId) throw new AppError('NOT_FOUND', 404, 'Fragenset nicht gefunden');
-        const versionId = await this.#publishedVersion(tx, actor, setId);
+        let config = GameConfigSchema.parse(room.config);
+        // Neues Set: die alte Auswahl passt nicht mehr. Gleiches Set: die neueste Version, die sie noch enthält.
+        if (setId !== room.questionSetId) config = { ...config, questionIds: null };
+        let versionId = await this.#publishedVersion(tx, actor, setId);
+        if (config.questionIds !== null) {
+          const pinned = await latestVersionWith(tx, setId, config.questionIds);
+          if (pinned) versionId = pinned.id;
+          else config = { ...config, questionIds: null };
+        }
         const questions = await buildGameSnapshot(tx, versionId, { shuffle: false, random: this.#d.random });
         const players = await tx
           .select()
@@ -380,13 +410,13 @@ export class RoomService {
         await this.#d.games.createGameForRoom(tx, {
           roomId: room.id,
           questionSetVersionId: versionId,
-          config: GameConfigSchema.parse(room.config),
+          config,
           questions,
           players: players.map((p) => ({ id: p.id, name: p.displayName, avatarSeed: p.avatarSeed })),
         });
         await tx
           .update(rooms)
-          .set({ status: 'open', questionSetId: setId, updatedAt: new Date(this.#d.now()) })
+          .set({ status: 'open', questionSetId: setId, config, updatedAt: new Date(this.#d.now()) })
           .where(eq(rooms.id, room.id));
       }),
     );

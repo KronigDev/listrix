@@ -93,7 +93,7 @@ socket.emit(
   Zuschauer und Präsentation dürfen keine Kommandos senden.
 
 Mögliche `error`-Werte: die Engine-Fehlercodes (`FORBIDDEN`, `STALE_VERSION`, `INVALID_TRANSITION`, `NOT_YOUR_TURN`,
-`INVALID_PAYLOAD`, `NOT_FOUND`, `ALREADY_REVEALED`, `NOTHING_TO_UNDO`, `NOT_ENOUGH_PLAYERS`, `ROOM_FULL`,
+`INVALID_PAYLOAD`, `NOT_FOUND`, `ALREADY_REVEALED`, `NOT_REVEALED`, `NOTHING_TO_UNDO`, `NOT_ENOUGH_PLAYERS`, `ROOM_FULL`,
 `LATE_JOIN_DISABLED`) sowie `RATE_LIMITED` und `UNAVAILABLE` (z. B. Datenbank nicht erreichbar).
 
 ### `notes:update`

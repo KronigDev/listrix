@@ -1,4 +1,4 @@
-import type { GameConfig, Question } from '@listrix/shared';
+import { selectQuestions, type GameConfig, type Question } from '@listrix/shared';
 import type { GameState } from './types.ts';
 
 export function createGame(input: {
@@ -11,7 +11,8 @@ export function createGame(input: {
     id: input.id,
     version: 0,
     config: structuredClone(input.config),
-    questions: structuredClone(input.questions),
+    // Genau die gewählten Fragen in Auswahlreihenfolge; gemischt wird erst beim Spielstart.
+    questions: structuredClone(selectQuestions(input.questions, input.config.questionIds ?? null)),
     players: [],
     phase: 'lobby',
     round: null,
@@ -22,6 +23,7 @@ export function createGame(input: {
     roundScores: [],
     undoStack: [],
     tiebreakPlayerIds: null,
+    questionSeed: null,
     createdAt: input.now,
   };
 }

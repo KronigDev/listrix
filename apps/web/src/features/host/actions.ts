@@ -34,6 +34,17 @@ export function suggestedAnswerId(v: HostView): string | null {
   return exact && !exact.revealed ? exact.answerId : null;
 }
 
+/** Lösung für ein Duplikat: zugeordnet, exakter oder bester Vorschlag – aber nur, wenn sie schon aufgedeckt ist. */
+export function duplicateAnswerId(v: HostView): string | null {
+  if (!pendingAttempt(v)) return null;
+  const revealed = (id: string) => v.round?.reveals.some((r) => r.answerId === id) ?? false;
+  const assigned = v.round?.assignedAnswerId;
+  if (assigned) return revealed(assigned) ? assigned : null;
+  const exact = v.pendingMatch?.exact;
+  if (exact) return exact.revealed ? exact.answerId : null;
+  return v.pendingMatch?.suggestions.find((x) => x.revealed)?.answerId ?? null;
+}
+
 const allowed = (type: string, phase: Phase) => {
   const rule = (
     TRANSITIONS as Record<string, { phases: readonly Phase[]; roles: readonly string[] } | undefined>
@@ -90,6 +101,7 @@ export function availableActions(v: HostView): ControlAction[] {
     case 'answer_submitted':
     case 'answer_review': {
       const answerId = suggestedAnswerId(v);
+      const duplicateId = duplicateAnswerId(v);
       const q = currentQuestion(v);
       const text = q?.answers.find((a) => a.id === answerId)?.text;
       out.push({
@@ -113,11 +125,12 @@ export function availableActions(v: HostView): ControlAction[] {
       });
       out.push({
         id: 'judge.duplicate',
-        command: { type: 'answer.judge', verdict: 'duplicate', answerId: null },
+        command: { type: 'answer.judge', verdict: 'duplicate', answerId: duplicateId },
         labelKey: 'control.a.judge.duplicate',
         shortcut: 'D',
         tone: 'secondary',
         group: 'judge',
+        disabled: duplicateId === null,
       });
       flow('turn.skip', { type: 'turn.skip' });
       break;
